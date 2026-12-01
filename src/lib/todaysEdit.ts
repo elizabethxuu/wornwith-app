@@ -93,7 +93,7 @@ export function pickFeaturedItem(
   const isCold = !weather || weather.tempF < 60;
   const isWet = weather ? weather.precipProbability > 40 : true;
 
-  const scored = wardrobe.map((item) => {
+  const scored = wardrobe.filter((item) => !item.resold).map((item) => {
     const lower = item.name.toLowerCase();
     let score = 0;
     if (isCold || isWet) {
@@ -127,7 +127,8 @@ export function pickAlternatives(
   featuredName: string,
   count = 3
 ): WardrobeItem[] {
-  return wardrobe.filter((it) => it.name !== featuredName).slice(0, count);
+  // A resold piece has left the wardrobe, so it's never suggested.
+  return wardrobe.filter((it) => it.name !== featuredName && !it.resold).slice(0, count);
 }
 
 // Days since an item's last recorded activity, a real computed value from
