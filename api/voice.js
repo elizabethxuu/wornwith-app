@@ -53,13 +53,17 @@ export default async function handler(req, res) {
   // ElevenLabs voice library.
   const voiceId = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
 
-  // The same model and settings as the voice agent on Elizabeth's portfolio,
-  // which voiced the LinkedIn film: Eleven v3, which is livelier, at natural
-  // stability. If v3 can't make it, the older multilingual model steps in, so
-  // the coat never goes quiet. A fixed seed keeps a line sounding the same.
+  // Eleven v3, the model behind the LinkedIn film's voice. If v3 can't make
+  // it, the older multilingual model steps in, so the coat never goes quiet.
+  // A fixed seed keeps a line sounding the same each time.
+  // v3 takes a mood cue in brackets, which sets the tone and isn't read out:
+  // the coat sounds warm and happy, at v3's most expressive setting
+  // ("Creative", stability 0). The fallback model would read a cue aloud,
+  // so it gets the plain words.
+  const line = text.slice(0, 500);
   const attempts = [
-    { model_id: "eleven_v3", voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
-    { model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
+    { text: `[cheerfully] ${line}`, model_id: "eleven_v3", voice_settings: { stability: 0, similarity_boost: 0.8 } },
+    { text: line, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.35 } },
   ];
 
   try {
@@ -71,7 +75,7 @@ export default async function handler(req, res) {
           Accept: "audio/mpeg",
           "xi-api-key": apiKey,
         },
-        body: JSON.stringify({ text: text.slice(0, 500), ...attempt, seed: 204839 }),
+        body: JSON.stringify({ ...attempt, seed: 204839 }),
       });
       if (response.ok) {
         const audioBuffer = await response.arrayBuffer();
