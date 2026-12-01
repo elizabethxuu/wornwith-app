@@ -5,8 +5,12 @@
 // "gemini-flash-latest" is Google's rolling alias, so a pinned model that Google
 // retires cannot silently break generation. Override with GEMINI_MODEL if needed.
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-const TIMEOUT_MS = 12000;
-const MAX_RETRIES = 2;
+// When the main model is overloaded (Google answers 503 at busy times), a
+// lighter model usually still has room, so the answer arrives a moment later
+// instead of not at all.
+const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
+const TIMEOUT_MS = 9000;
+const ATTEMPTS_PER_MODEL = 2;
 
 // Current Flash models can spend part of maxOutputTokens on internal reasoning.
 // With the very small budgets these short features use (50 to 160 tokens), the
@@ -30,13 +34,13 @@ function providerError(message, { status, retryable }) {
   return err;
 }
 
-async function callGeminiOnce(fullPrompt, maxTokens, apiKey) {
+async function callGeminiOnce(model, fullPrompt, maxTokens, apiKey) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
         // The key travels in a header, not in the URL, so it cannot end up in logs or error text.
@@ -95,14 +99,17 @@ export async function generateWithGemini(fullPrompt, maxTokens) {
   if (!apiKey) throw providerError("Gemini is not configured", { status: 501, retryable: false });
 
   let lastError;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      return await callGeminiOnce(fullPrompt, maxTokens, apiKey);
-    } catch (err) {
-      lastError = err.name === "AbortError" ? providerError("Gemini request timed out", { retryable: true }) : err;
-      debug("Gemini attempt failed", { attempt: attempt + 1, status: lastError.status, reason: lastError.message });
-      if (!lastError.retryable || attempt === MAX_RETRIES) break;
-      await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+  const models = GEMINI_FALLBACK_MODEL && GEMINI_FALLBACK_MODEL !== GEMINI_MODEL ? [GEMINI_MODEL, GEMINI_FALLBACK_MODEL] : [GEMINI_MODEL];
+  for (const model of models) {
+    for (let attempt = 0; attempt < ATTEMPTS_PER_MODEL; attempt++) {
+      try {
+        return await callGeminiOnce(model, fullPrompt, maxTokens, apiKey);
+      } catch (err) {
+        lastError = err.name === "AbortError" ? providerError("Gemini request timed out", { retryable: true }) : err;
+        debug("Gemini attempt failed", { model, attempt: attempt + 1, status: lastError.status, reason: lastError.message });
+        if (!lastError.retryable) throw lastError;
+        if (attempt < ATTEMPTS_PER_MODEL - 1) await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+      }
     }
   }
   throw lastError;
