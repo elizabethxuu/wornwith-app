@@ -1,22 +1,57 @@
-import { useEffect, useRef, useState } from "react";
-import { Square, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Mic, Square, Volume2 } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { requestVoice } from "../lib/voice";
-import { CARE_REMINDERS } from "../lib/careReminders";
 import { sharedAudio } from "../lib/autoplay";
 import { ALL_QUESTIONS } from "../lib/coatTopics";
 
-// Ask's reply, inside the same dark film panel as the question box: the question
-// once as a voice note, then the coat answering word by word beside a pink
-// waveform, as in the voice film. Care answers bring the coat's care
-// reminders in underneath; questions it can't answer get tappable
-// suggestions instead of a paragraph. The answer is read aloud as it appears; Listen plays it again.
+// Ask's reply, in the dark film panel, styled after the voice film: the
+// question as a voice note, the coat's header (logo, name, how long it
+// spoke), the answer appearing word by word with its key phrases in bold,
+// and for care questions, photo cards with the coat's care rhythm. The
+// answer is read aloud as it appears; Listen plays it again.
 
 const WORD_MS = 90;
-const PINK = "#E7A6B4";
-const PLUM = "#E7A6B4";
-const BUTTON = "#C97A8C";
+// Hot pink from the logo, lifted a little so it reads on the dark panel.
+const HOT = "#E5568C";
+const HOT_TEXT = "#F08DB2";
+const PILL_BG = "rgba(214,50,108,0.24)";
 const BARS = [0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.3];
+
+// The coat's care rhythm as cards: a photo, the care line, and when.
+const CARDS: { key: string; photo: string; line: TranslationKey; when: TranslationKey }[] = [
+  { key: "brush", photo: "/images/ask-card-brush.webp", line: "ritual_brushing_line1", when: "rem_brush_when" },
+  { key: "steam", photo: "/images/ask-card-steam.webp", line: "ritual_steaming_line1", when: "rem_steam_when" },
+  { key: "store", photo: "/images/ask-card-store.webp", line: "ritual_storage_line1", when: "ask_card_store_when" },
+];
+
+// Answers mark their key phrases with **…**. Split into words that each
+// know whether they're bold, so the word-by-word reveal keeps the bold.
+type Word = { text: string; bold: boolean };
+function parseRich(answer: string): Word[] {
+  const words: Word[] = [];
+  answer.split("**").forEach((part, i) => {
+    for (const w of part.split(/\s+/).filter(Boolean)) words.push({ text: w, bold: i % 2 === 1 });
+  });
+  return words;
+}
+const plainText = (answer: string) => answer.replace(/\*\*/g, "");
+
+function RichText({ words, shown }: { words: Word[]; shown: number }) {
+  return (
+    <>
+      {words.map((w, i) => (
+        <span
+          key={i}
+          className={`${i < shown ? "ask-word" : "inline-block whitespace-pre opacity-0"} ${w.bold ? "font-semibold" : ""}`}
+        >
+          {w.text}{" "}
+        </span>
+      ))}
+    </>
+  );
+}
+
 // Tappable questions. Big enough to tap easily, announced as a group.
 export function AskSuggestions({
   keys,
@@ -31,7 +66,7 @@ export function AskSuggestions({
   return (
     <div className="px-1.5 pt-3 pb-1">
       {heading && (
-        <p className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: "#E7A6B4" }}>
+        <p className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: HOT_TEXT }}>
           {t(heading)}
         </p>
       )}
@@ -41,8 +76,8 @@ export function AskSuggestions({
             key={k}
             type="button"
             onClick={() => onAsk(t(k))}
-            className="min-h-[36px] rounded-full px-3.5 py-1.5 font-sans text-[12px] text-white border border-white/20 active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E7A6B4]"
-            style={{ backgroundColor: "rgba(255,255,255,0.1)" }}
+            className="min-h-[36px] rounded-full px-3.5 py-1.5 font-sans text-[12px] text-white border border-white/20 active:opacity-70 focus-visible:outline focus-visible:outline-2"
+            style={{ backgroundColor: "rgba(255,255,255,0.1)", outlineColor: HOT }}
           >
             {t(k)}
           </button>
@@ -60,48 +95,79 @@ function reducedMotion(): boolean {
   }
 }
 
-function Waveform({ active }: { active: boolean }) {
+function Waveform({ bars = BARS, height = 16 }: { bars?: number[]; height?: number }) {
   return (
-    <span aria-hidden className="flex items-center gap-[3px] h-4">
-      {BARS.map((h, i) => (
+    <span aria-hidden className="flex items-center gap-[2px]" style={{ height }}>
+      {bars.map((h, i) => (
         <span
           key={i}
-          className={`w-[3px] rounded-full ${active ? "ask-wave-bar" : ""}`}
-          style={{
-            height: `${Math.round(h * 16)}px`,
-            backgroundColor: PINK,
-            opacity: active ? 1 : 0.4,
-            animationDelay: `${i * 90}ms`,
-          }}
+          className="w-[2px] rounded-full ask-wave-bar"
+          style={{ height: `${Math.round(h * height)}px`, backgroundColor: HOT, animationDelay: `${i * 90}ms` }}
         />
       ))}
     </span>
   );
 }
 
-// One earlier question and its answer, kept quietly above the latest one
-// so the conversation reads as a thread. It doesn't speak again.
-export type AskTurn = { question: string; answer: string; fromCoat: boolean; fallback: boolean };
+const clock = (s: number) => `0:${String(Math.max(1, Math.round(s))).padStart(2, "0")}`;
 
-export function AskHistoryTurn({ question, answer, fromCoat, fallback }: AskTurn) {
+function QuestionBubble({ question, voiceSeconds }: { question: string; voiceSeconds?: number }) {
   const { t } = useLanguage();
   return (
-    <div className="px-1.5 pt-4 opacity-70">
-      <div className="flex justify-end">
-        <p
-          className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90"
-          style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
-        >
-          {question}
-        </p>
-      </div>
-      {!fallback && (
-        <>
-          <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: PLUM }}>
-            {t(fromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}
+    <div className="flex justify-end">
+      <div
+        className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90"
+        style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
+      >
+        {voiceSeconds !== undefined && (
+          <p className="flex items-center gap-1 text-[10px] text-white/55 mb-0.5">
+            <Mic size={10} aria-hidden />
+            {t("ask_voice_note").replace("{t}", clock(voiceSeconds))}
           </p>
-          <p className="mt-1.5 font-display italic text-[15px] leading-snug text-white">{answer}</p>
-        </>
+        )}
+        {question}
+      </div>
+    </div>
+  );
+}
+
+// The coat's header: its W, its name, and what it's doing.
+function ReplyHeader({ fromCoat, status }: { fromCoat: boolean; status?: ReactNode }) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex items-center gap-2.5">
+      <img
+        src="/images/wornwith-logo-sm.webp"
+        alt=""
+        className="w-8 h-8 rounded-full object-contain p-1 shrink-0"
+        style={{ backgroundColor: "#FBF3F0" }}
+      />
+      <div className="min-w-0">
+        <p className="font-sans text-[12px] font-semibold text-white leading-tight">
+          {t(fromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}
+        </p>
+        {status && <div className="font-sans text-[10px] text-white/55 leading-tight mt-0.5">{status}</div>}
+      </div>
+    </div>
+  );
+}
+
+// One earlier question and its answer, kept quietly above the latest one
+// so the conversation reads as a thread. It doesn't speak again.
+export type AskTurn = { question: string; answer: string; fromCoat: boolean; fallback: boolean; voiceSeconds?: number };
+
+export function AskHistoryTurn({ question, answer, fromCoat, fallback, voiceSeconds }: AskTurn) {
+  const words = parseRich(answer);
+  return (
+    <div className="px-1.5 pt-4 opacity-70">
+      <QuestionBubble question={question} voiceSeconds={voiceSeconds} />
+      {!fallback && (
+        <div className="mt-3">
+          <ReplyHeader fromCoat={fromCoat} />
+          <p className="mt-2 font-display italic text-[15px] leading-snug text-white">
+            <RichText words={words} shown={words.length} />
+          </p>
+        </div>
       )}
     </div>
   );
@@ -109,6 +175,7 @@ export function AskHistoryTurn({ question, answer, fromCoat, fallback }: AskTurn
 
 export function AskReply({
   question,
+  voiceSeconds,
   answer,
   care,
   fromCoat,
@@ -117,6 +184,7 @@ export function AskReply({
   onAsk,
 }: {
   question: string;
+  voiceSeconds?: number;
   answer: string;
   care: boolean;
   fromCoat: boolean;
@@ -125,9 +193,11 @@ export function AskReply({
   onAsk: (q: string) => void;
 }) {
   const { t, lang } = useLanguage();
-  const words = answer.split(/\s+/).filter(Boolean);
+  const words = parseRich(answer);
+  const spoken = plainText(answer);
   const [shown, setShown] = useState(() => (reducedMotion() ? words.length : 0));
   const [voice, setVoice] = useState<"idle" | "loading" | "playing">("idle");
+  const [spokeFor, setSpokeFor] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const turnRef = useRef(0);
 
@@ -157,28 +227,23 @@ export function AskReply({
     setVoice("idle");
   };
 
-  // The answer speaks on its own as it appears (not the suggestions), and
-  // stops if a new answer replaces it or the reply goes away.
-  useEffect(() => {
-    if (!fallback) listen(true);
-    return stop;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answer, fallback]);
-
   // auto: spoken as the answer appears, so the words keep revealing at their
   // own pace; a tap on Listen shows the whole answer at once.
   const listen = async (auto = false) => {
     if (!auto) setShown(words.length);
     const turn = ++turnRef.current;
     setVoice("loading");
-    const result = await requestVoice(answer);
+    const result = await requestVoice(spoken);
     if (turn !== turnRef.current) return;
     if (result.mode === "premium") {
       // The shared element was unlocked by the tap that asked the question.
       const audio = sharedAudio() ?? new Audio();
       audioRef.current = audio;
       audio.src = result.audioUrl;
-      audio.onended = () => setVoice("idle");
+      audio.onended = () => {
+        setVoice("idle");
+        if (Number.isFinite(audio.duration)) setSpokeFor(audio.duration);
+      };
       // A phone can pause audio by itself mid-sentence: a system pop-up (such
       // as the location prompt), a notification, another app's sound. If it
       // wasn't Stop or a new question, pick up where it left off, a few
@@ -198,10 +263,14 @@ export function AskReply({
       audio.play().catch(() => setVoice("idle"));
       setVoice("playing");
     } else if (result.mode === "browser") {
-      const u = new SpeechSynthesisUtterance(answer);
+      const u = new SpeechSynthesisUtterance(spoken);
       u.lang = lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-GB";
       u.rate = 0.95;
-      u.onend = () => setVoice("idle");
+      const started = Date.now();
+      u.onend = () => {
+        setVoice("idle");
+        setSpokeFor((Date.now() - started) / 1000);
+      };
       u.onerror = () => setVoice("idle");
       window.speechSynthesis.speak(u);
       setVoice("playing");
@@ -210,22 +279,29 @@ export function AskReply({
     }
   };
 
+  // The answer speaks on its own as it appears (not the suggestions), and
+  // stops if a new answer replaces it or the reply goes away.
+  useEffect(() => {
+    setSpokeFor(null);
+    if (!fallback) listen(true);
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer, fallback]);
+
   const revealing = shown < words.length;
-  const cards = care ? CARE_REMINDERS.filter((r) => r.key !== "return") : [];
+  const speaking = voice === "playing" || voice === "loading";
+  const status = speaking ? (
+    <span className="flex items-center gap-1.5">
+      <Waveform bars={BARS.slice(0, 6)} height={9} />
+      {t("ask_status_speaking")}
+    </span>
+  ) : spokeFor !== null ? (
+    t("ask_status_finished").replace("{n}", String(Math.round(spokeFor)))
+  ) : undefined;
 
   return (
     <div className="px-1.5 pt-4 pb-1.5 fade-up">
-      {/* The question, once, as a voice note. */}
-      {question && (
-        <div className="flex justify-end">
-          <p
-            className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90"
-            style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
-          >
-            {question}
-          </p>
-        </div>
-      )}
+      {question && <QuestionBubble question={question} voiceSeconds={voiceSeconds} />}
 
       {fallback ? (
         // Something it can't answer yet: offer the questions it can.
@@ -234,37 +310,35 @@ export function AskReply({
         </div>
       ) : (
         <>
-          {/* The coat answers. */}
-          <div className="mt-4 flex items-center gap-2.5">
-            <span className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: PLUM }}>
-              {t(fromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}
-            </span>
-            <Waveform active={revealing || voice === "playing"} />
+          <div className="mt-4">
+            <ReplyHeader fromCoat={fromCoat} status={status} />
           </div>
-          <p className="mt-2 font-display italic text-[17px] leading-snug text-white" aria-live="polite">
-            <span className="sr-only">{answer}</span>
+          <p className="mt-2.5 font-display italic text-[17px] leading-snug text-white" aria-live="polite">
+            <span className="sr-only">{spoken}</span>
             <span aria-hidden>
-              {words.map((w, i) => (
-                <span key={`${answer}-${i}`} className={i < shown ? "ask-word" : "inline-block whitespace-pre opacity-0"}>
-                  {w}{" "}
-                </span>
-              ))}
+              <RichText words={words} shown={shown} />
             </span>
           </p>
 
-          {/* Care answers bring the coat's care rhythm in underneath. */}
-          {cards.length > 0 && !revealing && (
+          {/* Care answers bring the coat's care rhythm in, as photo cards. */}
+          {care && !revealing && (
             <ul className="mt-4 grid grid-cols-3 gap-2">
-              {cards.map((r, i) => (
+              {CARDS.map((c, i) => (
                 <li
-                  key={r.id}
-                  className="ask-card rounded-xl px-2.5 py-2.5"
-                  style={{ backgroundColor: "rgba(255,255,255,0.08)", animationDelay: `${i * 120}ms` }}
+                  key={c.key}
+                  className="ask-card overflow-hidden rounded-xl"
+                  style={{ backgroundColor: "rgba(255,255,255,0.07)", animationDelay: `${i * 120}ms` }}
                 >
-                  <p className="font-sans text-[10px] leading-tight text-white/90">{t(`rem_${r.key}_title` as TranslationKey)}</p>
-                  <p className="mt-1 font-sans text-[10px] leading-tight" style={{ color: PLUM }}>
-                    {t(`rem_${r.key}_when` as TranslationKey)}
-                  </p>
+                  <img src={c.photo} alt="" loading="lazy" className="w-full aspect-[8/5] object-cover" />
+                  <div className="px-2 pt-2 pb-2.5">
+                    <p className="font-sans text-[10px] leading-snug text-white/90">{t(c.line)}</p>
+                    <span
+                      className="inline-block mt-1.5 rounded-full px-2 py-0.5 font-sans text-[9px] font-semibold"
+                      style={{ backgroundColor: PILL_BG, color: HOT_TEXT }}
+                    >
+                      {t(c.when)}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -275,7 +349,7 @@ export function AskReply({
             onClick={voice === "playing" ? stop : () => listen()}
             disabled={voice === "loading"}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] text-white disabled:opacity-50 active:opacity-80"
-            style={{ backgroundColor: BUTTON }}
+            style={{ backgroundColor: HOT }}
           >
             {voice === "playing" ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
             {t(voice === "playing" ? "stop_label" : "listen_label")}

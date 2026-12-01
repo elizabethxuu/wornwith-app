@@ -419,7 +419,7 @@ export function ArchiveTimeline({
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -432,6 +432,9 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [history, setHistory] = useState<AskTurn[]>([]);
   const [answerTopic, setAnswerTopic] = useState<CoatTopic | "wardrobe">("wardrobe");
   const [askedSoFar, setAskedSoFar] = useState<string[]>([]);
+  // How long a spoken question was, for its "Voice note · 0:03" label.
+  const [askedVoiceSecs, setAskedVoiceSecs] = useState<number | undefined>(undefined);
+  const recordStartRef = useRef(0);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -453,15 +456,16 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
   const itemDisplayName = (item: WardrobeItem) => (item.nameKey ? t(item.nameKey) || item.name : item.name);
 
-  const answerQuery = async (raw: string) => {
+  const answerQuery = async (raw: string, voiceSecs?: number) => {
     const q = raw.trim().toLowerCase();
     if (!q) return;
     if (answer) {
       setHistory((h) =>
-        [...h, { question: asked, answer, fromCoat: answerFromCoat, fallback: answerIsFallback }].slice(-3),
+        [...h, { question: asked, answer, fromCoat: answerFromCoat, fallback: answerIsFallback, voiceSeconds: askedVoiceSecs }].slice(-3),
       );
     }
     setAskedSoFar((a) => [...a, raw.trim()]);
+    setAskedVoiceSecs(voiceSecs);
     setAnswerTopic("wardrobe");
     setThinking(true);
     setAnswer(null);
@@ -625,6 +629,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       recorder.onstop = () => {
+        const voiceSecs = (Date.now() - recordStartRef.current) / 1000;
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
         setMicState("transcribing");
@@ -642,7 +647,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           if (transcript) {
             setQuery("");
             setMicState("idle");
-            answerQuery(transcript);
+            answerQuery(transcript, voiceSecs);
           } else {
             setMicState("error");
             setMicError(t("mic_transcription_failed"));
@@ -653,6 +658,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       };
       mediaRecorderRef.current = recorder;
       recorder.start();
+      recordStartRef.current = Date.now();
       setMicState("recording");
     } catch {
       setMicState("error");
@@ -686,6 +692,40 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(22,17,15,0.25), rgba(22,17,15,0.8))" }} />
       </div>
       <div className="relative">
+      {history.map((turn, i) => (
+        <AskHistoryTurn key={`${i}-${turn.question}`} {...turn} />
+      ))}
+      {!thinking && !answer && history.length === 0 && (
+        <AskSuggestions
+          keys={STARTER_QUESTIONS}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
+        />
+      )}
+      {!thinking && answer && (
+        <AskReply
+          question={asked}
+          voiceSeconds={askedVoiceSecs}
+          answer={answer}
+          care={answerIsCare}
+          fromCoat={answerFromCoat}
+          fallback={answerIsFallback}
+          followUps={followUpsFor(answerTopic).filter((k) => !askedSoFar.includes(t(k))).slice(0, 3)}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
+        />
+      )}
+      {thinking && (
+        <div className="mt-2.5 px-1 fade-up">
+          <p className="font-sans text-[11px] text-white/60 italic">…</p>
+        </div>
+      )}
+      {/* The question box sits below the conversation, as in a chat. */}
+      <div className={history.length > 0 || answer || thinking ? "mt-3" : ""}>
       {attachedPhoto && (
         <div className="flex items-center gap-2 mb-1.5 px-1">
           <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0">
@@ -718,6 +758,16 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         className="rounded-2xl px-3.5 pt-3 pb-2.5"
         style={{ backgroundColor: "rgba(255,255,255,0.09)", border: "1px solid rgba(255,255,255,0.12)" }}
       >
+        {micState === "recording" && (
+          <div aria-live="polite" className="flex items-center gap-2 h-[20px] font-sans text-[13px] text-white/80">
+            {t("mic_recording_label")}
+            <span aria-hidden className="flex items-center gap-[2px] h-4">
+              {[0.4, 0.8, 0.5, 1, 0.6, 0.9, 0.35, 0.75, 0.55, 1, 0.45, 0.85, 0.3, 0.7].map((h, i) => (
+                <span key={i} className="w-[2px] rounded-full ask-wave-bar" style={{ height: `${Math.round(h * 16)}px`, backgroundColor: "#E5568C", animationDelay: `${i * 70}ms` }} />
+              ))}
+            </span>
+          </div>
+        )}
         <input
           type="text"
           value={query}
@@ -730,7 +780,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               : t("ask_anything_placeholder")
           }
           disabled={micState === "recording" || micState === "transcribing"}
-          className="w-full bg-transparent font-sans text-[13px] text-white placeholder:text-white/50 focus:outline-none disabled:placeholder:text-blush"
+          className={`${micState === "recording" ? "sr-only" : ""} w-full bg-transparent font-sans text-[13px] text-white placeholder:text-white/50 focus:outline-none disabled:placeholder:text-blush`}
         />
         <div className="flex items-center justify-between mt-2">
           <div className="relative">
@@ -778,13 +828,29 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
             )}
           </div>
           <div className="flex items-center gap-2">
+            {/* The coat speaks three languages; switching here switches the site. */}
+            <div role="group" aria-label={t("ask_lang_label")} className="flex items-center font-sans text-[10px] tracking-[0.08em] mr-1">
+              {(["en", "fr", "pt"] as const).map((l, i) => (
+                <span key={l} className="flex items-center">
+                  {i > 0 && <span aria-hidden className="text-white/30 px-1">·</span>}
+                  <button
+                    type="button"
+                    onClick={() => setLang(l)}
+                    aria-pressed={lang === l}
+                    className={`min-h-[28px] px-0.5 uppercase ${lang === l ? "text-white font-semibold" : "text-white/45"}`}
+                  >
+                    {l}
+                  </button>
+                </span>
+              ))}
+            </div>
             <button
               type="button"
               onClick={handleMicClick}
               aria-label={t(micState === "recording" ? "a11y_voice_stop" : "a11y_voice_input")}
               disabled={micState === "requesting" || micState === "transcribing"}
               className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors disabled:opacity-50 ${
-                micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-white/25 text-white/80"
+                micState === "recording" ? "border-transparent bg-[#E5568C] text-white" : "border-white/25 text-white/80"
               }`}
             >
               {micState === "recording" ? <Square size={11} fill="currentColor" /> : <Mic size={13} />}
@@ -794,7 +860,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               aria-label={t("a11y_submit")}
               disabled={!query.trim() || micState === "recording" || micState === "transcribing"}
               className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white disabled:opacity-40 transition-opacity"
-              style={{ backgroundColor: "#C97A8C" }}
+              style={{ backgroundColor: "#E5568C" }}
             >
               <ArrowUp size={14} />
             </button>
@@ -806,37 +872,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         <p className="mt-1.5 px-1 font-sans text-[10px] text-blush">{micError}</p>
       )}
 
-      {thinking && (
-        <div className="mt-2.5 px-1 fade-up">
-          <p className="font-sans text-[11px] text-white/60 italic">…</p>
-        </div>
-      )}
-      {history.map((turn, i) => (
-        <AskHistoryTurn key={`${i}-${turn.question}`} {...turn} />
-      ))}
-      {!thinking && !answer && history.length === 0 && (
-        <AskSuggestions
-          keys={STARTER_QUESTIONS}
-          onAsk={(q) => {
-            unlockAudio();
-            answerQuery(q);
-          }}
-        />
-      )}
-      {!thinking && answer && (
-        <AskReply
-          question={asked}
-          answer={answer}
-          care={answerIsCare}
-          fromCoat={answerFromCoat}
-          fallback={answerIsFallback}
-          followUps={followUpsFor(answerTopic).filter((k) => !askedSoFar.includes(t(k))).slice(0, 3)}
-          onAsk={(q) => {
-            unlockAudio();
-            answerQuery(q);
-          }}
-        />
-      )}
+      </div>
       </div>
     </div>
   );
