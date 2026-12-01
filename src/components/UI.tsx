@@ -29,9 +29,14 @@ import {
   capitalizeFirst,
   type WeatherData,
 } from "../lib/todaysEdit";
-import { CARE_ANSWER_KEYS } from "../lib/careAnswer";
-import { coatTopic, STARTER_QUESTIONS } from "../lib/coatTopics";
-import { AskReply, AskSuggestions } from "./AskReply";
+import { coatTopic, followUpsFor, STARTER_QUESTIONS, type CoatTopic } from "../lib/coatTopics";
+import type { AskTurn } from "./AskReply";
+// Ask's reply, suggestions and thread load with the Wardrobe chapter, not
+// on the first page, to keep the first visit light.
+// Uses the app's own loader, which never blanks the page if a download fails.
+const AskReply = loadable(() => import("./AskReply").then((m) => m.AskReply));
+const AskSuggestions = loadable(() => import("./AskReply").then((m) => m.AskSuggestions));
+const AskHistoryTurn = loadable(() => import("./AskReply").then((m) => m.AskHistoryTurn));
 import { unlockAudio } from "../lib/autoplay";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -414,7 +419,7 @@ export function ArchiveTimeline({
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -422,6 +427,11 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [answerIsCare, setAnswerIsCare] = useState(false);
   const [answerIsFallback, setAnswerIsFallback] = useState(false);
   const [answerFromCoat, setAnswerFromCoat] = useState(false);
+  // The conversation so far: earlier questions and answers stay visible
+  // above the latest one, which is the only one that speaks.
+  const [history, setHistory] = useState<AskTurn[]>([]);
+  const [answerTopic, setAnswerTopic] = useState<CoatTopic | "wardrobe">("wardrobe");
+  const [askedSoFar, setAskedSoFar] = useState<string[]>([]);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -446,6 +456,13 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const answerQuery = async (raw: string) => {
     const q = raw.trim().toLowerCase();
     if (!q) return;
+    if (answer) {
+      setHistory((h) =>
+        [...h, { question: asked, answer, fromCoat: answerFromCoat, fallback: answerIsFallback }].slice(-3),
+      );
+    }
+    setAskedSoFar((a) => [...a, raw.trim()]);
+    setAnswerTopic("wardrobe");
     setThinking(true);
     setAnswer(null);
     setAsked(raw.trim());
@@ -472,12 +489,12 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     // for advice about another piece, and bring its care reminders along.
     const topic = coatTopic(q);
     if (topic) {
+      setAnswerTopic(topic);
       let text: string;
       if (topic === "care") {
-        const coat = wardrobe.find((it) => it.tag === "DPP");
-        const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
-        const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
-        text = `${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`;
+        // The same words the coat says in the voice film, so what people
+        // hear here matches the post they came from.
+        text = t("coat_answer_care");
       } else {
         text = t(`coat_answer_${topic}` as TranslationKey);
       }
@@ -794,7 +811,10 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           <p className="font-sans text-[11px] text-white/60 italic">…</p>
         </div>
       )}
-      {!thinking && !answer && (
+      {history.map((turn, i) => (
+        <AskHistoryTurn key={`${i}-${turn.question}`} {...turn} />
+      ))}
+      {!thinking && !answer && history.length === 0 && (
         <AskSuggestions
           keys={STARTER_QUESTIONS}
           onAsk={(q) => {
@@ -810,6 +830,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           care={answerIsCare}
           fromCoat={answerFromCoat}
           fallback={answerIsFallback}
+          followUps={followUpsFor(answerTopic).filter((k) => !askedSoFar.includes(t(k))).slice(0, 3)}
           onAsk={(q) => {
             unlockAudio();
             answerQuery(q);

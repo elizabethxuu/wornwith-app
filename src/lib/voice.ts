@@ -9,7 +9,14 @@ export type VoiceResult =
   | { mode: "browser" }
   | { mode: "unavailable" };
 
+// Recordings already made this visit, by their exact words, so Listen and
+// replays play the very same audio (and don't spend credits again).
+const recordings = new Map<string, string>();
+const MAX_RECORDINGS = 24;
+
 export async function requestVoice(text: string): Promise<VoiceResult> {
+  const saved = recordings.get(text);
+  if (saved) return { mode: "premium", audioUrl: saved };
   try {
     const res = await fetch(apiUrl("/api/voice"), {
       method: "POST",
@@ -18,7 +25,14 @@ export async function requestVoice(text: string): Promise<VoiceResult> {
     });
     if (res.ok) {
       const blob = await res.blob();
-      return { mode: "premium", audioUrl: URL.createObjectURL(blob) };
+      const audioUrl = URL.createObjectURL(blob);
+      recordings.set(text, audioUrl);
+      if (recordings.size > MAX_RECORDINGS) {
+        const oldest = recordings.keys().next().value as string;
+        URL.revokeObjectURL(recordings.get(oldest) as string);
+        recordings.delete(oldest);
+      }
+      return { mode: "premium", audioUrl };
     }
   } catch {
     // network/endpoint issue, fall through to the dev-only fallback below

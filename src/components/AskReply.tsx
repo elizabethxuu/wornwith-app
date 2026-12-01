@@ -79,12 +79,41 @@ function Waveform({ active }: { active: boolean }) {
   );
 }
 
+// One earlier question and its answer, kept quietly above the latest one
+// so the conversation reads as a thread. It doesn't speak again.
+export type AskTurn = { question: string; answer: string; fromCoat: boolean; fallback: boolean };
+
+export function AskHistoryTurn({ question, answer, fromCoat, fallback }: AskTurn) {
+  const { t } = useLanguage();
+  return (
+    <div className="px-1.5 pt-4 opacity-70">
+      <div className="flex justify-end">
+        <p
+          className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90"
+          style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
+        >
+          {question}
+        </p>
+      </div>
+      {!fallback && (
+        <>
+          <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: PLUM }}>
+            {t(fromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}
+          </p>
+          <p className="mt-1.5 font-display italic text-[15px] leading-snug text-white">{answer}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AskReply({
   question,
   answer,
   care,
   fromCoat,
   fallback,
+  followUps,
   onAsk,
 }: {
   question: string;
@@ -92,6 +121,7 @@ export function AskReply({
   care: boolean;
   fromCoat: boolean;
   fallback: boolean;
+  followUps: TranslationKey[];
   onAsk: (q: string) => void;
 }) {
   const { t, lang } = useLanguage();
@@ -99,7 +129,6 @@ export function AskReply({
   const [shown, setShown] = useState(() => (reducedMotion() ? words.length : 0));
   const [voice, setVoice] = useState<"idle" | "loading" | "playing">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const urlRef = useRef<string | null>(null);
   const turnRef = useRef(0);
 
   // Reveal the answer word by word, restarting whenever a new answer arrives.
@@ -120,12 +149,10 @@ export function AskReply({
   }, [answer, fallback]);
 
   const stop = () => {
-    turnRef.current += 1; // any voice still loading is now out of date
+    // Bumping the turn first marks this pause as ours, so it isn't resumed,
+    // and makes any voice still loading out of date.
+    turnRef.current += 1;
     audioRef.current?.pause();
-    if (urlRef.current) {
-      URL.revokeObjectURL(urlRef.current);
-      urlRef.current = null;
-    }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setVoice("idle");
   };
@@ -145,17 +172,29 @@ export function AskReply({
     const turn = ++turnRef.current;
     setVoice("loading");
     const result = await requestVoice(answer);
-    if (turn !== turnRef.current) {
-      if (result.mode === "premium") URL.revokeObjectURL(result.audioUrl);
-      return;
-    }
+    if (turn !== turnRef.current) return;
     if (result.mode === "premium") {
       // The shared element was unlocked by the tap that asked the question.
       const audio = sharedAudio() ?? new Audio();
       audioRef.current = audio;
-      urlRef.current = result.audioUrl;
       audio.src = result.audioUrl;
       audio.onended = () => setVoice("idle");
+      // A phone can pause audio by itself mid-sentence: a system pop-up (such
+      // as the location prompt), a notification, another app's sound. If it
+      // wasn't Stop or a new question, pick up where it left off, a few
+      // times at most, and otherwise show Listen again.
+      let resumes = 0;
+      audio.onpause = () => {
+        setTimeout(() => {
+          if (turn !== turnRef.current || audio.ended || !audio.paused) return;
+          if (resumes >= 3) {
+            setVoice("idle");
+            return;
+          }
+          resumes += 1;
+          audio.play().catch(() => setVoice("idle"));
+        }, 300);
+      };
       audio.play().catch(() => setVoice("idle"));
       setVoice("playing");
     } else if (result.mode === "browser") {
@@ -241,6 +280,13 @@ export function AskReply({
             {voice === "playing" ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
             {t(voice === "playing" ? "stop_label" : "listen_label")}
           </button>
+
+          {/* Keep the conversation going: what people usually ask next. */}
+          {followUps.length > 0 && !revealing && (
+            <div className="-mx-1.5 mt-2">
+              <AskSuggestions keys={followUps} onAsk={onAsk} heading="ask_followup_intro" />
+            </div>
+          )}
         </>
       )}
     </div>
