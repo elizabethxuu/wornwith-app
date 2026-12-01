@@ -695,15 +695,6 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       {history.map((turn, i) => (
         <AskHistoryTurn key={`${i}-${turn.question}`} {...turn} />
       ))}
-      {!thinking && !answer && history.length === 0 && (
-        <AskSuggestions
-          keys={STARTER_QUESTIONS}
-          onAsk={(q) => {
-            unlockAudio();
-            answerQuery(q);
-          }}
-        />
-      )}
       {!thinking && answer && (
         <AskReply
           question={asked}
@@ -873,6 +864,16 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       )}
 
       </div>
+      {/* Before the first question, the suggestions sit under the box. */}
+      {!thinking && !answer && history.length === 0 && (
+        <AskSuggestions
+          keys={STARTER_QUESTIONS}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
+        />
+      )}
       </div>
     </div>
   );
