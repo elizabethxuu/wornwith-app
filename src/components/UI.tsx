@@ -412,7 +412,7 @@ export function ArchiveTimeline({
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -471,7 +471,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
       setTimeout(() => {
         setAnswerIsCare(true);
-        setAnswer(`${t("ask_anything_about_item")} ${coatName}: ${lines.join(" ")}`);
+        setAnswer(`${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`);
         setThinking(false);
       }, 350);
       return;
@@ -646,7 +646,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     <div className="mb-6 relative rounded-[22px] p-3">
       {/* The film backdrop: the coat's photo, blurred and darkened. Kept in
           its own clipped layer so the attach menus can open past the edge. */}
-      <div aria-hidden className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F" }}>
+      <div aria-hidden className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.09)" }}>
         <div
           className="absolute inset-0 bg-cover bg-center scale-110"
           style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(16px) brightness(0.5) saturate(0.9)" }}
