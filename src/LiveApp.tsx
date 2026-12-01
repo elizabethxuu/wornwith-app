@@ -9,6 +9,7 @@ import ChapterShell from "./components/ChapterShell";
 import OpeningReveal, { introPlayed, prefersReducedMotion } from "./components/OpeningReveal";
 import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
+import { chapterFromPathname, chapterPath } from "./lib/chapterUrl";
 import { syncWidget } from "./lib/widget";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import {
@@ -111,7 +112,15 @@ export default function LiveApp() {
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [lang]);
   const [bootState, setBootState] = useState<BootState>("verifying");
-  const [index, setIndex] = useState(() => placeFromHistory(window.history.state)?.screen ?? savedPlace()?.screen ?? FIRST_SCREEN);
+  // Where to open: Back/Forward state, then the chapter in the address
+  // (wornwith.care/en/wardrobe), then a reload's saved place, then the overview.
+  const [index, setIndex] = useState(
+    () =>
+      placeFromHistory(window.history.state)?.screen ??
+      chapterFromPathname(window.location.pathname) ??
+      savedPlace()?.screen ??
+      FIRST_SCREEN,
+  );
   const scrollRef = useRef<HTMLElement>(null);
   // Built inside the component (not as a module-level constant) so
   // screens like ProductOverview can be given a real "jump to a specific
@@ -131,13 +140,17 @@ export default function LiveApp() {
     try { sessionStorage.setItem(SCREEN_KEY, JSON.stringify(place)); } catch { /* ignore */ }
     const current = placeFromHistory(window.history.state);
     const state = { ...(window.history.state || {}), ...place };
+    // The address names the chapter (/en/care, /fr/entretien), keeping any
+    // query (?dpp=…) and hash. The waitlist page keeps its own address.
+    const { pathname, search, hash } = window.location;
+    const url = pathname.split("/").filter(Boolean).pop() === "waitlist" ? undefined : `${chapterPath(lang, index)}${search}${hash}`;
     try {
-      if (firstPlace.current || fromHistory.current) window.history.replaceState(state, "");
-      else if (!current || current.screen !== index || current.legal !== legalPage) window.history.pushState(state, "");
+      if (firstPlace.current || fromHistory.current) window.history.replaceState(state, "", url);
+      else if (!current || current.screen !== index || current.legal !== legalPage) window.history.pushState(state, "", url);
     } catch { /* ignore */ }
     firstPlace.current = false;
     fromHistory.current = false;
-  }, [index, legalPage]);
+  }, [index, legalPage, lang]);
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const place = placeFromHistory(e.state);
