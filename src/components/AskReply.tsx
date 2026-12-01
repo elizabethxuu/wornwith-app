@@ -3,12 +3,13 @@ import { Square, Volume2 } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { requestVoice } from "../lib/voice";
 import { CARE_REMINDERS } from "../lib/careReminders";
+import { sharedAudio } from "../lib/autoplay";
 
 // Ask's reply, inside the same dark film panel as the question box: the question
 // once as a voice note, then the coat answering word by word beside a pink
 // waveform, as in the voice film. Care answers bring the coat's care
 // reminders in underneath; questions it can't answer get tappable
-// suggestions instead of a paragraph. Listen reads the answer aloud.
+// suggestions instead of a paragraph. The answer is read aloud as it appears; Listen plays it again.
 
 const WORD_MS = 90;
 const PINK = "#E7A6B4";
@@ -62,6 +63,8 @@ export function AskReply({
   const [shown, setShown] = useState(() => (reducedMotion() ? words.length : 0));
   const [voice, setVoice] = useState<"idle" | "loading" | "playing">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urlRef = useRef<string | null>(null);
+  const turnRef = useRef(0);
 
   // Reveal the answer word by word, restarting whenever a new answer arrives.
   useEffect(() => {
@@ -81,21 +84,41 @@ export function AskReply({
   }, [answer, fallback]);
 
   const stop = () => {
+    turnRef.current += 1; // any voice still loading is now out of date
     audioRef.current?.pause();
+    if (urlRef.current) {
+      URL.revokeObjectURL(urlRef.current);
+      urlRef.current = null;
+    }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setVoice("idle");
   };
 
-  // Stop speaking if the answer changes or the reply goes away.
-  useEffect(() => stop, [answer]);
+  // The answer speaks on its own as it appears (not the suggestions), and
+  // stops if a new answer replaces it or the reply goes away.
+  useEffect(() => {
+    if (!fallback) listen(true);
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer, fallback]);
 
-  const listen = async () => {
-    setShown(words.length);
+  // auto: spoken as the answer appears, so the words keep revealing at their
+  // own pace; a tap on Listen shows the whole answer at once.
+  const listen = async (auto = false) => {
+    if (!auto) setShown(words.length);
+    const turn = ++turnRef.current;
     setVoice("loading");
     const result = await requestVoice(answer);
+    if (turn !== turnRef.current) {
+      if (result.mode === "premium") URL.revokeObjectURL(result.audioUrl);
+      return;
+    }
     if (result.mode === "premium") {
-      const audio = new Audio(result.audioUrl);
+      // The shared element was unlocked by the tap that asked the question.
+      const audio = sharedAudio() ?? new Audio();
       audioRef.current = audio;
+      urlRef.current = result.audioUrl;
+      audio.src = result.audioUrl;
       audio.onended = () => setVoice("idle");
       audio.play().catch(() => setVoice("idle"));
       setVoice("playing");
@@ -189,7 +212,7 @@ export function AskReply({
 
           <button
             type="button"
-            onClick={voice === "playing" ? stop : listen}
+            onClick={voice === "playing" ? stop : () => listen()}
             disabled={voice === "loading"}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] text-white disabled:opacity-50 active:opacity-80"
             style={{ backgroundColor: BUTTON }}

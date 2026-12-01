@@ -31,6 +31,7 @@ import {
 } from "../lib/todaysEdit";
 import { isCareQuestion, CARE_ANSWER_KEYS } from "../lib/careAnswer";
 import { AskReply } from "./AskReply";
+import { unlockAudio } from "../lib/autoplay";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
@@ -549,6 +550,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (query.trim()) unlockAudio();
     answerQuery(query);
     setQuery("");
   };
@@ -635,6 +637,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   };
 
   const handleMicClick = () => {
+    unlockAudio();
     if (micState === "recording") {
       stopVoiceInput();
     } else if (micState === "idle" || micState === "error") {
@@ -785,7 +788,10 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           answer={answer}
           care={answerIsCare}
           fallback={answerIsFallback}
-          onAsk={(q) => answerQuery(q)}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
         />
       )}
       </div>
