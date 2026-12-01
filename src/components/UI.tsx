@@ -418,6 +418,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [thinking, setThinking] = useState(false);
   const [asked, setAsked] = useState("");
   const [answerIsCare, setAnswerIsCare] = useState(false);
+  const [answerIsFallback, setAnswerIsFallback] = useState(false);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -446,6 +447,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     setAnswer(null);
     setAsked(raw.trim());
     setAnswerIsCare(false);
+    setAnswerIsFallback(false);
 
     if (wardrobe.length === 0) {
       setTimeout(() => {
@@ -478,7 +480,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     // Type C, readiness/condition. If a specific garment was referenced
     // via the attach menu, answer about that garment specifically rather
     // than the generically featured one.
-    if (/ready|readiness|condition/.test(q)) {
+    if (/ready|readiness|condition|prêt|état|pronto|estado/.test(q)) {
       const lines = [t("reason_condition"), t("ready_to_wear"), t("recently_maintained")].filter(Boolean);
       setTimeout(() => {
         setAnswer(prefix + lines.join(" "));
@@ -490,7 +492,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     // Type B, hasn't been worn in a while. A referenced garment answers
     // "how long since I wore X specifically" instead of searching for
     // the single least-worn item overall.
-    if (/haven'?t worn|not worn|worn in a while|long time/.test(q)) {
+    if (/haven'?t worn|not worn|worn in a while|long time|pas porté|depuis longtemps|não uso|há um tempo/.test(q)) {
       if (referencedItem) {
         const days = daysSinceLogged(referencedItem.loggedAt);
         setTimeout(() => {
@@ -517,6 +519,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         if (oldest) {
           setAnswer(`${t("ask_anything_not_worn_intro")} ${naturalName(itemDisplayName(oldest), t("your_prefix"))}.`);
         } else {
+          setAnswerIsFallback(true);
           setAnswer(t("ask_anything_fallback"));
         }
         setThinking(false);
@@ -526,7 +529,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
     // Type A, "what should I wear", the same weather-aware pick
     // Today's Edit itself shows.
-    if (/wear today|wear now|should i wear|what to wear/.test(q)) {
+    if (/wear today|wear now|should i wear|what to wear|porter aujourd|que porter|vestir hoje|o que vestir/.test(q)) {
       const weather = await fetchWeather();
       const featured = pickFeaturedItem(wardrobe, weather);
       const displayName = featured.nameKey ? t(featured.nameKey) || featured.name : featured.name;
@@ -538,6 +541,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     }
 
     setTimeout(() => {
+      setAnswerIsFallback(true);
       setAnswer(t("ask_anything_fallback"));
       setThinking(false);
     }, 300);
@@ -546,6 +550,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     answerQuery(query);
+    setQuery("");
   };
 
   // Real attachment: an actual file, compressed and previewed, removable.
@@ -604,7 +609,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           }
           const transcript = await transcribeVoiceNote(base64, blob.type);
           if (transcript) {
-            setQuery(transcript);
+            setQuery("");
             setMicState("idle");
             answerQuery(transcript);
           } else {
@@ -638,7 +643,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   };
 
   return (
-    <div className="mb-6 relative">
+    <div className="mb-6 relative rounded-[22px] p-3 border border-blush/40" style={{ backgroundColor: "rgb(var(--c-blush-pale) / 0.55)" }}>
       {attachedPhoto && (
         <div className="flex items-center gap-2 mb-1.5 px-1">
           <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0">
@@ -668,8 +673,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl px-3.5 pt-3 pb-2.5"
-        style={{ backgroundColor: "rgb(var(--c-card))" }}
+        className="rounded-2xl px-3.5 pt-3 pb-2.5 border border-blush/40"
+        style={{ backgroundColor: "rgb(var(--c-paper))" }}
       >
         <input
           type="text"
@@ -764,7 +769,15 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           <p className="font-sans text-[11px] text-clay italic">…</p>
         </div>
       )}
-      {!thinking && answer && <AskReply question={asked} answer={answer} care={answerIsCare} />}
+      {!thinking && answer && (
+        <AskReply
+          question={asked}
+          answer={answer}
+          care={answerIsCare}
+          fallback={answerIsFallback}
+          onAsk={(q) => answerQuery(q)}
+        />
+      )}
     </div>
   );
 }
