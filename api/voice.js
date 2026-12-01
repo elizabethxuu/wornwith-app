@@ -17,16 +17,37 @@ export default async function handler(req, res) {
     const customVoice = Boolean(process.env.ELEVENLABS_VOICE_ID);
     const id = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
     let voiceAccepted = false;
+    let voiceCheck = null;
+    let speechWorks = false;
+    let speechCheck = null;
     if (key) {
       try {
         const r = await fetch(`https://api.elevenlabs.io/v1/voices/${id}`, { headers: { "xi-api-key": key } });
         voiceAccepted = r.ok;
+        voiceCheck = r.status;
       } catch {
-        voiceAccepted = false;
+        voiceCheck = "network";
+      }
+      // A two-character synthesis: the real path Listen uses, at almost no cost.
+      try {
+        const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "audio/mpeg", "xi-api-key": key },
+          body: JSON.stringify({ text: "Hi", model_id: "eleven_multilingual_v2" }),
+        });
+        speechWorks = r.ok;
+        speechCheck = r.status;
+        if (!r.ok) {
+          const detail = await r.json().catch(() => null);
+          const status = detail && detail.detail && detail.detail.status;
+          if (typeof status === "string") speechCheck = `${r.status} ${status}`;
+        }
+      } catch {
+        speechCheck = "network";
       }
     }
     res.setHeader("Cache-Control", "no-store");
-    res.status(200).json({ premium: Boolean(key), customVoice, voiceAccepted });
+    res.status(200).json({ premium: Boolean(key), customVoice, voiceAccepted, voiceCheck, speechWorks, speechCheck });
     return;
   }
   if (req.method !== "POST") {
