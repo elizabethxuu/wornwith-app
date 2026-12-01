@@ -149,7 +149,9 @@ export function AskReply({
   }, [answer, fallback]);
 
   const stop = () => {
-    turnRef.current += 1; // any voice still loading is now out of date
+    // Bumping the turn first marks this pause as ours, so it isn't resumed,
+    // and makes any voice still loading out of date.
+    turnRef.current += 1;
     audioRef.current?.pause();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setVoice("idle");
@@ -177,6 +179,22 @@ export function AskReply({
       audioRef.current = audio;
       audio.src = result.audioUrl;
       audio.onended = () => setVoice("idle");
+      // A phone can pause audio by itself mid-sentence: a system pop-up (such
+      // as the location prompt), a notification, another app's sound. If it
+      // wasn't Stop or a new question, pick up where it left off, a few
+      // times at most, and otherwise show Listen again.
+      let resumes = 0;
+      audio.onpause = () => {
+        setTimeout(() => {
+          if (turn !== turnRef.current || audio.ended || !audio.paused) return;
+          if (resumes >= 3) {
+            setVoice("idle");
+            return;
+          }
+          resumes += 1;
+          audio.play().catch(() => setVoice("idle"));
+        }, 300);
+      };
       audio.play().catch(() => setVoice("idle"));
       setVoice("playing");
     } else if (result.mode === "browser") {
