@@ -28,6 +28,16 @@ export default async function handler(req, res) {
   if (allowApp(req, res)) return;
   const start = Date.now();
 
+  // TEMP diagnostic (removed before merge): provider status codes only.
+  if (req.method === "GET" && req.query?.check === "1") {
+    const out = {};
+    try { await generateWithGemini("Say hello in three words.", 40); out.gemini = "ok"; }
+    catch (err) { out.gemini = { status: err.status ?? "none", message: String(err.message).slice(0, 80) }; }
+    out.anthropic = anthropicConfigured();
+    res.status(200).json(out);
+    return;
+  }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     respond(res, 405, { success: false, error: "Method not allowed" }, start);
