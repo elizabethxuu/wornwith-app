@@ -40,15 +40,15 @@ test("isLang only accepts the three supported languages", () => {
 test("switching language swaps the segment and keeps query and hash", () => {
   const loc = { pathname: "/en", search: "?dpp=COS-8821-4f2a", hash: "" };
   assert.equal(localizedUrl("fr", loc), "/fr?dpp=COS-8821-4f2a");
-  assert.equal(localizedUrl("pt", { pathname: "/fr/care", search: "?mode=deck", hash: "#top" }), "/pt/care?mode=deck#top");
+  assert.equal(localizedUrl("pt", { pathname: "/fr/care", search: "?mode=deck", hash: "#top" }), "/pt/cuidado?mode=deck#top");
 });
 
 test("a path with no language gets one added, and the root becomes /lang", () => {
   assert.equal(localizedUrl("en", { pathname: "/", search: "", hash: "" }), "/en");
-  assert.equal(localizedUrl("fr", { pathname: "/care", search: "?x=1", hash: "" }), "/fr/care?x=1");
+  assert.equal(localizedUrl("fr", { pathname: "/care", search: "?x=1", hash: "" }), "/fr/entretien?x=1");
 });
 
 test("choosing the current language returns the same address", () => {
-  const loc = { pathname: "/pt/care", search: "?mode=tag", hash: "#a" };
+  const loc = { pathname: "/pt/cuidado", search: "?mode=tag", hash: "#a" };
   assert.equal(localizedUrl("pt", loc), `${loc.pathname}${loc.search}${loc.hash}`);
 });
