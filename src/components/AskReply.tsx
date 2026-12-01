@@ -71,13 +71,13 @@ export function AskSuggestions({
         </p>
       )}
       <div role="group" aria-label={t("ask_suggest_label")} className={`flex flex-wrap gap-1.5 ${heading ? "mt-2.5" : ""}`}>
-        {keys.map((k) => (
+        {keys.map((k, i) => (
           <button
             key={k}
             type="button"
             onClick={() => onAsk(t(k))}
-            className="min-h-[36px] rounded-full px-3.5 py-1.5 font-sans text-[12px] text-white border border-white/20 active:opacity-70 focus-visible:outline focus-visible:outline-2"
-            style={{ backgroundColor: "rgba(255,255,255,0.1)", outlineColor: HOT }}
+            className="ask-chip min-h-[36px] rounded-full px-3.5 py-1.5 font-sans text-[12px] text-white border border-white/20 active:opacity-70 focus-visible:outline focus-visible:outline-2"
+            style={{ backgroundColor: "rgba(255,255,255,0.1)", outlineColor: HOT, animationDelay: `${250 + i * 220}ms` }}
           >
             {t(k)}
           </button>

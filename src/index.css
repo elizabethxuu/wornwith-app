@@ -454,6 +454,12 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .ask-card { animation: askCard 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+/* Suggested questions drift in one after another, slowly. */
+@keyframes askChip {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ask-chip { animation: askChip 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .ask-word, .ask-wave-bar, .ask-card { animation: none; }
+  .ask-word, .ask-wave-bar, .ask-card, .ask-chip { animation: none; }
 }
