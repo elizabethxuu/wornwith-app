@@ -9,6 +9,26 @@
 import { allowApp } from "./_lib/cors.js";
 export default async function handler(req, res) {
   if (allowApp(req, res)) return;
+  // GET is a status check: says whether premium voice is set up and whether
+  // ElevenLabs accepts the key and voice, without revealing either. It reads
+  // the voice's details only, so it never spends credits.
+  if (req.method === "GET") {
+    const key = process.env.ELEVENLABS_API_KEY;
+    const customVoice = Boolean(process.env.ELEVENLABS_VOICE_ID);
+    const id = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
+    let voiceAccepted = false;
+    if (key) {
+      try {
+        const r = await fetch(`https://api.elevenlabs.io/v1/voices/${id}`, { headers: { "xi-api-key": key } });
+        voiceAccepted = r.ok;
+      } catch {
+        voiceAccepted = false;
+      }
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ premium: Boolean(key), customVoice, voiceAccepted });
+    return;
+  }
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
     return;
