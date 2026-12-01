@@ -4,15 +4,16 @@ import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { requestVoice } from "../lib/voice";
 import { CARE_REMINDERS } from "../lib/careReminders";
 
-// Ask's reply, inside the same blush panel as the question box: the question
+// Ask's reply, inside the same dark film panel as the question box: the question
 // once as a voice note, then the coat answering word by word beside a pink
 // waveform, as in the voice film. Care answers bring the coat's care
 // reminders in underneath; questions it can't answer get tappable
 // suggestions instead of a paragraph. Listen reads the answer aloud.
 
 const WORD_MS = 90;
-const PINK = "#C97A8C";
-const PLUM = "#9E4F63";
+const PINK = "#E7A6B4";
+const PLUM = "#E7A6B4";
+const BUTTON = "#C97A8C";
 const BARS = [0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.3];
 const SUGGESTIONS: TranslationKey[] = ["ask_suggest_care", "ask_suggest_wear", "ask_suggest_ready"];
 
@@ -120,8 +121,8 @@ export function AskReply({
       {question && (
         <div className="flex justify-end">
           <p
-            className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-ink"
-            style={{ backgroundColor: "rgba(231,166,180,0.28)" }}
+            className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90"
+            style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
           >
             {question}
           </p>
@@ -140,7 +141,8 @@ export function AskReply({
                 key={k}
                 type="button"
                 onClick={() => onAsk(t(k))}
-                className="rounded-full px-3 py-1.5 font-sans text-[11px] text-ink bg-paper border border-blush/50 active:opacity-70"
+                className="rounded-full px-3 py-1.5 font-sans text-[11px] text-white border border-white/20 active:opacity-70"
+                style={{ backgroundColor: "rgba(255,255,255,0.1)" }}
               >
                 {t(k)}
               </button>
@@ -156,7 +158,7 @@ export function AskReply({
             </span>
             <Waveform active={revealing || voice === "playing"} />
           </div>
-          <p className="mt-2 font-display italic text-[17px] leading-snug text-ink" aria-live="polite">
+          <p className="mt-2 font-display italic text-[17px] leading-snug text-white" aria-live="polite">
             <span className="sr-only">{answer}</span>
             <span aria-hidden>
               {words.map((w, i) => (
@@ -173,10 +175,10 @@ export function AskReply({
               {cards.map((r, i) => (
                 <li
                   key={r.id}
-                  className="ask-card rounded-xl px-2.5 py-2.5 bg-paper border border-blush/40"
-                  style={{ animationDelay: `${i * 120}ms` }}
+                  className="ask-card rounded-xl px-2.5 py-2.5"
+                  style={{ backgroundColor: "rgba(255,255,255,0.08)", animationDelay: `${i * 120}ms` }}
                 >
-                  <p className="font-sans text-[10px] leading-tight text-ink">{t(`rem_${r.key}_title` as TranslationKey)}</p>
+                  <p className="font-sans text-[10px] leading-tight text-white/90">{t(`rem_${r.key}_title` as TranslationKey)}</p>
                   <p className="mt-1 font-sans text-[10px] leading-tight" style={{ color: PLUM }}>
                     {t(`rem_${r.key}_when` as TranslationKey)}
                   </p>
@@ -190,7 +192,7 @@ export function AskReply({
             onClick={voice === "playing" ? stop : listen}
             disabled={voice === "loading"}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] text-white disabled:opacity-50 active:opacity-80"
-            style={{ backgroundColor: PINK }}
+            style={{ backgroundColor: BUTTON }}
           >
             {voice === "playing" ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
             {t(voice === "playing" ? "stop_label" : "listen_label")}

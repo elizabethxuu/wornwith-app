@@ -643,7 +643,17 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   };
 
   return (
-    <div className="mb-6 relative rounded-[22px] p-3 border border-blush/40" style={{ backgroundColor: "rgb(var(--c-blush-pale) / 0.55)" }}>
+    <div className="mb-6 relative rounded-[22px] p-3">
+      {/* The film backdrop: the coat's photo, blurred and darkened. Kept in
+          its own clipped layer so the attach menus can open past the edge. */}
+      <div aria-hidden className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F" }}>
+        <div
+          className="absolute inset-0 bg-cover bg-center scale-110"
+          style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(16px) brightness(0.5) saturate(0.9)" }}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(22,17,15,0.25), rgba(22,17,15,0.8))" }} />
+      </div>
+      <div className="relative">
       {attachedPhoto && (
         <div className="flex items-center gap-2 mb-1.5 px-1">
           <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0">
@@ -661,7 +671,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       )}
       {referencedItem && (
         <div className="flex items-center gap-1.5 mb-1.5 px-1">
-          <span className="flex items-center gap-1 font-sans text-[10px] text-clay bg-blush-pale/50 rounded-full px-2 py-1">
+          <span className="flex items-center gap-1 font-sans text-[10px] text-white bg-white/10 rounded-full px-2 py-1">
             <Shirt size={10} />
             {itemDisplayName(referencedItem)}
             <button type="button" onClick={() => setReferencedItem(null)} aria-label={t("attach_remove_label")}>
@@ -673,8 +683,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl px-3.5 pt-3 pb-2.5 border border-blush/40"
-        style={{ backgroundColor: "rgb(var(--c-paper))" }}
+        className="rounded-2xl px-3.5 pt-3 pb-2.5"
+        style={{ backgroundColor: "rgba(255,255,255,0.09)", border: "1px solid rgba(255,255,255,0.12)" }}
       >
         <input
           type="text"
@@ -688,7 +698,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               : t("ask_anything_placeholder")
           }
           disabled={micState === "recording" || micState === "transcribing"}
-          className="w-full bg-transparent font-sans text-[13px] text-ink placeholder:text-clay focus:outline-none disabled:placeholder:text-[#9E4F63]"
+          className="w-full bg-transparent font-sans text-[13px] text-white placeholder:text-white/50 focus:outline-none disabled:placeholder:text-blush"
         />
         <div className="flex items-center justify-between mt-2">
           <div className="relative">
@@ -696,7 +706,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               type="button"
               aria-label="Add"
               onClick={() => setShowAttachMenu(!showAttachMenu)}
-              className="w-7 h-7 rounded-full border border-clay/25 text-clay flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-full border border-white/25 text-white/80 flex items-center justify-center shrink-0"
             >
               <Plus size={14} className={`transition-transform ${showAttachMenu ? "rotate-45" : ""}`} />
             </button>
@@ -742,7 +752,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               aria-label="Voice input"
               disabled={micState === "requesting" || micState === "transcribing"}
               className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors disabled:opacity-50 ${
-                micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-clay/25 text-clay"
+                micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-white/25 text-white/80"
               }`}
             >
               {micState === "recording" ? <Square size={11} fill="currentColor" /> : <Mic size={13} />}
@@ -761,12 +771,12 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       </form>
 
       {micState === "error" && micError && (
-        <p className="mt-1.5 px-1 font-sans text-[10px] text-[#9E4F63]">{micError}</p>
+        <p className="mt-1.5 px-1 font-sans text-[10px] text-blush">{micError}</p>
       )}
 
       {thinking && (
         <div className="mt-2.5 px-1 fade-up">
-          <p className="font-sans text-[11px] text-clay italic">…</p>
+          <p className="font-sans text-[11px] text-white/60 italic">…</p>
         </div>
       )}
       {!thinking && answer && (
@@ -778,6 +788,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           onAsk={(q) => answerQuery(q)}
         />
       )}
+      </div>
     </div>
   );
 }
