@@ -673,6 +673,8 @@ export const dict = {
   ask_suggest_next: { en: "What do I do when I'm done with it?", fr: "Que faire quand je n'en veux plus\u00a0?", pt: "O que faço quando não quiser mais?" },
   ask_suggest_lifespan: { en: "How long will it last?", fr: "Combien de temps va-t-il durer\u00a0?", pt: "Quanto tempo ele vai durar?" },
   ask_suggest_materials: { en: "What is it made of?", fr: "De quoi est-il fait\u00a0?", pt: "Do que ele é feito?" },
+  ask_suggest_sustainability: { en: "Is it sustainable?", fr: "Est-il écoresponsable\u00a0?", pt: "Ele é sustentável?" },
+  ask_followup_intro: { en: "Ask next", fr: "Ensuite, demandez", pt: "Pergunte também" },
   ask_suggest_label: { en: "Suggested questions", fr: "Questions suggérées", pt: "Perguntas sugeridas" },
   coat_answer_wash: {
     en: "Hand wash only, in cool water at 30°C at most. Most days it doesn't need washing: brush it and let it air out instead.",

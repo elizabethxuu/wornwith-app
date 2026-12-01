@@ -64,7 +64,10 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         text: text.slice(0, 500),
         model_id: "eleven_multilingual_v2",
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+        // Steadier delivery, and a fixed seed so the same words come out the
+        // same way each time instead of a new take on every request.
+        voice_settings: { stability: 0.75, similarity_boost: 0.8 },
+        seed: 204839,
       }),
     });
 

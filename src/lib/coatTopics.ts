@@ -18,7 +18,7 @@ const LATER: [Exclude<CoatTopic, "care">, RegExp][] = [
   ["next", /\bsell|resell|donate|give (?:it )?away|recycl|done with|get rid|pass (?:it )?on|let (?:it )?go|revendre|vendre|donner|recycler|n'en veux plus|séparer|débarrasser|transmettre|vender|revender|doar|reciclar|não quiser mais|desfazer|passar adiante/],
   ["origin", /where.*(?:made|from)|made in|come from|origin|journey|supply chain|d'où|fabriqué|origine|provien|\bonde\b|fabricad|origem|feito em|de onde/],
   ["lifespan", /how long|lifespan|durab|will it last|does it last|combien de temps|durer|durée de vie|quanto tempo|durar|vida útil/],
-  ["sustainability", /sustainab|\beco|\bgreen\b|certif|ethic|\brws\b|\bgrs\b|carbon|environment|écolo|éthique|environnement|sustent|ecológ|ético|ambiente/],
+  ["sustainability", /sustainab|\beco|écores|\bgreen\b|certif|ethic|\brws\b|\bgrs\b|carbon|environment|écolo|éthique|environnement|sustent|ecológ|ético|ambiente/],
   ["materials", /made of|material|fabric|composition|what.*wool|recycled wool|fait de|de quoi|matière|composé|tissu|do que|feito de|tecido|composição/],
 ];
 
@@ -50,3 +50,21 @@ export const ALL_QUESTIONS: TranslationKey[] = [
   "ask_suggest_ready",
 ];
 
+
+// What to ask next, after an answer on each topic: the questions that
+// naturally follow. "wardrobe" covers the outfit and readiness answers.
+const FOLLOW_UPS: Record<CoatTopic | "wardrobe", TranslationKey[]> = {
+  care: ["ask_suggest_wash", "ask_suggest_repair", "ask_suggest_lifespan"],
+  wash: ["ask_suggest_care", "ask_suggest_repair", "ask_suggest_materials"],
+  repair: ["ask_suggest_lifespan", "ask_suggest_next", "ask_suggest_care"],
+  next: ["ask_suggest_sustainability", "ask_suggest_repair", "ask_suggest_origin"],
+  origin: ["ask_suggest_materials", "ask_suggest_sustainability", "ask_suggest_care"],
+  lifespan: ["ask_suggest_repair", "ask_suggest_care", "ask_suggest_next"],
+  sustainability: ["ask_suggest_origin", "ask_suggest_next", "ask_suggest_materials"],
+  materials: ["ask_suggest_origin", "ask_suggest_wash", "ask_suggest_sustainability"],
+  wardrobe: ["ask_suggest_care", "ask_suggest_origin", "ask_suggest_ready"],
+};
+
+export function followUpsFor(topic: CoatTopic | "wardrobe"): TranslationKey[] {
+  return FOLLOW_UPS[topic];
+}
