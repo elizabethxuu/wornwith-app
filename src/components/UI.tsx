@@ -29,7 +29,6 @@ import {
   capitalizeFirst,
   type WeatherData,
 } from "../lib/todaysEdit";
-import { CARE_ANSWER_KEYS } from "../lib/careAnswer";
 import { coatTopic, followUpsFor, STARTER_QUESTIONS, type CoatTopic } from "../lib/coatTopics";
 import type { AskTurn } from "./AskReply";
 // Ask's reply, suggestions and thread load with the Wardrobe chapter, not
@@ -420,7 +419,7 @@ export function ArchiveTimeline({
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -493,10 +492,9 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       setAnswerTopic(topic);
       let text: string;
       if (topic === "care") {
-        const coat = wardrobe.find((it) => it.tag === "DPP");
-        const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
-        const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
-        text = `${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`;
+        // The same words the coat says in the voice film, so what people
+        // hear here matches the post they came from.
+        text = t("coat_answer_care");
       } else {
         text = t(`coat_answer_${topic}` as TranslationKey);
       }
