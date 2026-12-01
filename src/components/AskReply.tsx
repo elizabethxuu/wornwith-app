@@ -14,6 +14,9 @@ import { ALL_QUESTIONS } from "../lib/coatTopics";
 const WORD_MS = 90;
 // Hot pink from the logo, lifted a little so it reads on the dark panel.
 const HOT = "#E5568C";
+// Buttons with white words on them use a deeper pink so the words stay
+// readable (4.9:1 against white; the brighter pink is 3.5:1).
+export const HOT_BUTTON = "#CC3570";
 const HOT_TEXT = "#F08DB2";
 const PILL_BG = "rgba(214,50,108,0.24)";
 const BARS = [0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.3];
@@ -26,12 +29,26 @@ const CARDS: { key: string; photo: string; line: TranslationKey; when: Translati
 ];
 
 // Answers mark their key phrases with **…**. Split into words that each
-// know whether they're bold, so the word-by-word reveal keeps the bold.
-type Word = { text: string; bold: boolean };
+// know which of their pieces are bold, so the word-by-word reveal keeps the
+// bold, and punctuation right after a bold phrase ("**Italy**,") stays
+// attached instead of floating after a space. Only ordinary spaces split
+// words: a non-breaking space (French "Estimé :") holds its word together.
+type Word = { text: string; bold: boolean }[];
 function parseRich(answer: string): Word[] {
   const words: Word[] = [];
+  let newWord = true;
   answer.split("**").forEach((part, i) => {
-    for (const w of part.split(/\s+/).filter(Boolean)) words.push({ text: w, bold: i % 2 === 1 });
+    const bold = i % 2 === 1;
+    for (const tok of part.split(/([ \t\n\r]+)/)) {
+      if (!tok) continue;
+      if (/^[ \t\n\r]+$/.test(tok)) {
+        newWord = true;
+        continue;
+      }
+      if (newWord || words.length === 0) words.push([{ text: tok, bold }]);
+      else words[words.length - 1].push({ text: tok, bold });
+      newWord = false;
+    }
   });
   return words;
 }
@@ -43,9 +60,13 @@ function RichText({ words, shown }: { words: Word[]; shown: number }) {
       {words.map((w, i) => (
         <span
           key={i}
-          className={`${i < shown ? "ask-word" : "inline-block whitespace-pre opacity-0"} ${w.bold ? "font-semibold" : ""}`}
+          className={i < shown ? "ask-word" : "inline-block whitespace-pre opacity-0"}
         >
-          {w.text}{" "}
+          {w.map((piece, j) => (
+            <span key={j} className={piece.bold ? "font-semibold" : undefined}>
+              {piece.text}
+            </span>
+          ))}{" "}
         </span>
       ))}
     </>
@@ -199,6 +220,7 @@ export function AskReply({
   const [voice, setVoice] = useState<"idle" | "loading" | "playing">("idle");
   const [spokeFor, setSpokeFor] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const replyRef = useRef<HTMLDivElement | null>(null);
   const turnRef = useRef(0);
 
   // Reveal the answer word by word, restarting whenever a new answer arrives.
@@ -288,6 +310,14 @@ export function AskReply({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer, fallback]);
 
+  // A tapped suggestion disappears once it's answered. If keyboard focus
+  // went with it, bring it to the reply so the next Tab continues from here
+  // instead of the top of the page.
+  useEffect(() => {
+    const a = document.activeElement;
+    if (!a || a === document.body) replyRef.current?.focus({ preventScroll: true });
+  }, [answer]);
+
   const revealing = shown < words.length;
   const speaking = voice === "playing" || voice === "loading";
   const status = speaking ? (
@@ -300,7 +330,7 @@ export function AskReply({
   ) : undefined;
 
   return (
-    <div className="px-1.5 pt-4 pb-1.5 fade-up">
+    <div ref={replyRef} tabIndex={-1} className="px-1.5 pt-4 pb-1.5 fade-up focus:outline-none">
       {question && <QuestionBubble question={question} voiceSeconds={voiceSeconds} />}
 
       {fallback ? (
@@ -313,7 +343,7 @@ export function AskReply({
           <div className="mt-4">
             <ReplyHeader fromCoat={fromCoat} status={status} />
           </div>
-          <p className="mt-2.5 font-display italic text-[17px] leading-snug text-white" aria-live="polite">
+          <p className="mt-2.5 font-display italic text-[17px] leading-snug text-white">
             <span className="sr-only">{spoken}</span>
             <span aria-hidden>
               <RichText words={words} shown={shown} />
@@ -349,7 +379,7 @@ export function AskReply({
             onClick={voice === "playing" ? stop : () => listen()}
             disabled={voice === "loading"}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] text-white disabled:opacity-50 active:opacity-80"
-            style={{ backgroundColor: HOT }}
+            style={{ backgroundColor: HOT_BUTTON }}
           >
             {voice === "playing" ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
             {t(voice === "playing" ? "stop_label" : "listen_label")}

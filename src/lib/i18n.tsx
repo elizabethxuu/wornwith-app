@@ -645,6 +645,7 @@ export const dict = {
   a11y_filter_date: { en: "Filter by date logged", fr: "Filtrer par date d'ajout", pt: "Filtrar por data de registro" },
   a11y_remove_item: { en: "Remove {name}", fr: "Retirer {name}", pt: "Remover {name}" },
   a11y_selected_photo: { en: "Selected photo", fr: "Photo sélectionnée", pt: "Foto selecionada" },
+  ask_thinking: { en: "Your coat is thinking\u2026", fr: "Votre manteau r\u00e9fl\u00e9chit\u2026", pt: "Seu casaco est\u00e1 pensando\u2026" },
   ask_anything_placeholder: { en: "Ask anything about your wardrobe\u2026", fr: "Posez une question sur votre garde-robe\u2026", pt: "Pergunte algo sobre seu guarda-roupa\u2026" },
   ask_anything_fallback: {
     en: "I can help with questions like \u201cWhat should I wear today?\u201d, \u201cWhat haven't I worn in a while?\u201d, \u201cWhat's ready to wear right now?\u201d, or \u201cHow do I keep my coat looking new?\u201d",

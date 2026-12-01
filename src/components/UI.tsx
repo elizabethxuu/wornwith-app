@@ -419,6 +419,10 @@ export function ArchiveTimeline({
 // calls (pickFeaturedItem, naturalName, daysSinceLogged) rather than a
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
+// Each language named in itself, so a screen reader says "Français"
+// as well as the short code shown (voice control users say what they see).
+const LANG_NAMES = { en: "English", fr: "Fran\u00e7ais", pt: "Portugu\u00eas" } as const;
+
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const { t, lang, setLang } = useLanguage();
   const [query, setQuery] = useState("");
@@ -718,8 +722,21 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           }}
         />
       )}
+      {/* One lasting announcement area, so screen readers hear "thinking",
+          "listening" and each new answer (a freshly added area isn't always read). */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {micState === "recording"
+          ? t("mic_recording_label")
+          : thinking
+          ? t("ask_thinking")
+          : answer
+          ? answerIsFallback
+            ? t("ask_suggest_intro")
+            : `${t(answerFromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}: ${answer.replace(/\*\*/g, "")}`
+          : ""}
+      </p>
       {thinking && (
-        <div className="mt-2.5 px-1 fade-up">
+        <div className="mt-2.5 px-1 fade-up" aria-hidden>
           <p className="font-sans text-[11px] text-white/60 italic">…</p>
         </div>
       )}
@@ -758,7 +775,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         style={{ backgroundColor: "rgba(255,255,255,0.09)", border: "1px solid rgba(255,255,255,0.12)" }}
       >
         {micState === "recording" && (
-          <div aria-live="polite" className="flex items-center gap-2 h-[20px] font-sans text-[13px] text-white/80">
+          <div className="flex items-center gap-2 h-[20px] font-sans text-[13px] text-white/80">
             {t("mic_recording_label")}
             <span aria-hidden className="flex items-center gap-[2px] h-4">
               {[0.4, 0.8, 0.5, 1, 0.6, 0.9, 0.35, 0.75, 0.55, 1, 0.45, 0.85, 0.3, 0.7].map((h, i) => (
@@ -769,6 +786,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         )}
         <input
           type="text"
+          aria-label={t("ask_anything_placeholder").replace("\u2026", "")}
+          maxLength={300}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={
@@ -836,7 +855,9 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
                     type="button"
                     onClick={() => setLang(l)}
                     aria-pressed={lang === l}
-                    className={`min-h-[28px] px-0.5 uppercase ${lang === l ? "text-white font-semibold" : "text-white/45"}`}
+                    aria-label={`${l.toUpperCase()}, ${LANG_NAMES[l]}`}
+                    lang={l}
+                    className={`min-h-[28px] min-w-[24px] px-0.5 uppercase ${lang === l ? "text-white font-semibold" : "text-white/70"}`}
                   >
                     {l}
                   </button>
@@ -859,7 +880,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               aria-label={t("a11y_submit")}
               disabled={!query.trim() || micState === "recording" || micState === "transcribing"}
               className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white disabled:opacity-40 transition-opacity"
-              style={{ backgroundColor: "#E5568C" }}
+              style={{ backgroundColor: "#CC3570" }}
             >
               <ArrowUp size={14} />
             </button>
