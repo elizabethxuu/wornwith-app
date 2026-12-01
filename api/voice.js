@@ -53,16 +53,14 @@ export default async function handler(req, res) {
   // ElevenLabs voice library.
   const voiceId = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
 
-  // Eleven v3, the model behind the LinkedIn film's voice. If v3 can't make
-  // it, the older multilingual model steps in, so the coat never goes quiet.
-  // A fixed seed keeps a line sounding the same each time.
-  // v3 takes a mood cue in brackets, which sets the tone and isn't read out:
-  // the coat sounds warm and happy, at v3's most expressive setting
-  // ("Creative", stability 0). The fallback model would read a cue aloud,
-  // so it gets the plain words.
+  // Eleven v4 with its default settings: exactly how the LinkedIn film's
+  // voice was made (same voice, same model, no adjustments). If v4 can't
+  // make it, v3 and then the older multilingual model step in, so the coat
+  // never goes quiet. A fixed seed keeps a line sounding the same each time.
   const line = text.slice(0, 500);
   const attempts = [
-    { text: `[cheerfully] ${line}`, model_id: "eleven_v3", voice_settings: { stability: 0, similarity_boost: 0.8 } },
+    { text: line, model_id: "eleven_v4" },
+    { text: line, model_id: "eleven_v3", voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
     { text: line, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.35 } },
   ];
 
