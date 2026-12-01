@@ -30,6 +30,7 @@ import {
   type WeatherData,
 } from "../lib/todaysEdit";
 import { isCareQuestion, CARE_ANSWER_KEYS } from "../lib/careAnswer";
+import { AskReply } from "./AskReply";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
@@ -411,10 +412,13 @@ export function ArchiveTimeline({
 // new AI call. TodaysEdit itself is never touched, this renders as a
 // sibling above it and computes its own answers independently.
 export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [asked, setAsked] = useState("");
+  const [answerIsCare, setAnswerIsCare] = useState(false);
+  const [answerIsFallback, setAnswerIsFallback] = useState(false);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -441,6 +445,9 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     if (!q) return;
     setThinking(true);
     setAnswer(null);
+    setAsked(raw.trim());
+    setAnswerIsCare(false);
+    setAnswerIsFallback(false);
 
     if (wardrobe.length === 0) {
       setTimeout(() => {
@@ -463,7 +470,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
       const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
       setTimeout(() => {
-        setAnswer(`${t("ask_anything_about_item")} ${coatName}: ${lines.join(" ")}`);
+        setAnswerIsCare(true);
+        setAnswer(`${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`);
         setThinking(false);
       }, 350);
       return;
@@ -472,7 +480,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     // Type C, readiness/condition. If a specific garment was referenced
     // via the attach menu, answer about that garment specifically rather
     // than the generically featured one.
-    if (/ready|readiness|condition/.test(q)) {
+    if (/ready|readiness|condition|prêt|état|pronto|estado/.test(q)) {
       const lines = [t("reason_condition"), t("ready_to_wear"), t("recently_maintained")].filter(Boolean);
       setTimeout(() => {
         setAnswer(prefix + lines.join(" "));
@@ -484,7 +492,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     // Type B, hasn't been worn in a while. A referenced garment answers
     // "how long since I wore X specifically" instead of searching for
     // the single least-worn item overall.
-    if (/haven'?t worn|not worn|worn in a while|long time/.test(q)) {
+    if (/haven'?t worn|not worn|worn in a while|long time|pas porté|depuis longtemps|não uso|há um tempo/.test(q)) {
       if (referencedItem) {
         const days = daysSinceLogged(referencedItem.loggedAt);
         setTimeout(() => {
@@ -511,6 +519,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         if (oldest) {
           setAnswer(`${t("ask_anything_not_worn_intro")} ${naturalName(itemDisplayName(oldest), t("your_prefix"))}.`);
         } else {
+          setAnswerIsFallback(true);
           setAnswer(t("ask_anything_fallback"));
         }
         setThinking(false);
@@ -520,7 +529,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
     // Type A, "what should I wear", the same weather-aware pick
     // Today's Edit itself shows.
-    if (/wear today|wear now|should i wear|what to wear/.test(q)) {
+    if (/wear today|wear now|should i wear|what to wear|porter aujourd|que porter|vestir hoje|o que vestir/.test(q)) {
       const weather = await fetchWeather();
       const featured = pickFeaturedItem(wardrobe, weather);
       const displayName = featured.nameKey ? t(featured.nameKey) || featured.name : featured.name;
@@ -532,6 +541,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     }
 
     setTimeout(() => {
+      setAnswerIsFallback(true);
       setAnswer(t("ask_anything_fallback"));
       setThinking(false);
     }, 300);
@@ -540,6 +550,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     answerQuery(query);
+    setQuery("");
   };
 
   // Real attachment: an actual file, compressed and previewed, removable.
@@ -598,7 +609,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           }
           const transcript = await transcribeVoiceNote(base64, blob.type);
           if (transcript) {
-            setQuery(transcript);
+            setQuery("");
             setMicState("idle");
             answerQuery(transcript);
           } else {
@@ -632,7 +643,17 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   };
 
   return (
-    <div className="mb-6 relative">
+    <div className="mb-6 relative rounded-[22px] p-3">
+      {/* The film backdrop: the coat's photo, blurred and darkened. Kept in
+          its own clipped layer so the attach menus can open past the edge. */}
+      <div aria-hidden className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.09)" }}>
+        <div
+          className="absolute inset-0 bg-cover bg-center scale-110"
+          style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(16px) brightness(0.5) saturate(0.9)" }}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(22,17,15,0.25), rgba(22,17,15,0.8))" }} />
+      </div>
+      <div className="relative">
       {attachedPhoto && (
         <div className="flex items-center gap-2 mb-1.5 px-1">
           <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0">
@@ -650,7 +671,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       )}
       {referencedItem && (
         <div className="flex items-center gap-1.5 mb-1.5 px-1">
-          <span className="flex items-center gap-1 font-sans text-[10px] text-clay bg-blush-pale/50 rounded-full px-2 py-1">
+          <span className="flex items-center gap-1 font-sans text-[10px] text-white bg-white/10 rounded-full px-2 py-1">
             <Shirt size={10} />
             {itemDisplayName(referencedItem)}
             <button type="button" onClick={() => setReferencedItem(null)} aria-label={t("attach_remove_label")}>
@@ -663,7 +684,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       <form
         onSubmit={handleSubmit}
         className="rounded-2xl px-3.5 pt-3 pb-2.5"
-        style={{ backgroundColor: "rgb(var(--c-card))" }}
+        style={{ backgroundColor: "rgba(255,255,255,0.09)", border: "1px solid rgba(255,255,255,0.12)" }}
       >
         <input
           type="text"
@@ -677,7 +698,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               : t("ask_anything_placeholder")
           }
           disabled={micState === "recording" || micState === "transcribing"}
-          className="w-full bg-transparent font-sans text-[13px] text-ink placeholder:text-clay focus:outline-none disabled:placeholder:text-[#9E4F63]"
+          className="w-full bg-transparent font-sans text-[13px] text-white placeholder:text-white/50 focus:outline-none disabled:placeholder:text-blush"
         />
         <div className="flex items-center justify-between mt-2">
           <div className="relative">
@@ -685,7 +706,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               type="button"
               aria-label="Add"
               onClick={() => setShowAttachMenu(!showAttachMenu)}
-              className="w-7 h-7 rounded-full border border-clay/25 text-clay flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-full border border-white/25 text-white/80 flex items-center justify-center shrink-0"
             >
               <Plus size={14} className={`transition-transform ${showAttachMenu ? "rotate-45" : ""}`} />
             </button>
@@ -731,7 +752,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
               aria-label="Voice input"
               disabled={micState === "requesting" || micState === "transcribing"}
               className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors disabled:opacity-50 ${
-                micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-clay/25 text-clay"
+                micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-white/25 text-white/80"
               }`}
             >
               {micState === "recording" ? <Square size={11} fill="currentColor" /> : <Mic size={13} />}
@@ -750,18 +771,24 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       </form>
 
       {micState === "error" && micError && (
-        <p className="mt-1.5 px-1 font-sans text-[10px] text-[#9E4F63]">{micError}</p>
+        <p className="mt-1.5 px-1 font-sans text-[10px] text-blush">{micError}</p>
       )}
 
-      {(thinking || answer) && (
+      {thinking && (
         <div className="mt-2.5 px-1 fade-up">
-          {thinking ? (
-            <p className="font-sans text-[11px] text-clay italic">…</p>
-          ) : (
-            <p className="font-display italic text-[14px] text-ink leading-relaxed">{answer}</p>
-          )}
+          <p className="font-sans text-[11px] text-white/60 italic">…</p>
         </div>
       )}
+      {!thinking && answer && (
+        <AskReply
+          question={asked}
+          answer={answer}
+          care={answerIsCare}
+          fallback={answerIsFallback}
+          onAsk={(q) => answerQuery(q)}
+        />
+      )}
+      </div>
     </div>
   );
 }

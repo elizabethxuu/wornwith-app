@@ -13,6 +13,8 @@ test("care questions are recognised in English, French and Portuguese", async ()
     "Comment entretenir la laine ?",
     "Como mantenho meu casaco como novo?",
     "Posso lavar o casaco?",
+    "What can I do to improve my coat?",
+    "Comment améliorer mon manteau ?",
   ]) assert.ok(isCareQuestion(q), q);
 });
 

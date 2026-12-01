@@ -8,11 +8,11 @@ const CARE_PATTERN = new RegExp(
     // English
     "\\bcare\\b", "look(?:ing)? new", "keep (?:it|this|my|the)", "\\bclean", "\\bwash", "\\bsteam",
     "\\bbrush", "\\biron", "\\bstore\\b", "\\bstoring", "\\bfold", "\\brepair", "\\bmaintain",
-    "\\bpill(?:ing|s)?\\b", "\\bstain", "\\bmoth",
+    "\\bpill(?:ing|s)?\\b", "\\bstain", "\\bmoth", "\\bimprove", "last longer", "\\bprotect",
     // French
-    "entretenir", "entretien", "comme neuf", "nettoyer", "laver", "repasser", "brosser", "ranger", "réparer",
+    "entretenir", "entretien", "comme neuf", "nettoyer", "laver", "repasser", "brosser", "ranger", "réparer", "améliorer", "protéger",
     // Portuguese
-    "cuidar", "cuidado", "como novo", "limpar", "lavar", "passar a ferro", "escovar", "guardar", "reparar",
+    "cuidar", "cuidado", "como novo", "limpar", "lavar", "passar a ferro", "escovar", "guardar", "reparar", "melhorar", "proteger",
   ].join("|")
 );
 

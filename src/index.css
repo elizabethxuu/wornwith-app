@@ -436,3 +436,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fade-up, .pop-in, .stamps-page-in { animation: none !important; opacity: 1; transform: none; }
 }
+
+/* Ask's reply, after the voice film: words fade up one by one, the pink
+   waveform pulses while the coat is speaking, care cards rise in. */
+@keyframes askWord {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ask-word { display: inline-block; white-space: pre; animation: askWord 0.35s ease both; }
+@keyframes askWave {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+.ask-wave-bar { animation: askWave 0.9s ease-in-out infinite; transform-origin: center; }
+@keyframes askCard {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ask-card { animation: askCard 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ask-word, .ask-wave-bar, .ask-card { animation: none; }
+}
