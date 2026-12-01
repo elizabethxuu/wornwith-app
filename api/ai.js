@@ -3,6 +3,8 @@ import { FEATURES } from "./_lib/prompts.js";
 import { generateWithGemini, GEMINI_MODEL } from "./_lib/geminiClient.js";
 import { generateWithAnthropic, anthropicConfigured } from "./_lib/anthropicClient.js";
 import { allowApp } from "./_lib/cors.js";
+import { signLine } from "./_lib/voiceGuard.js";
+import { overLimit } from "./_lib/rateLimit.js";
 
 const MAX_CONTEXT_CHARS = 4000;
 
@@ -20,6 +22,7 @@ function respond(res, status, body, start, model) {
     content: body.content ?? null,
     error: body.error ?? null,
     metadata: body.success && body.feature ? { feature: body.feature, model } : null,
+    ...(body.voiceSignature ? { voiceSignature: body.voiceSignature } : {}),
     durationMs: Date.now() - start,
   });
 }
@@ -34,6 +37,7 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (overLimit(req, res, "ai", 20)) return;
   const { feature, context } = req.body || {};
   const featureConfig = Object.prototype.hasOwnProperty.call(FEATURES, feature) ? FEATURES[feature] : null;
   if (!featureConfig) {
@@ -60,7 +64,10 @@ export default async function handler(req, res) {
   for (const [name, model, run] of providers) {
     try {
       const content = await run();
-      respond(res, 200, { success: true, content, feature }, start, model);
+      // Ask answers are spoken in the coat's voice: sign the words, so the
+      // voice endpoint knows this server wrote them.
+      const voiceSignature = feature === "ask" ? signLine(String(content).trim().replace(/\*\*/g, "")) : null;
+      respond(res, 200, { success: true, content, feature, voiceSignature }, start, model);
       return;
     } catch (err) {
       lastStatus = err.status;

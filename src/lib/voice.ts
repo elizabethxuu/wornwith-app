@@ -14,14 +14,14 @@ export type VoiceResult =
 const recordings = new Map<string, string>();
 const MAX_RECORDINGS = 24;
 
-export async function requestVoice(text: string): Promise<VoiceResult> {
+export async function requestVoice(text: string, signature?: string | null): Promise<VoiceResult> {
   const saved = recordings.get(text);
   if (saved) return { mode: "premium", audioUrl: saved };
   try {
     const res = await fetch(apiUrl("/api/voice"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(signature ? { text, signature } : { text }),
     });
     if (res.ok) {
       const blob = await res.blob();

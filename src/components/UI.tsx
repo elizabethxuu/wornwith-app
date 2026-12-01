@@ -431,6 +431,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [asked, setAsked] = useState("");
   const [answerIsCare, setAnswerIsCare] = useState(false);
   const [answerIsFallback, setAnswerIsFallback] = useState(false);
+  const [answerSignature, setAnswerSignature] = useState<string | null>(null);
   const [answerFromCoat, setAnswerFromCoat] = useState(false);
   // The conversation so far: earlier questions and answers stay visible
   // above the latest one, which is the only one that speaks.
@@ -478,6 +479,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     setAnswerIsCare(false);
     setAnswerIsFallback(false);
     setAnswerFromCoat(false);
+    setAnswerSignature(null);
 
     if (wardrobe.length === 0) {
       setTimeout(() => {
@@ -585,6 +587,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     const ai = await generateAI("ask", { question: raw.trim(), lang });
     if (ai.success && ai.content) {
       setAnswerFromCoat(true);
+      setAnswerSignature(ai.voiceSignature ?? null);
       setAnswer(ai.content.trim());
     } else {
       setAnswerIsFallback(true);
@@ -715,6 +718,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           care={answerIsCare}
           fromCoat={answerFromCoat}
           fallback={answerIsFallback}
+          voiceSignature={answerSignature}
           followUps={followUpsFor(answerTopic).filter((k) => !askedSoFar.includes(t(k))).slice(0, 3)}
           onAsk={(q) => {
             unlockAudio();

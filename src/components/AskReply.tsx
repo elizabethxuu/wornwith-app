@@ -201,6 +201,7 @@ export function AskReply({
   care,
   fromCoat,
   fallback,
+  voiceSignature,
   followUps,
   onAsk,
 }: {
@@ -210,6 +211,7 @@ export function AskReply({
   care: boolean;
   fromCoat: boolean;
   fallback: boolean;
+  voiceSignature?: string | null;
   followUps: TranslationKey[];
   onAsk: (q: string) => void;
 }) {
@@ -255,7 +257,7 @@ export function AskReply({
     if (!auto) setShown(words.length);
     const turn = ++turnRef.current;
     setVoice("loading");
-    const result = await requestVoice(spoken);
+    const result = await requestVoice(spoken, voiceSignature);
     if (turn !== turnRef.current) return;
     if (result.mode === "premium") {
       // The shared element was unlocked by the tap that asked the question.
