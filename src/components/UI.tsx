@@ -29,6 +29,7 @@ import {
   capitalizeFirst,
   type WeatherData,
 } from "../lib/todaysEdit";
+import { isCareQuestion, CARE_ANSWER_KEYS } from "../lib/careAnswer";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
@@ -453,6 +454,21 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       ? `${t("ask_anything_about_item")} ${naturalName(itemDisplayName(referencedItem), t("your_prefix"))}: `
       : "";
 
+    // Type D, care ("How do I keep my coat looking new?"). Answered from
+    // the coat's own care guide, since the coat is the one garment with
+    // a passport. Named explicitly so the answer is never mistaken for
+    // advice about another piece.
+    if (isCareQuestion(q)) {
+      const coat = wardrobe.find((it) => it.tag === "DPP");
+      const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
+      const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
+      setTimeout(() => {
+        setAnswer(`${t("ask_anything_about_item")} ${coatName}: ${lines.join(" ")}`);
+        setThinking(false);
+      }, 350);
+      return;
+    }
+
     // Type C, readiness/condition. If a specific garment was referenced
     // via the attach menu, answer about that garment specifically rather
     // than the generically featured one.
@@ -484,6 +500,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       let oldest: WardrobeItem | null = null;
       let oldestDays = -1;
       for (const item of wardrobe) {
+        if (item.resold) continue;
         const days = daysSinceLogged(item.loggedAt);
         if (days !== null && days > oldestDays) {
           oldestDays = days;
