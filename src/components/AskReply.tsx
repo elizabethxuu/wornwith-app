@@ -4,6 +4,7 @@ import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { requestVoice } from "../lib/voice";
 import { CARE_REMINDERS } from "../lib/careReminders";
 import { sharedAudio } from "../lib/autoplay";
+import { ALL_QUESTIONS } from "../lib/coatTopics";
 
 // Ask's reply, inside the same dark film panel as the question box: the question
 // once as a voice note, then the coat answering word by word beside a pink
@@ -16,7 +17,40 @@ const PINK = "#E7A6B4";
 const PLUM = "#E7A6B4";
 const BUTTON = "#C97A8C";
 const BARS = [0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.3];
-const SUGGESTIONS: TranslationKey[] = ["ask_suggest_care", "ask_suggest_wear", "ask_suggest_ready"];
+// Tappable questions. Big enough to tap easily, announced as a group.
+export function AskSuggestions({
+  keys,
+  onAsk,
+  heading,
+}: {
+  keys: TranslationKey[];
+  onAsk: (q: string) => void;
+  heading?: TranslationKey;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className="px-1.5 pt-3 pb-1">
+      {heading && (
+        <p className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: "#E7A6B4" }}>
+          {t(heading)}
+        </p>
+      )}
+      <div role="group" aria-label={t("ask_suggest_label")} className={`flex flex-wrap gap-1.5 ${heading ? "mt-2.5" : ""}`}>
+        {keys.map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => onAsk(t(k))}
+            className="min-h-[36px] rounded-full px-3.5 py-1.5 font-sans text-[12px] text-white border border-white/20 active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E7A6B4]"
+            style={{ backgroundColor: "rgba(255,255,255,0.1)" }}
+          >
+            {t(k)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function reducedMotion(): boolean {
   try {
@@ -49,12 +83,14 @@ export function AskReply({
   question,
   answer,
   care,
+  fromCoat,
   fallback,
   onAsk,
 }: {
   question: string;
   answer: string;
   care: boolean;
+  fromCoat: boolean;
   fallback: boolean;
   onAsk: (q: string) => void;
 }) {
@@ -153,31 +189,16 @@ export function AskReply({
       )}
 
       {fallback ? (
-        // Something it can't answer yet: offer questions it can, one tap away.
-        <div className="mt-4">
-          <p className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: PLUM }}>
-            {t("ask_suggest_intro")}
-          </p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {SUGGESTIONS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => onAsk(t(k))}
-                className="rounded-full px-3 py-1.5 font-sans text-[11px] text-white border border-white/20 active:opacity-70"
-                style={{ backgroundColor: "rgba(255,255,255,0.1)" }}
-              >
-                {t(k)}
-              </button>
-            ))}
-          </div>
+        // Something it can't answer yet: offer the questions it can.
+        <div className="-mx-1.5 mt-1">
+          <AskSuggestions keys={ALL_QUESTIONS} onAsk={onAsk} heading="ask_suggest_intro" />
         </div>
       ) : (
         <>
           {/* The coat answers. */}
           <div className="mt-4 flex items-center gap-2.5">
             <span className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: PLUM }}>
-              {t(care ? "ask_reply_from" : "ask_reply_from_wardrobe")}
+              {t(fromCoat ? "ask_reply_from" : "ask_reply_from_wardrobe")}
             </span>
             <Waveform active={revealing || voice === "playing"} />
           </div>
