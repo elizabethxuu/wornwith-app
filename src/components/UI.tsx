@@ -29,8 +29,10 @@ import {
   capitalizeFirst,
   type WeatherData,
 } from "../lib/todaysEdit";
-import { isCareQuestion, CARE_ANSWER_KEYS } from "../lib/careAnswer";
-import { AskReply } from "./AskReply";
+import { CARE_ANSWER_KEYS } from "../lib/careAnswer";
+import { coatTopic, STARTER_QUESTIONS } from "../lib/coatTopics";
+import { AskReply, AskSuggestions } from "./AskReply";
+import { unlockAudio } from "../lib/autoplay";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
@@ -419,6 +421,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [asked, setAsked] = useState("");
   const [answerIsCare, setAnswerIsCare] = useState(false);
   const [answerIsFallback, setAnswerIsFallback] = useState(false);
+  const [answerFromCoat, setAnswerFromCoat] = useState(false);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -448,6 +451,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     setAsked(raw.trim());
     setAnswerIsCare(false);
     setAnswerIsFallback(false);
+    setAnswerFromCoat(false);
 
     if (wardrobe.length === 0) {
       setTimeout(() => {
@@ -461,17 +465,26 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       ? `${t("ask_anything_about_item")} ${naturalName(itemDisplayName(referencedItem), t("your_prefix"))}: `
       : "";
 
-    // Type D, care ("How do I keep my coat looking new?"). Answered from
-    // the coat's own care guide, since the coat is the one garment with
-    // a passport. Named explicitly so the answer is never mistaken for
-    // advice about another piece.
-    if (isCareQuestion(q)) {
-      const coat = wardrobe.find((it) => it.tag === "DPP");
-      const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
-      const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
+    // Type D, the coat itself: care, washing, repair, materials, where it
+    // was made, how long it lasts, sustainability and what to do when it's
+    // done. Answered from the coat's own passport, since the coat is the one
+    // garment with one. Care answers name the coat so they're never mistaken
+    // for advice about another piece, and bring its care reminders along.
+    const topic = coatTopic(q);
+    if (topic) {
+      let text: string;
+      if (topic === "care") {
+        const coat = wardrobe.find((it) => it.tag === "DPP");
+        const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
+        const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
+        text = `${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`;
+      } else {
+        text = t(`coat_answer_${topic}` as TranslationKey);
+      }
       setTimeout(() => {
-        setAnswerIsCare(true);
-        setAnswer(`${t("ask_anything_about_item")} ${coatName}${lang === "fr" ? "\u00a0:" : ":"} ${lines.join(" ")}`);
+        setAnswerIsCare(topic === "care");
+        setAnswerFromCoat(true);
+        setAnswer(text);
         setThinking(false);
       }, 350);
       return;
@@ -549,6 +562,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (query.trim()) unlockAudio();
     answerQuery(query);
     setQuery("");
   };
@@ -635,6 +649,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   };
 
   const handleMicClick = () => {
+    unlockAudio();
     if (micState === "recording") {
       stopVoiceInput();
     } else if (micState === "idle" || micState === "error") {
@@ -779,13 +794,26 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           <p className="font-sans text-[11px] text-white/60 italic">…</p>
         </div>
       )}
+      {!thinking && !answer && (
+        <AskSuggestions
+          keys={STARTER_QUESTIONS}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
+        />
+      )}
       {!thinking && answer && (
         <AskReply
           question={asked}
           answer={answer}
           care={answerIsCare}
+          fromCoat={answerFromCoat}
           fallback={answerIsFallback}
-          onAsk={(q) => answerQuery(q)}
+          onAsk={(q) => {
+            unlockAudio();
+            answerQuery(q);
+          }}
         />
       )}
       </div>

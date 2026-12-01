@@ -41,3 +41,20 @@ test("resold pieces are never suggested", async () => {
   const warm = { tempF: 80, precipProbability: 0, windMph: 3, humidity: 40, morningTempF: 75, afternoonTempF: 82, eveningTempF: 76, rainLikely: false };
   assert.equal(pickFeaturedItem(wardrobe, warm).name, "Cotton Shirt");
 });
+
+test("coat questions reach the right answer in all three languages", async () => {
+  const { coatTopic } = await loadTs("lib/coatTopics");
+  const cases = {
+    wash: ["Can I wash it?", "Can I put it in the washing machine?", "Puis-je le laver ?", "Posso lavá-lo?"],
+    repair: ["Can it be repaired?", "I lost a button", "Peut-il être réparé ?", "Ele pode ser consertado?"],
+    care: ["How do I keep my coat looking new?", "What can I do to improve my coat?", "Comment garder mon manteau comme neuf ?"],
+    next: ["What do I do when I'm done with it?", "Where can I donate it?", "Que faire quand je n'en veux plus ?", "O que faço quando não quiser mais?"],
+    origin: ["Where was it made?", "Where does the wool come from?", "Où a-t-il été fabriqué ?", "Onde ele foi feito?"],
+    lifespan: ["How long will it last?", "Combien de temps va-t-il durer ?", "Quanto tempo ele vai durar?"],
+    sustainability: ["Is it sustainable?", "Is it ethical?", "Est-il éthique ?", "Ele é sustentável?"],
+    materials: ["What is it made of?", "De quoi est-il fait ?", "Do que ele é feito?"],
+  };
+  for (const [topic, qs] of Object.entries(cases)) for (const q of qs) assert.equal(coatTopic(q), topic, q);
+  for (const q of ["What should I wear today?", "What's ready to wear right now?", "What haven't I worn in a while?", "O que devo vestir hoje?", "Que devrais-je porter aujourd'hui ?"])
+    assert.equal(coatTopic(q), null, q);
+});
