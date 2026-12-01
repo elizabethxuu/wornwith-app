@@ -53,32 +53,37 @@ export default async function handler(req, res) {
   // ElevenLabs voice library.
   const voiceId = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
 
+  // The same model and settings as the voice agent on Elizabeth's portfolio,
+  // which voiced the LinkedIn film: Eleven v3, which is livelier, at natural
+  // stability. If v3 can't make it, the older multilingual model steps in, so
+  // the coat never goes quiet. A fixed seed keeps a line sounding the same.
+  const attempts = [
+    { model_id: "eleven_v3", voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
+    { model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
+  ];
+
   try {
-    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "audio/mpeg",
-        "xi-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        text: text.slice(0, 500),
-        model_id: "eleven_multilingual_v2",
-        // Steadier delivery, and a fixed seed so the same words come out the
-        // same way each time instead of a new take on every request.
-        voice_settings: { stability: 0.75, similarity_boost: 0.8 },
-        seed: 204839,
-      }),
-    });
-
-    if (!response.ok) {
-      res.status(502).json({ error: "Voice synthesis failed" });
-      return;
+    for (const attempt of attempts) {
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg",
+          "xi-api-key": apiKey,
+        },
+        body: JSON.stringify({ text: text.slice(0, 500), ...attempt, seed: 204839 }),
+      });
+      if (response.ok) {
+        const audioBuffer = await response.arrayBuffer();
+        res.setHeader("Content-Type", "audio/mpeg");
+        res.setHeader("X-Voice-Model", attempt.model_id);
+        res.status(200).send(Buffer.from(audioBuffer));
+        return;
+      }
+      // Status only: never the key or the text.
+      console.warn(`voice: ${attempt.model_id} returned ${response.status}`);
     }
-
-    const audioBuffer = await response.arrayBuffer();
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.status(200).send(Buffer.from(audioBuffer));
+    res.status(502).json({ error: "Voice synthesis failed" });
   } catch {
     res.status(500).json({ error: "Voice synthesis failed" });
   }
