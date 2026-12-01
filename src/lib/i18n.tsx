@@ -637,6 +637,7 @@ export const dict = {
   menu_tip_mild: { en: "Wear it open.", fr: "À porter ouvert.", pt: "Use aberto." },
   menu_tip_warm: { en: "Carry it, just in case.", fr: "À emporter, au cas où.", pt: "Leve-o, por via das dúvidas." },
   todays_edit_title: { en: "Today's Edit", fr: "La Sélection du Jour", pt: "A Seleção de Hoje" },
+  signoff_with_care: { en: "With care,", fr: "Avec soin,", pt: "Com carinho," },
   a11y_add: { en: "Add a photo or garment", fr: "Ajouter une photo ou une pièce", pt: "Adicionar uma foto ou peça" },
   a11y_voice_input: { en: "Ask by voice", fr: "Demander à voix haute", pt: "Perguntar por voz" },
   a11y_voice_stop: { en: "Stop recording", fr: "Arrêter l'enregistrement", pt: "Parar a gravação" },

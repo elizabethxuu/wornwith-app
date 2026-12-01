@@ -487,7 +487,7 @@ export function MyWardrobe() {
         </button>
       )}
       <p className="font-display italic text-[13px] text-clay text-center mt-6">
-        With care,
+        {t("signoff_with_care")}
         <br />Elizabeth Xu
       </p>
     </div>
