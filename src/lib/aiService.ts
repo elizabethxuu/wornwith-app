@@ -11,7 +11,8 @@ export type AIFeature =
   | "archiveSummary"
   | "story"
   | "todaysEdit"
-  | "environmentalPerformance";
+  | "environmentalPerformance"
+  | "ask";
 
 export type AIResponse = {
   success: boolean;

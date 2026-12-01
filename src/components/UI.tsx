@@ -29,6 +29,7 @@ import {
   capitalizeFirst,
   type WeatherData,
 } from "../lib/todaysEdit";
+import { generateAI } from "../lib/aiService";
 import { coatTopic, followUpsFor, STARTER_QUESTIONS, type CoatTopic } from "../lib/coatTopics";
 import type { AskTurn } from "./AskReply";
 // Ask's reply, suggestions and thread load with the Wardrobe chapter, not
@@ -574,11 +575,18 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       return;
     }
 
-    setTimeout(() => {
+    // Anything else: the coat answers from its passport, through the same
+    // AI service the reflections use. If that's unavailable, offer the
+    // questions it can always answer instead.
+    const ai = await generateAI("ask", { question: raw.trim(), lang });
+    if (ai.success && ai.content) {
+      setAnswerFromCoat(true);
+      setAnswer(ai.content.trim());
+    } else {
       setAnswerIsFallback(true);
       setAnswer(t("ask_anything_fallback"));
-      setThinking(false);
-    }, 300);
+    }
+    setThinking(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
