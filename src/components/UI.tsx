@@ -719,7 +719,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           <div className="relative">
             <button
               type="button"
-              aria-label="Add"
+              aria-label={t("a11y_add")}
               onClick={() => setShowAttachMenu(!showAttachMenu)}
               className="w-7 h-7 rounded-full border border-white/25 text-white/80 flex items-center justify-center shrink-0"
             >
@@ -764,7 +764,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
             <button
               type="button"
               onClick={handleMicClick}
-              aria-label="Voice input"
+              aria-label={t(micState === "recording" ? "a11y_voice_stop" : "a11y_voice_input")}
               disabled={micState === "requesting" || micState === "transcribing"}
               className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors disabled:opacity-50 ${
                 micState === "recording" ? "border-transparent bg-[#C97A8C] text-white" : "border-white/25 text-white/80"
@@ -774,7 +774,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
             </button>
             <button
               type="submit"
-              aria-label="Submit"
+              aria-label={t("a11y_submit")}
               disabled={!query.trim() || micState === "recording" || micState === "transcribing"}
               className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white disabled:opacity-40 transition-opacity"
               style={{ backgroundColor: "#C97A8C" }}
@@ -822,7 +822,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 }
 
 export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const color = useChapterColor();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [weatherStatus, setWeatherStatus] = useState<"loading" | "ready" | "unavailable">("loading");
@@ -1006,7 +1006,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         <p className="font-sans text-[11px] text-sage mb-0.5">{t("ready_to_wear")}</p>
         <p className="font-sans text-[11px] text-sage mb-2">{t("recently_maintained")}</p>
         <p className="font-sans text-[10px] text-clay">
-          {t("estimated_maintenance")}: {t("estimated_after_wears").replace("{n}", String(nextMaintenanceIn))}
+          {t("estimated_maintenance")}{lang === "fr" ? "\u00a0:" : ":"} {t("estimated_after_wears").replace("{n}", String(nextMaintenanceIn))}
         </p>
       </div>
     </div>

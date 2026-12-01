@@ -350,7 +350,7 @@ export function MyWardrobe() {
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
             className="absolute inset-0 opacity-0 cursor-pointer"
-            aria-label="Filter by date logged"
+            aria-label={t("a11y_filter_date")}
           />
         </label>
       </div>
@@ -417,7 +417,7 @@ export function MyWardrobe() {
               </div>
               <button
                 onClick={(e) => { e.stopPropagation(); deleteItem(i); }}
-                aria-label={`Remove ${it.name}`}
+                aria-label={t("a11y_remove_item").replace("{name}", it.nameKey ? t(it.nameKey) : it.name)}
                 className="text-clay hover:text-[#9E4F63] font-sans text-[11px] shrink-0 pt-0.5"
               >
                 ✕
@@ -432,7 +432,7 @@ export function MyWardrobe() {
           <div className="flex items-center gap-3">
             <label className="w-14 h-14 rounded-lg border border-dashed border-blush flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">
               {photo ? (
-                <img src={photo} alt="Selected" className="w-full h-full object-cover" />
+                <img src={photo} alt={t("a11y_selected_photo")} className="w-full h-full object-cover" />
               ) : (
                 <Camera size={18} className="text-[#9E4F63]/60" />
               )}
