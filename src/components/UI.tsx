@@ -30,6 +30,7 @@ import {
   type WeatherData,
 } from "../lib/todaysEdit";
 import { isCareQuestion, CARE_ANSWER_KEYS } from "../lib/careAnswer";
+import { AskReply } from "./AskReply";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
@@ -415,6 +416,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [asked, setAsked] = useState("");
+  const [answerIsCare, setAnswerIsCare] = useState(false);
 
   // Real attachment state, not a placeholder, a photo is genuinely
   // captured/compressed/attachable, and referencing a garment genuinely
@@ -441,6 +444,8 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     if (!q) return;
     setThinking(true);
     setAnswer(null);
+    setAsked(raw.trim());
+    setAnswerIsCare(false);
 
     if (wardrobe.length === 0) {
       setTimeout(() => {
@@ -463,6 +468,7 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       const coatName = naturalName(coat ? itemDisplayName(coat) : GARMENT.name, t("your_prefix"));
       const lines = CARE_ANSWER_KEYS.map((k) => t(k)).filter(Boolean);
       setTimeout(() => {
+        setAnswerIsCare(true);
         setAnswer(`${t("ask_anything_about_item")} ${coatName}: ${lines.join(" ")}`);
         setThinking(false);
       }, 350);
@@ -753,15 +759,12 @@ export function AskAnythingBar({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         <p className="mt-1.5 px-1 font-sans text-[10px] text-[#9E4F63]">{micError}</p>
       )}
 
-      {(thinking || answer) && (
+      {thinking && (
         <div className="mt-2.5 px-1 fade-up">
-          {thinking ? (
-            <p className="font-sans text-[11px] text-clay italic">…</p>
-          ) : (
-            <p className="font-display italic text-[14px] text-ink leading-relaxed">{answer}</p>
-          )}
+          <p className="font-sans text-[11px] text-clay italic">…</p>
         </div>
       )}
+      {!thinking && answer && <AskReply question={asked} answer={answer} care={answerIsCare} />}
     </div>
   );
 }

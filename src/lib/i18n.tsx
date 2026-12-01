@@ -653,6 +653,8 @@ export const dict = {
   mic_transcribing_label: { en: "Transcribing\u2026", fr: "Transcription en cours\u2026", pt: "Transcrevendo\u2026" },
   mic_transcription_failed: { en: "Couldn't hear that, try typing instead.", fr: "Impossible de comprendre, essayez de taper.", pt: "Não foi possível entender, tente digitar." },
   ask_anything_about_item: { en: "About", fr: "\u00c0 propos de", pt: "Sobre" },
+  ask_reply_from: { en: "Your coat", fr: "Votre manteau", pt: "Seu casaco" },
+  ask_reply_from_wardrobe: { en: "Your wardrobe", fr: "Votre garde-robe", pt: "Seu guarda-roupa" },
   ask_anything_days_since_worn: { en: "It's been {n} days since you last wore", fr: "Cela fait {n} jours que vous n'avez pas porté", pt: "Faz {n} dias que você não usa" },
   ask_anything_never_logged: { en: "hasn't been logged as worn yet", fr: "n'a pas encore été enregistré comme porté", pt: "ainda não foi registrado como usado" },
   your_prefix: { en: "your", fr: "votre", pt: "seu" },

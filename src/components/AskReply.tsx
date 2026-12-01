@@ -1,0 +1,171 @@
+import { useEffect, useRef, useState } from "react";
+import { Square, Volume2 } from "lucide-react";
+import { useLanguage, type TranslationKey } from "../lib/i18n";
+import { requestVoice } from "../lib/voice";
+import { CARE_REMINDERS } from "../lib/careReminders";
+
+// Ask's reply, styled after the voice film: the coat's photo, blurred and
+// darkened, behind the question as a voice note and the coat's answer
+// appearing word by word beside a pink waveform. Care answers bring the
+// coat's care reminders in underneath. Listen reads the answer aloud.
+
+const WORD_MS = 90;
+const BLUSH = "#E7A6B4";
+const BARS = [0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.3];
+
+function reducedMotion(): boolean {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function Waveform({ active }: { active: boolean }) {
+  return (
+    <span aria-hidden className="flex items-center gap-[3px] h-4">
+      {BARS.map((h, i) => (
+        <span
+          key={i}
+          className={`w-[3px] rounded-full ${active ? "ask-wave-bar" : ""}`}
+          style={{
+            height: `${Math.round(h * 16)}px`,
+            backgroundColor: BLUSH,
+            opacity: active ? 1 : 0.45,
+            animationDelay: `${i * 90}ms`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+export function AskReply({ question, answer, care }: { question: string; answer: string; care: boolean }) {
+  const { t, lang } = useLanguage();
+  const words = answer.split(/\s+/).filter(Boolean);
+  const [shown, setShown] = useState(() => (reducedMotion() ? words.length : 0));
+  const [voice, setVoice] = useState<"idle" | "loading" | "playing">("idle");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Reveal the answer word by word, restarting whenever a new answer arrives.
+  useEffect(() => {
+    if (reducedMotion()) {
+      setShown(words.length);
+      return;
+    }
+    setShown(0);
+    let n = 0;
+    const id = setInterval(() => {
+      n += 1;
+      setShown(n);
+      if (n >= words.length) clearInterval(id);
+    }, WORD_MS);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer]);
+
+  const stop = () => {
+    audioRef.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setVoice("idle");
+  };
+
+  // Stop speaking if the answer changes or the reply goes away.
+  useEffect(() => stop, [answer]);
+
+  const listen = async () => {
+    setShown(words.length);
+    setVoice("loading");
+    const result = await requestVoice(answer);
+    if (result.mode === "premium") {
+      const audio = new Audio(result.audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => setVoice("idle");
+      audio.play().catch(() => setVoice("idle"));
+      setVoice("playing");
+    } else if (result.mode === "browser") {
+      const u = new SpeechSynthesisUtterance(answer);
+      u.lang = lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-GB";
+      u.rate = 0.95;
+      u.onend = () => setVoice("idle");
+      u.onerror = () => setVoice("idle");
+      window.speechSynthesis.speak(u);
+      setVoice("playing");
+    } else {
+      setVoice("idle");
+    }
+  };
+
+  const revealing = shown < words.length;
+  const cards = care ? CARE_REMINDERS.filter((r) => r.key !== "return") : [];
+
+  return (
+    <div className="relative mt-3 overflow-hidden rounded-2xl fade-up" style={{ backgroundColor: "#16110F" }}>
+      {/* The coat's photo, blurred and darkened, as in the film. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-cover bg-center scale-110"
+        style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(16px) brightness(0.5) saturate(0.9)" }}
+      />
+      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(22,17,15,0.25), rgba(22,17,15,0.75))" }} />
+
+      <div className="relative px-4 pt-4 pb-4">
+        {/* The question, as a voice note. */}
+        {question && (
+          <div className="flex justify-end">
+            <p className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[12px] text-white/90" style={{ backgroundColor: "rgba(255,255,255,0.12)" }}>
+              {question}
+            </p>
+          </div>
+        )}
+
+        {/* The coat answers. */}
+        <div className="mt-4 flex items-center gap-2.5">
+          <span className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold" style={{ color: BLUSH }}>
+            {t(care ? "ask_reply_from" : "ask_reply_from_wardrobe")}
+          </span>
+          <Waveform active={revealing || voice === "playing"} />
+        </div>
+        <p className="mt-2 font-display italic text-[17px] leading-snug text-white" aria-live="polite">
+          <span className="sr-only">{answer}</span>
+          <span aria-hidden>
+            {words.map((w, i) => (
+              <span key={`${answer}-${i}`} className={i < shown ? "ask-word" : "inline-block whitespace-pre opacity-0"}>
+                {w}{" "}
+              </span>
+            ))}
+          </span>
+        </p>
+
+        {/* Care answers bring the coat's care rhythm in underneath. */}
+        {cards.length > 0 && !revealing && (
+          <ul className="mt-4 grid grid-cols-3 gap-2">
+            {cards.map((r, i) => (
+              <li
+                key={r.id}
+                className="ask-card rounded-xl px-2.5 py-2.5"
+                style={{ backgroundColor: "rgba(255,255,255,0.08)", animationDelay: `${i * 120}ms` }}
+              >
+                <p className="font-sans text-[10px] leading-tight text-white/90">{t(`rem_${r.key}_title` as TranslationKey)}</p>
+                <p className="mt-1 font-sans text-[10px] leading-tight" style={{ color: BLUSH }}>
+                  {t(`rem_${r.key}_when` as TranslationKey)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <button
+          type="button"
+          onClick={voice === "playing" ? stop : listen}
+          disabled={voice === "loading"}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] text-white disabled:opacity-50"
+          style={{ border: "1px solid rgba(255,255,255,0.25)" }}
+        >
+          {voice === "playing" ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
+          {t(voice === "playing" ? "stop_label" : "listen_label")}
+        </button>
+      </div>
+    </div>
+  );
+}
