@@ -20,6 +20,8 @@ export type AIResponse = {
   error: string | null;
   metadata: { feature: string; model: string } | null;
   durationMs: number;
+  /** Ask answers only: lets the voice endpoint know the server wrote them. */
+  voiceSignature?: string;
 };
 
 const TIMEOUT_MS = 15000;

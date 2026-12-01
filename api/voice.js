@@ -7,6 +7,8 @@
 // key for AI reflections. No frontend changes are needed when you add it.
 
 import { allowApp } from "./_lib/cors.js";
+import { mayBeSpoken } from "./_lib/voiceGuard.js";
+import { overLimit } from "./_lib/rateLimit.js";
 export default async function handler(req, res) {
   if (allowApp(req, res)) return;
   // GET is a status check: says whether premium voice is set up and whether
@@ -36,9 +38,16 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { text } = req.body || {};
-  if (!text || typeof text !== "string" || !text.trim()) {
+  if (overLimit(req, res, "voice", 20)) return;
+  const { text, signature } = req.body || {};
+  if (!text || typeof text !== "string" || !text.trim() || text.length > 600) {
     res.status(400).json({ error: "Missing text" });
+    return;
+  }
+  // Only words the site wrote (see api/_lib/voiceGuard.js). The page falls
+  // back to the browser's own voice when this refuses.
+  if (!mayBeSpoken(text, signature)) {
+    res.status(403).json({ error: "Not a line the site wrote" });
     return;
   }
 

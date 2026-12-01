@@ -9,6 +9,7 @@
 // gracefully rather than blocking the core recording feature.
 
 import { allowApp } from "./_lib/cors.js";
+import { overLimit } from "./_lib/rateLimit.js";
 export default async function handler(req, res) {
   if (allowApp(req, res)) return;
   if (req.method !== "POST") {
@@ -16,6 +17,7 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (overLimit(req, res, "transcribe", 10)) return;
   const { audioBase64, mimeType } = req.body || {};
   if (!audioBase64 || typeof audioBase64 !== "string") {
     res.status(400).json({ error: "Missing audioBase64" });
