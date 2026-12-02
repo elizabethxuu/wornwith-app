@@ -18,9 +18,29 @@ export const CHAPTER_SLUGS: Record<number, Record<Lang, string>> = {
   10: { en: "end", fr: "fin", pt: "fim" },
 };
 
+// The Listening Room has its own address too, so a post can link straight to
+// it: /en/listening-room, /fr/salle-d-ecoute, /pt/sala-de-escuta. It lives in
+// the Wardrobe chapter, so those addresses open that chapter with the room on top.
+export const ROOM_SCREEN = 9;
+export const ROOM_SLUGS: Record<Lang, string> = { en: "listening-room", fr: "salle-d-ecoute", pt: "sala-de-escuta" };
+
+export function isRoomSlug(slug: string | undefined): boolean {
+  return !!slug && (Object.values(ROOM_SLUGS) as string[]).includes(slug.toLowerCase());
+}
+
+// True for /en/listening-room and its French and Portuguese twins.
+export function isRoomPath(pathname: string): boolean {
+  return isRoomSlug(pathname.split("/").filter(Boolean)[1]);
+}
+
+export function roomPath(lang: Lang): string {
+  return `/${lang}/${ROOM_SLUGS[lang]}`;
+}
+
 // The screen a chapter address names, in any language, or null.
 export function chapterFromSlug(slug: string | undefined): number | null {
   if (!slug) return null;
+  if (isRoomSlug(slug)) return ROOM_SCREEN;
   const s = slug.toLowerCase();
   for (const [screen, slugs] of Object.entries(CHAPTER_SLUGS)) {
     if (Object.values(slugs).includes(s)) return Number(screen);

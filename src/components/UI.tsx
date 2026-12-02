@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Mic, Square, AudioLines, Trash2, Plus, ArrowUp, X, Camera, Shirt } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
+import { ROOM_SCREEN, chapterPath, isRoomPath, roomPath } from "../lib/chapterUrl";
 import type { WardrobeItem } from "../lib/persistence";
 import { loadVoiceNote, saveVoiceNote, deleteVoiceNote, compressImage, type VoiceNote } from "../lib/persistence";
 import { requestVoice, transcribeVoiceNote } from "../lib/voice";
@@ -947,7 +948,18 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const careSeasonForAtmosphere = getCurrentSeason();
   const timeOfDay = getTimeOfDay();
   const atmosphere = selectAtmosphere(careSeasonForAtmosphere, timeOfDay, weather?.rainLikely ?? false);
-  const [interludeState, setInterludeState] = useState<"closed" | "transitioning" | "open">("closed");
+  // Arriving on the room's own address (/en/listening-room) opens it straight
+  // away; opening or closing it keeps the address in step, so it can be shared.
+  const [interludeState, setInterludeState] = useState<"closed" | "transitioning" | "open">(() =>
+    isRoomPath(window.location.pathname) ? "transitioning" : "closed",
+  );
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    const inRoom = interludeState !== "closed";
+    if (inRoom === isRoomPath(pathname)) return;
+    const path = inRoom ? roomPath(lang) : chapterPath(lang, ROOM_SCREEN);
+    try { window.history.replaceState(window.history.state, "", `${path}${search}${hash}`); } catch { /* ignore */ }
+  }, [interludeState, lang]);
   // The delayed entrance animation on the "Enter the Listening Room"
   // button should only ever happen once, the very first time someone
   // encounters it, checked and persisted via localStorage, not a

@@ -9,7 +9,7 @@ import ChapterShell from "./components/ChapterShell";
 import OpeningReveal, { introPlayed, prefersReducedMotion } from "./components/OpeningReveal";
 import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
-import { chapterFromPathname, chapterPath } from "./lib/chapterUrl";
+import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } from "./lib/chapterUrl";
 import { syncWidget } from "./lib/widget";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import {
@@ -143,7 +143,9 @@ export default function LiveApp() {
     // The address names the chapter (/en/care, /fr/entretien), keeping any
     // query (?dpp=…) and hash. The waitlist page keeps its own address.
     const { pathname, search, hash } = window.location;
-    const url = pathname.split("/").filter(Boolean).pop() === "waitlist" ? undefined : `${chapterPath(lang, index)}${search}${hash}`;
+    // While the Listening Room is open its own address stays (/en/listening-room).
+    const path = isRoomPath(pathname) && index === ROOM_SCREEN ? roomPath(lang) : chapterPath(lang, index);
+    const url = pathname.split("/").filter(Boolean).pop() === "waitlist" ? undefined : `${path}${search}${hash}`;
     try {
       if (firstPlace.current || fromHistory.current) window.history.replaceState(state, "", url);
       else if (!current || current.screen !== index || current.legal !== legalPage) window.history.pushState(state, "", url);
