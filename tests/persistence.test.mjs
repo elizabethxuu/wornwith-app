@@ -121,3 +121,16 @@ test("storage that throws never breaks loading or saving", () => {
     p.addMoment("x");
   });
 });
+
+test("readingList: splits titles on commas and new lines, trims and drops duplicates", () => {
+  assert.deepEqual(p.readingList(undefined), []);
+  assert.deepEqual(p.readingList(""), []);
+  assert.deepEqual(p.readingList(" Normal People ,The Secret History\nnormal people,, "), ["Normal People", "The Secret History"]);
+});
+
+test("wardrobe: a logged book is saved and comes back", () => {
+  const items = p.loadWardrobe();
+  p.saveWardrobe([...items, { name: "Scarf", tag: null, worn: "1×", note: "Café", reading: "Intermezzo" }]);
+  const back = p.loadWardrobe();
+  assert.equal(back[back.length - 1].reading, "Intermezzo");
+});

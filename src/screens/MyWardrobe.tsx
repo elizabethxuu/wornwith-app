@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Eyebrow, EmptyState, TodaysEdit, AskAnythingBar } from "../components/UI";
-import { loadWardrobe, saveWardrobe, type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
+import { loadWardrobe, saveWardrobe, type WardrobeItem, logWardrobeEvent, compressImage, readingList } from "../lib/persistence";
 import { useLanguage } from "../lib/i18n";
-import { ChevronLeft, Shirt, Search, CalendarDays, Camera } from "lucide-react";
+import { ChevronLeft, Shirt, Search, CalendarDays, Camera, BookOpen } from "lucide-react";
 
 
 /* 12: MY WARDROBE */
@@ -12,6 +12,7 @@ export function MyWardrobe() {
   const [logging, setLogging] = useState(false);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [reading, setReading] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [dateFilter, setDateFilter] = useState("");
@@ -37,6 +38,7 @@ export function MyWardrobe() {
       note: note.trim() || "Just now",
       loggedAt: new Date().toISOString().slice(0, 10),
       ...(photo ? { photo } : {}),
+      ...(reading.trim() ? { reading: reading.trim() } : {}),
     };
     const updated = [...items, newItem];
     setItems(updated);
@@ -44,6 +46,7 @@ export function MyWardrobe() {
     logWardrobeEvent(newItem);
     setName("");
     setNote("");
+    setReading("");
     setPhoto(null);
     setLogging(false);
   };
@@ -300,6 +303,31 @@ export function MyWardrobe() {
               className="font-sans text-[12px] text-ink w-full bg-transparent resize-none focus:outline-none border border-transparent focus:border-line rounded-lg -mx-1 px-1"
             />
           </div>
+          <div>
+            <p className="text-[9px] font-sans font-semibold text-clay uppercase tracking-wide mb-1">
+              {t("reading_field_label")}
+            </p>
+            {readingList(it.reading).length > 0 && (
+              <ul aria-label={t("a11y_reading_shelf")} className="flex flex-wrap gap-1.5 mb-2">
+                {readingList(it.reading).map((title) => (
+                  <li
+                    key={title}
+                    className="flex items-center gap-1.5 bg-blush-pale/60 rounded-full pl-2 pr-3 py-1 font-display italic text-[13px] text-ink"
+                  >
+                    <BookOpen size={12} className="text-[#9E4F63]" aria-hidden="true" />
+                    {title}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input
+              defaultValue={it.reading || ""}
+              onBlur={(e) => updateItemField(idx, "reading", e.target.value.trim())}
+              placeholder={t("reading_placeholder")}
+              aria-label={t("reading_field_label")}
+              className="font-sans text-[12px] text-ink w-full bg-transparent focus:outline-none border-b border-line focus:border-blush py-1"
+            />
+          </div>
         </div>
 
         <p className="font-sans text-[9px] text-clay leading-relaxed mt-4">
@@ -460,6 +488,13 @@ export function MyWardrobe() {
             placeholder={t("memory_placeholder")}
             className="w-full border border-line rounded-lg px-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
           />
+          <input
+            value={reading}
+            onChange={(e) => setReading(e.target.value)}
+            placeholder={t("reading_log_placeholder")}
+            aria-label={t("reading_field_label")}
+            className="w-full border border-line rounded-lg px-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
+          />
           <div className="flex gap-2 pt-1">
             <button
               onClick={submitMemory}
@@ -468,7 +503,7 @@ export function MyWardrobe() {
               {t("save_memory")}
             </button>
             <button
-              onClick={() => { setLogging(false); setName(""); setNote(""); setPhoto(null); }}
+              onClick={() => { setLogging(false); setName(""); setNote(""); setReading(""); setPhoto(null); }}
               className="px-4 font-sans text-[11px] text-clay"
             >
               {t("cancel")}
