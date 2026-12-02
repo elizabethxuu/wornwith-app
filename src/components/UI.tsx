@@ -1452,8 +1452,11 @@ export function ListeningRoom({
     return () => clearTimeout(timer);
   }, [transitioning, onTransitionDone]);
 
-  return (
-    <div className="fixed inset-0 z-50 bg-cream overflow-y-auto visible-scrollbar">
+  // Rendered into <body>: inside the chapter, a parent's animation
+  // (transform) made "fixed" stick to that parent instead of the screen, so
+  // the room opened under the header with its top cut off.
+  return createPortal(
+    <div className="fixed inset-0 z-[70] bg-cream overflow-y-auto visible-scrollbar">
       {transitioning ? (
         <div className="h-full flex flex-col items-center justify-center px-8">
           <p
@@ -1535,7 +1538,8 @@ export function ListeningRoom({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
