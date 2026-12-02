@@ -1418,10 +1418,10 @@ export const dict = {
   favorite_notes_field_label: { en: "Favourite Outfit Notes", fr: "Notes de Tenue Préférée", pt: "Notas do Look Favorito" },
   occasion_placeholder: { en: "e.g. Weekend, Work, Travel", fr: "ex. Week-end, Travail, Voyage", pt: "ex. Fim de semana, Trabalho, Viagem" },
   season_placeholder: { en: "e.g. Autumn, Winter", fr: "ex. Automne, Hiver", pt: "ex. Outono, Inverno" },
-  reading_field_label: { en: "Books it's been to", fr: "Les livres qu'il a accompagnés", pt: "Os livros que acompanhou" },
+  reading_field_label: { en: "Books Read with Outfit", fr: "Livres lus avec cette tenue", pt: "Livros lidos com este look" },
   reading_placeholder: { en: "e.g. Normal People, The Secret History", fr: "ex. Normal People, Le Maître des illusions", pt: "ex. Pessoas Normais, A História Secreta" },
   reading_log_placeholder: { en: "What were you reading? (optional)", fr: "Que lisiez-vous\u00a0? (facultatif)", pt: "O que você estava lendo? (opcional)" },
-  a11y_reading_shelf: { en: "Books this piece has been to", fr: "Livres que cette pièce a accompagnés", pt: "Livros que esta peça acompanhou" },
+  a11y_reading_shelf: { en: "Books read with this outfit", fr: "Livres lus avec cette tenue", pt: "Livros lidos com este look" },
   favorite_notes_placeholder: { en: "What made this outfit work?", fr: "Qu'est-ce qui a rendu cette tenue réussie ?", pt: "O que fez essa combinação funcionar?" },
 
   ownership_record_title: { en: "Ownership Record", fr: "Registre de Propriété", pt: "Registro de Propriedade" },
