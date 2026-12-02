@@ -9,7 +9,6 @@
 //   APPLE_PASS_KEY_PASSPHRASE (if the key has one), APPLE_WWDR_CERT
 
 import { readFileSync } from "node:fs";
-import { allowApp } from "./_lib/cors.js";
 import { buildPassJson, cleanPassInput, readPassConfig } from "./_lib/passJson.js";
 
 const IMAGES = [
@@ -27,7 +26,6 @@ function images() {
 }
 
 export default async function handler(req, res) {
-  if (allowApp(req, res)) return;
   if (req.method !== "GET") {
     res.status(405).json({ error: "Method not allowed" });
     return;

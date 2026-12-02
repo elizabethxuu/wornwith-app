@@ -7,7 +7,6 @@
 // Storage → Create Database → Upstash for Redis → connect it to this project,
 // which adds KV_REST_API_URL and KV_REST_API_TOKEN by itself.
 
-import { allowApp } from "./_lib/cors.js";
 import { cleanSignup, publicStats, redisConfig } from "./_lib/waitlist.js";
 
 async function redis(cfg, commands) {
@@ -32,7 +31,6 @@ async function redis(cfg, commands) {
 }
 
 export default async function handler(req, res) {
-  if (allowApp(req, res)) return;
   const cfg = redisConfig();
   if (!cfg) {
     res.status(501).json({ error: "Waitlist not configured" });

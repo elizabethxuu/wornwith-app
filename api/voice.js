@@ -6,11 +6,9 @@
 // (Settings → Environment Variables), same pattern as the Gemini/Anthropic
 // key for AI reflections. No frontend changes are needed when you add it.
 
-import { allowApp } from "./_lib/cors.js";
 import { mayBeSpoken } from "./_lib/voiceGuard.js";
 import { overLimit } from "./_lib/rateLimit.js";
 export default async function handler(req, res) {
-  if (allowApp(req, res)) return;
   // GET is a status check: says whether premium voice is set up and whether
   // ElevenLabs accepts the key and voice, without revealing either. It reads
   // the voice's details only, so it never spends credits.

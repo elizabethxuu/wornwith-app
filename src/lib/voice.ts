@@ -1,4 +1,3 @@
-import { apiUrl } from "./apiBase";
 // The UI never needs to know which voice is actually speaking. It calls
 // speak(text) and gets back one of three outcomes. When a premium provider
 // is configured server-side (see api/voice.js), this starts returning
@@ -18,7 +17,7 @@ export async function requestVoice(text: string, signature?: string | null): Pro
   const saved = recordings.get(text);
   if (saved) return { mode: "premium", audioUrl: saved };
   try {
-    const res = await fetch(apiUrl("/api/voice"), {
+    const res = await fetch("/api/voice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(signature ? { text, signature } : { text }),
@@ -58,7 +57,7 @@ export async function requestVoice(text: string, signature?: string | null): Pro
 // playable regardless of whether a transcript comes back.
 export async function transcribeVoiceNote(audioBase64: string, mimeType: string): Promise<string | null> {
   try {
-    const res = await fetch(apiUrl("/api/transcribe"), {
+    const res = await fetch("/api/transcribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ audioBase64, mimeType }),

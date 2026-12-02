@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
-import { apiUrl } from "../lib/apiBase";
 import { loadOwnershipRecord } from "../lib/persistence";
 
 // This row's own words, loaded with it only when the share sheet opens.
@@ -25,7 +24,7 @@ export default function WalletRow() {
   useEffect(() => {
     if (!onApple()) return;
     let live = true;
-    fetch(apiUrl("/api/pass?check=1"))
+    fetch("/api/pass?check=1")
       .then((r) => (r.ok ? r.json() : { ready: false }))
       .then((j: { ready?: boolean }) => { if (live) setReady(Boolean(j.ready)); })
       .catch(() => undefined);
@@ -39,7 +38,7 @@ export default function WalletRow() {
   const worn = String(record.wearCount || "").replace(/[^0-9]/g, "");
   if (worn) params.set("worn", worn);
   if (record.owner?.trim()) params.set("owner", record.owner.trim().slice(0, 40));
-  const href = apiUrl(`/api/pass?${params.toString()}`);
+  const href = `/api/pass?${params.toString()}`;
 
   return (
     <div className="py-3.5">

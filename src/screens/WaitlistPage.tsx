@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../lib/i18n";
-import { apiUrl } from "../lib/apiBase";
 import { GARMENT } from "../lib/garment";
 import { JOURNEY, PASSPORT_ID } from "../lib/passportRecord";
 
@@ -79,7 +78,7 @@ export default function WaitlistPage() {
   }, [lang]);
 
   useEffect(() => {
-    fetch(apiUrl("/api/waitlist"))
+    fetch("/api/waitlist")
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j) setStats(j); })
       .catch(() => undefined);
@@ -98,7 +97,7 @@ export default function WaitlistPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setStatus("bad-email");
     setStatus("sending");
     try {
-      const r = await fetch(apiUrl("/api/waitlist"), {
+      const r = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), piece: piece.trim(), kind, lang }),
