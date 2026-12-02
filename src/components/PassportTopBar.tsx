@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell, BellRing } from "lucide-react";
-import { remindersOn, requestRemindersFocus } from "../lib/reminders";
+import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell } from "lucide-react";
+import { requestRemindersFocus } from "../lib/reminders";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ShareSheet } from "./UI";
 import HeaderTools, { SearchSheet } from "./HeaderTools";
 import { LEGAL_LINKS, type LegalPage } from "../lib/uiPrefs";
 import { applyTheme, readStoredTheme, saveTheme, type Theme } from "../lib/theme";
 import { GARMENT } from "../lib/garment";
-import { NativeScanButton } from "./NativeScan";
 import { openStampsPage } from "../lib/stamps";
 import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
 
@@ -173,7 +172,6 @@ export default function PassportTopBar({
           <nav className="flex-1 overflow-y-auto px-6 pt-6 max-w-md w-full mx-auto">
             {/* Quick actions, icons only, side by side at the top. */}
             <div className="flex flex-wrap items-center gap-3 mb-8">
-              <NativeScanButton onOpenPassport={() => { setMenuOpen(false); onGoTo(1); }} />
               <button
                 onClick={() => { setMenuOpen(false); setShareOpen(true); }}
                 aria-label={t("contents_share")}
@@ -189,8 +187,7 @@ export default function PassportTopBar({
                 title={t("rem_title")}
                 className="menu-icon-btn relative"
               >
-                {remindersOn() ? <BellRing size={18} strokeWidth={1.4} /> : <Bell size={18} strokeWidth={1.4} />}
-                {remindersOn() && <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#8E3D52]" />}
+                <Bell size={18} strokeWidth={1.4} />
               </button>
               {showTools && (
                 <>

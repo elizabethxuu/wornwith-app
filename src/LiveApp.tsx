@@ -10,7 +10,6 @@ import OpeningReveal, { introPlayed, prefersReducedMotion } from "./components/O
 import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
 import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } from "./lib/chapterUrl";
-import { syncWidget } from "./lib/widget";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import {
   SkeletonLoader,
@@ -102,15 +101,6 @@ function checkDppId(): boolean {
 
 export default function LiveApp() {
   const { t, lang } = useLanguage();
-  // The home-screen widget (iPhone app only): refreshed on open, when the
-  // language changes, and whenever the app goes to the background, so it
-  // shows the latest wear count and reminder setting.
-  useEffect(() => {
-    syncWidget(lang);
-    const onHide = () => { if (document.visibilityState === "hidden") syncWidget(lang); };
-    document.addEventListener("visibilitychange", onHide);
-    return () => document.removeEventListener("visibilitychange", onHide);
-  }, [lang]);
   const [bootState, setBootState] = useState<BootState>("verifying");
   // Where to open: Back/Forward state, then the chapter in the address
   // (wornwith.care/en/wardrobe), then a reload's saved place, then the overview.

@@ -1,4 +1,3 @@
-import { apiUrl } from "./apiBase";
 // The one function every AI-powered UI element calls. Handles the parts
 // that used to be missing entirely: a real timeout (so a stalled request
 // can't leave a "Generating…" state hanging forever), and de-duplication
@@ -43,7 +42,7 @@ export function generateAI(feature: AIFeature, context: Record<string, unknown>)
     const limit = TIMEOUT_FOR[feature] ?? TIMEOUT_MS;
     const timeout = setTimeout(() => controller.abort(), limit);
     try {
-      const res = await fetch(apiUrl("/api/ai"), {
+      const res = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ feature, context }),

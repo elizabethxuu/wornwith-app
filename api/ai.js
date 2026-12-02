@@ -2,7 +2,6 @@ import { EDITORIAL_SYSTEM_PROMPT } from "./_lib/editorialVoice.js";
 import { FEATURES } from "./_lib/prompts.js";
 import { generateWithGemini, GEMINI_MODEL } from "./_lib/geminiClient.js";
 import { generateWithAnthropic, anthropicConfigured } from "./_lib/anthropicClient.js";
-import { allowApp } from "./_lib/cors.js";
 import { signLine } from "./_lib/voiceGuard.js";
 import { overLimit } from "./_lib/rateLimit.js";
 
@@ -28,7 +27,6 @@ function respond(res, status, body, start, model) {
 }
 
 export default async function handler(req, res) {
-  if (allowApp(req, res)) return;
   const start = Date.now();
 
   if (req.method !== "POST") {
