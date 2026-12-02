@@ -39,10 +39,15 @@ export function ReleaseNotesScreen({ onBack }: { onBack: () => void }) {
         {t("rn12_subtitle")}
       </p>
 
+      {group("rn12_ask_title", ["rn12_ask_1", "rn12_ask_2", "rn12_ask_3"])}
+      {group("rn12_listening_title", ["rn12_listening_1", "rn12_listening_2"])}
+      {group("rn12_wardrobe_title", ["rn12_wardrobe_1", "rn12_wardrobe_2"])}
+      {group("rn12_record_title", ["rn12_record_1", "rn12_record_2"])}
+      {group("rn12_passport_title", ["rn12_passport_1", "rn12_passport_2", "rn12_passport_3", "rn12_passport_4", "rn12_passport_5"])}
       {group("rn12_claims_title", ["rn12_claims_1", "rn12_claims_2"])}
       {group("rn12_reliability_title", ["rn12_reliability_1", "rn12_reliability_2", "rn12_reliability_3"])}
       {group("rn12_sharing_title", ["rn12_sharing_1"])}
-      {group("rn12_access_title", ["rn12_access_1", "rn12_access_2"])}
+      {group("rn12_access_title", ["rn12_access_1", "rn12_access_2", "rn12_access_3"])}
 
       <div className="border-t border-line mt-8" />
       <h2 className="font-display italic text-2xl text-ink leading-tight mt-6">
