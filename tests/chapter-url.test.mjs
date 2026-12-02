@@ -36,3 +36,23 @@ test("switching language renames the chapter in the address", () => {
   assert.equal(localizedUrl("en", { pathname: "/pt", search: "", hash: "" }), "/en");
   assert.equal(localizedUrl("fr", { pathname: "/en/waitlist", search: "", hash: "" }), "/fr/waitlist");
 });
+
+const { roomPath, isRoomPath, ROOM_SLUGS } = await loadTs("lib/chapterUrl");
+
+test("the Listening Room has its own address in each language, inside the Wardrobe chapter", () => {
+  assert.equal(roomPath("en"), "/en/listening-room");
+  assert.equal(roomPath("fr"), "/fr/salle-d-ecoute");
+  assert.equal(roomPath("pt"), "/pt/sala-de-escuta");
+  for (const l of ["en", "fr", "pt"]) {
+    assert.ok(isRoomPath(roomPath(l)));
+    assert.equal(chapterFromPathname(roomPath(l)), 9);
+    assert.match(ROOM_SLUGS[l], /^[a-z-]+$/);
+  }
+  assert.equal(isRoomPath("/en/wardrobe"), false);
+  assert.equal(isRoomPath("/en"), false);
+});
+
+test("switching language renames the Listening Room's address", () => {
+  assert.equal(localizedUrl("fr", { pathname: "/en/listening-room", search: "", hash: "" }), "/fr/salle-d-ecoute");
+  assert.equal(localizedUrl("pt", { pathname: "/fr/salle-d-ecoute", search: "?dpp=4f2a", hash: "" }), "/pt/sala-de-escuta?dpp=4f2a");
+});

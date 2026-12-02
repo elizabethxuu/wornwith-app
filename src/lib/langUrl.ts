@@ -1,6 +1,6 @@
 // Pure helpers for the language-in-the-URL behavior (wornwith.care/en, /fr, /pt).
 // Kept free of React and window access so they can be tested on their own.
-import { CHAPTER_SLUGS, chapterFromSlug } from "./chapterUrl";
+import { CHAPTER_SLUGS, ROOM_SLUGS, chapterFromSlug, isRoomSlug } from "./chapterUrl";
 
 export type Lang = "en" | "fr" | "pt";
 
@@ -22,7 +22,9 @@ export function localizedUrl(lang: Lang, loc: { pathname: string; search: string
   const rest = loc.pathname.split("/").filter(Boolean);
   if (isLang(rest[0])) rest.shift();
   // A chapter address is renamed into the new language: /en/care -> /fr/entretien.
+  // The Listening Room's address is renamed the same way.
   const screen = chapterFromSlug(rest[0]);
-  if (screen !== null) rest[0] = CHAPTER_SLUGS[screen][lang];
+  if (isRoomSlug(rest[0])) rest[0] = ROOM_SLUGS[lang];
+  else if (screen !== null) rest[0] = CHAPTER_SLUGS[screen][lang];
   return `/${[lang, ...rest].join("/")}${loc.search}${loc.hash}`;
 }

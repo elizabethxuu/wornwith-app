@@ -9,7 +9,7 @@ import ChapterShell from "./components/ChapterShell";
 import OpeningReveal, { introPlayed, prefersReducedMotion } from "./components/OpeningReveal";
 import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
-import { chapterFromPathname, chapterPath } from "./lib/chapterUrl";
+import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } from "./lib/chapterUrl";
 import { syncWidget } from "./lib/widget";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import {
@@ -134,6 +134,10 @@ export default function LiveApp() {
   // Each screen is a step in the browser's history, so Back and Forward move
   // between screens (and out of a legal page) instead of leaving the site.
   const fromHistory = useRef(false);
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  const legalRef = useRef(legalPage);
+  legalRef.current = legalPage;
   const firstPlace = useRef(true);
   useEffect(() => {
     const place: Place = { screen: index, legal: legalPage };
@@ -143,7 +147,9 @@ export default function LiveApp() {
     // The address names the chapter (/en/care, /fr/entretien), keeping any
     // query (?dpp=…) and hash. The waitlist page keeps its own address.
     const { pathname, search, hash } = window.location;
-    const url = pathname.split("/").filter(Boolean).pop() === "waitlist" ? undefined : `${chapterPath(lang, index)}${search}${hash}`;
+    // While the Listening Room is open its own address stays (/en/listening-room).
+    const path = isRoomPath(pathname) && index === ROOM_SCREEN ? roomPath(lang) : chapterPath(lang, index);
+    const url = pathname.split("/").filter(Boolean).pop() === "waitlist" ? undefined : `${path}${search}${hash}`;
     try {
       if (firstPlace.current || fromHistory.current) window.history.replaceState(state, "", url);
       else if (!current || current.screen !== index || current.legal !== legalPage) window.history.pushState(state, "", url);
@@ -155,7 +161,9 @@ export default function LiveApp() {
     const onPop = (e: PopStateEvent) => {
       const place = placeFromHistory(e.state);
       if (!place) return;
-      fromHistory.current = true;
+      // Only a real change of chapter or legal page comes from history; a Back
+      // that just closes the Listening Room leaves the chapter as it is.
+      if (place.screen !== indexRef.current || place.legal !== legalRef.current) fromHistory.current = true;
       setIndex(place.screen);
       setLegalPage(place.legal);
     };
