@@ -44,14 +44,16 @@ It is deliberately not for the price-driven, low-consideration shopper.
 | Area | What you can do |
 | --- | --- |
 | **Overview** | See the garment, its identity and composition |
-| **Journey** | Follow the garment from wool farm to mill, ship and retail, with locations and audit information |
-| **Care** | Get care guidance that responds to how often the garment is worn |
+| **Journey** | Follow the garment from wool farm to mill, ship and retail, with locations and audit information, and collect a passport stamp at each stop |
+| **Care** | Get care guidance that responds to how often the garment is worn, and add the care rhythm to your own calendar |
 | **Environment** | See impact estimates compared with a category average |
 | **Ownership** | Log purchase details, condition and personal "moments" with the garment |
-| **Next chapter** | Route the garment to resale, donation, repair or recycling |
-| **Wardrobe** | Keep several pieces together with contextual suggestions |
-| **Sharing** | Share by link, QR code or a PDF export, and print a physical tag |
-| **Voice** | Record voice notes and hear narration, using ElevenLabs text-to-speech and speech-to-text (needs an API key; recordings still save without one) |
+| **Next chapter** | Route the garment to resale, donation, repair or recycling, or hand it to the next owner with a link that carries its story |
+| **Wardrobe** | Keep several pieces together, ask your wardrobe a question by text or voice, get a weather-aware "Today's Edit" and Morning Brief, and log the books you read in each piece |
+| **Listening Room** | Pair the garment's mood with music, opening a matching search in Spotify |
+| **Sharing** | Share by link, QR code, PDF export or an Instagram story card, and print a physical tag. An NFC sticker in the garment opens the passport on any phone |
+| **Verify** | Check that the passport record matches a fingerprint published on Base through the Ethereum Attestation Service (see [docs/signed-record.md](docs/signed-record.md)) |
+| **Voice** | Ask your wardrobe out loud, record voice notes and hear narration, using ElevenLabs text-to-speech and speech-to-text (needs an API key; recordings still save without one) |
 | **Languages** | English, French and Portuguese, with the language in the URL (`/en`, `/fr`, `/pt`) |
 
 ## Product decisions
@@ -69,13 +71,15 @@ It is deliberately not for the price-driven, low-consideration shopper.
 | --- | --- |
 | Full passport experience across ten screens | All garment data and impact figures are sample data |
 | EN / FR / PT with language URLs | No independent audit, lab testing or verification has taken place |
-| QR, link sharing, PDF export, printable tag, all using one clean address | Data is stored in the visitor's browser only, with no accounts and no cloud sync |
+| QR, link sharing, PDF export, printable tag, all using one clean address | Owner data stays in the visitor's browser, with no accounts and no cloud sync. Only waitlist sign-ups are stored on a server |
 | Ownership logging saved in the browser | The brand-side incentive model is a hypothesis, not yet tested with a real brand |
+| Verify panel that checks the record's fingerprint on Base | The record is ready but not yet published on Base, so the panel shows "Not yet published" |
+| Waitlist at wornwith.care/waitlist | The Apple Wallet pass is built but stays hidden until Apple certificates are set up |
 | AI-assisted reflections on saved moments, labelled as an interpretation (when the API keys are configured) | Textile passport requirements under ESPR are not final |
 
 ## What I would measure in a pilot
 
-There is no live pilot yet. These are the metrics I would track from day one:
+There is no brand pilot yet. These are the metrics I would track from day one:
 
 - **Scan-to-read-through:** share of sessions that get past the overview.
 - **Moment-logging rate:** share of owners who complete the ownership prompt, as a signal of real buy-in.
@@ -94,17 +98,18 @@ There is no live pilot yet. These are the metrics I would track from day one:
 
 Designed and built solo, end to end: product definition, UX, content, translation, front end and deployment. Planned in Figma, built with AI-assisted tools (Claude and Cursor), and deployed on Vercel.
 
-**Stack:** React, TypeScript, Vite, Tailwind CSS, Vercel serverless functions, jsPDF, QR code generation, Lucide icons.
+**Stack:** React, TypeScript, Vite, Tailwind CSS, Vercel serverless functions and Web Analytics, ElevenLabs (voice), Gemini and Claude (AI reflections), Upstash Redis (waitlist), Ethereum Attestation Service on Base (signed record), Open-Meteo (weather), react-simple-maps, jsPDF, QR code generation, Lucide icons.
 
 ## Project structure
 
 - `src/`: the React app (screens, components, translations and helpers)
-- `api/`: Vercel serverless functions for AI reflections, voice narration and transcription
+- `api/`: Vercel serverless functions for AI reflections, voice narration, transcription, the waitlist and the Apple Wallet pass
 - `public/`: images, video and icons
-- `docs/`: the product case study and screenshots
-- `vercel.json`: routing for the /en, /fr and /pt language paths
+- `docs/`: the product case study, how the signed record works, setup notes (Wallet pass and waitlist) and screenshots
+- `scripts/`: builds the language pages, checks the bundle size and prepares the signed record
+- `vercel.json`: routing for the /en, /fr and /pt language paths and the waitlist page
 - `.env.example`: template for environment variables (no real keys)
-  
+
 ## Run it locally
 
 ```bash
@@ -118,7 +123,7 @@ npm run dev
 npm run dev      # development server
 npm run build    # type checks and production build
 npm run lint     # Oxlint
-npm test         # API, language URL and saved-data tests (Node's built-in test runner)
+npm test         # API, language URL, saved-data, signed-record and copy tests (Node's built-in test runner)
 npm run preview  # preview the built frontend
 ```
 
