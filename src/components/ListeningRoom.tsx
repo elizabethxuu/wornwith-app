@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../lib/i18n";
 import { spotifySearchUrl, type Atmosphere } from "../lib/interlude";
@@ -11,16 +11,28 @@ export function ListeningRoom({
   onTransitionDone,
   onClose,
   accentColor,
+  openedByKeyboard = false,
 }: {
   atmosphere: Atmosphere;
   transitioning: boolean;
   onTransitionDone: () => void;
   onClose: () => void;
   accentColor: string;
+  openedByKeyboard?: boolean;
 }) {
   const { t } = useLanguage();
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnRef = useRef<HTMLButtonElement>(null);
+  // Focus moves to Return for keyboard and screen reader users, but its
+  // outline only shows once the keyboard is in use, so a tap or a link from a
+  // post doesn't open the room with a box around Return.
+  const [keyboardInUse, setKeyboardInUse] = useState(openedByKeyboard);
+  useEffect(() => {
+    if (keyboardInUse) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Tab" || e.key.startsWith("Arrow") || e.key === "Enter" || e.key === " ") setKeyboardInUse(true); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [keyboardInUse]);
 
   useEffect(() => {
     if (!transitioning) return;
@@ -77,7 +89,7 @@ export function ListeningRoom({
           <button
             ref={returnRef}
             onClick={onClose}
-            className="font-sans text-[11px] text-clay mb-8 min-h-[24px]"
+            className={`font-sans text-[11px] text-clay mb-8 min-h-[24px] ${keyboardInUse ? "" : "outline-none"}`}
           >
             ← {t("return_to_todays_edit")}
           </button>

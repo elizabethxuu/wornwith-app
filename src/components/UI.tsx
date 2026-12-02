@@ -983,7 +983,9 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     if (wasOpen.current && interludeState === "closed") enterButtonRef.current?.focus({ preventScroll: true });
     wasOpen.current = interludeState !== "closed";
   }, [interludeState]);
-  const openRoom = () => {
+  const [openedByKeyboard, setOpenedByKeyboard] = useState(false);
+  const openRoom = (e: React.MouseEvent) => {
+    setOpenedByKeyboard(e.detail === 0); // a click from Enter or Space has no pointer clicks
     const { search, hash } = window.location;
     try { window.history.pushState({ ...(window.history.state || {}), room: true }, "", `${roomPath(lang)}${search}${hash}`); } catch { /* ignore */ }
     setInterludeState("transitioning");
@@ -1061,6 +1063,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           transitioning={interludeState === "transitioning"}
           onTransitionDone={() => setInterludeState("open")}
           onClose={closeRoom}
+          openedByKeyboard={openedByKeyboard}
           accentColor={color}
         />
       )}
