@@ -240,7 +240,7 @@ export function MyWardrobe() {
             <span className="text-clay">{t("logged_label")}</span>
             <span className="text-ink font-medium">
               {it.loggedAt
-                ? new Date(it.loggedAt).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" })
+                ? new Date(it.loggedAt).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
                 : "-"}
             </span>
           </div>
