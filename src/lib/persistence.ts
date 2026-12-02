@@ -136,6 +136,7 @@ export type WardrobeItem = {
   occasion?: string;
   season?: string;
   favoriteNotes?: string;
+  reading?: string; // books read while wearing it, separated by commas or new lines
 };
 
 const defaultWardrobe: WardrobeItem[] = [
@@ -222,8 +223,23 @@ export function logWardrobeEvent(item: WardrobeItem) {
     dppId: DPP_ID,
     itemName: item.name,
     note: item.note,
+    ...(item.reading ? { reading: item.reading } : {}),
     loggedAt: new Date().toISOString(),
   });
+}
+
+// Splits the free-text "reading" field into separate book titles for the
+// little shelf on a garment's page. Commas and new lines both separate titles.
+export function readingList(reading?: string): string[] {
+  if (!reading) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of reading.split(/[,\n]/)) {
+    const title = raw.trim();
+    const k = title.toLowerCase();
+    if (title && !seen.has(k)) { seen.add(k); out.push(title); }
+  }
+  return out;
 }
 
 // Compresses a photo before storing it, localStorage has a ~5-10MB total
