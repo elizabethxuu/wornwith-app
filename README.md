@@ -9,14 +9,19 @@ Scan a garment's tag and you get its story: where it was made, how to care for i
 **Live:** https://wornwith.care &nbsp;|&nbsp; **Languages:** [English](https://wornwith.care/en) · [Français](https://wornwith.care/fr) · [Português](https://wornwith.care/pt) &nbsp;|&nbsp; **Case study:** [docs/product-case-study.md](docs/product-case-study.md)
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="260" alt="A walk through the passport: overview, journey, materials, environment, story and ownership">
+  <a href="docs/screenshots/demo.mp4"><img src="docs/screenshots/demo.gif" width="260" alt="A walk through the passport: overview, journey, materials, care, environment, next chapter, story, ownership and wardrobe"></a>
+  <br><sub><a href="docs/screenshots/demo.mp4">Watch the full-quality video</a></sub>
 </p>
 
 <p>
-  <img src="docs/screenshots/01-overview.png" width="23%" alt="Passport overview for a wool coat">
-  <img src="docs/screenshots/02-journey.png" width="23%" alt="Garment journey from farm to retail">
-  <img src="docs/screenshots/03-materials.png" width="23%" alt="Supply chain and audit details">
-  <img src="docs/screenshots/04-environment.png" width="23%" alt="Environmental impact metrics">
+  <img src="docs/screenshots/01-overview.png" width="31%" alt="Passport overview for a wool coat">
+  <img src="docs/screenshots/02-journey.png" width="31%" alt="The coat's journey from farm to Paris">
+  <img src="docs/screenshots/03-materials.png" width="31%" alt="Who made it: supply chain and ethical audit">
+</p>
+<p>
+  <img src="docs/screenshots/04-environment.png" width="31%" alt="Environmental impact metrics">
+  <img src="docs/screenshots/05-story.png" width="31%" alt="The coat's story on a map">
+  <img src="docs/screenshots/06-wardrobe.png" width="31%" alt="Ask your wardrobe, with today's edit">
 </p>
 
 > **Prototype notice.** This is an independent portfolio project built around one demonstration garment. The garment details and sustainability figures are illustrative and have not been independently verified. Worn With Care is not an audit or certification body, is not an official EU verification system, and is not affiliated with any brand shown. It does not claim ESPR compliance.
