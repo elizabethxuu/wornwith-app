@@ -66,6 +66,19 @@ test("retries an empty response, then succeeds", async () => {
   assert.equal(res.body.content, "Second try.");
 });
 
+test("leaves Gemini room to think, and doubles it after an empty answer", async () => {
+  const budgets = [];
+  globalThis.fetch = async (url, init) => {
+    budgets.push(JSON.parse(init.body).generationConfig.maxOutputTokens);
+    return budgets.length === 1 ? gemini([], "MAX_TOKENS") : gemini([{ text: "A snowy walk home." }]);
+  };
+  const res = mockRes();
+  await handler(post({ feature: "reflection", context: { momentText: "dinner in January" } }), res);
+  assert.equal(res.body.content, "A snowy walk home.");
+  assert.ok(budgets[0] >= 8000, "first try leaves thousands of tokens for reasoning");
+  assert.ok(budgets[1] > budgets[0], "the retry gets more room");
+});
+
 test("provider failure returns a safe message and leaks nothing", async () => {
   globalThis.fetch = async () => failure(403);
   const res = mockRes();

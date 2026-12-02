@@ -9,15 +9,17 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
 // lighter model usually still has room, so the answer arrives a moment later
 // instead of not at all.
 const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
-const TIMEOUT_MS = 9000;
+const TIMEOUT_MS = 15000;
 const ATTEMPTS_PER_MODEL = 2;
 
-// Current Flash models can spend part of maxOutputTokens on internal reasoning.
-// With the very small budgets these short features use (50 to 160 tokens), the
-// reasoning alone can use the whole budget and leave no visible text, which
-// shows up as an "empty response". This headroom keeps the visible answer short
-// (the prompts ask for one or two sentences) while leaving room to think.
-const REASONING_HEADROOM_TOKENS = 1024;
+// On current Flash models maxOutputTokens covers the model's hidden reasoning
+// as well as the visible answer. With a small budget the reasoning can use all
+// of it and leave no text ("MAX_TOKENS" with an empty answer), which is why AI
+// reflections failed while longer features still worked. The prompts keep the
+// visible answer to a sentence or two, so this is a ceiling, not a target:
+// only the tokens actually used are billed. A retry after an empty answer
+// doubles the room.
+const REASONING_HEADROOM_TOKENS = 8192;
 
 export { GEMINI_MODEL };
 
@@ -34,7 +36,7 @@ function providerError(message, { status, retryable }) {
   return err;
 }
 
-async function callGeminiOnce(model, fullPrompt, maxTokens, apiKey) {
+async function callGeminiOnce(model, fullPrompt, maxTokens, apiKey, headroom = REASONING_HEADROOM_TOKENS) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -47,7 +49,7 @@ async function callGeminiOnce(model, fullPrompt, maxTokens, apiKey) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: fullPrompt }] }],
-          generationConfig: { maxOutputTokens: maxTokens + REASONING_HEADROOM_TOKENS, temperature: 0.7 },
+          generationConfig: { maxOutputTokens: maxTokens + headroom, temperature: 0.7 },
         }),
         signal: controller.signal,
       }
@@ -103,7 +105,7 @@ export async function generateWithGemini(fullPrompt, maxTokens) {
   for (const model of models) {
     for (let attempt = 0; attempt < ATTEMPTS_PER_MODEL; attempt++) {
       try {
-        return await callGeminiOnce(model, fullPrompt, maxTokens, apiKey);
+        return await callGeminiOnce(model, fullPrompt, maxTokens, apiKey, REASONING_HEADROOM_TOKENS * (attempt + 1));
       } catch (err) {
         lastError = err.name === "AbortError" ? providerError("Gemini request timed out", { retryable: true }) : err;
         debug("Gemini attempt failed", { model, attempt: attempt + 1, status: lastError.status, reason: lastError.message });

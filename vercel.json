@@ -28,6 +28,9 @@
   "functions": {
     "api/pass.js": {
       "includeFiles": "api/_pass/**"
+    },
+    "api/ai.js": {
+      "maxDuration": 60
     }
   }
 }
