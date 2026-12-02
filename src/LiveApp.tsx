@@ -134,6 +134,10 @@ export default function LiveApp() {
   // Each screen is a step in the browser's history, so Back and Forward move
   // between screens (and out of a legal page) instead of leaving the site.
   const fromHistory = useRef(false);
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  const legalRef = useRef(legalPage);
+  legalRef.current = legalPage;
   const firstPlace = useRef(true);
   useEffect(() => {
     const place: Place = { screen: index, legal: legalPage };
@@ -157,7 +161,9 @@ export default function LiveApp() {
     const onPop = (e: PopStateEvent) => {
       const place = placeFromHistory(e.state);
       if (!place) return;
-      fromHistory.current = true;
+      // Only a real change of chapter or legal page comes from history; a Back
+      // that just closes the Listening Room leaves the chapter as it is.
+      if (place.screen !== indexRef.current || place.legal !== legalRef.current) fromHistory.current = true;
       setIndex(place.screen);
       setLegalPage(place.legal);
     };

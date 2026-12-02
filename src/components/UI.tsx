@@ -16,7 +16,7 @@ import { passportUrl } from "../lib/config";
 import { GARMENT } from "../lib/garment";
 import { ATTESTATION, PASSPORT_ID, checkRecord, publicRecordUrl, shortHex, type RecordCheck } from "../lib/passportRecord";
 import { getCurrentSeason } from "../lib/careRecommendation";
-import { getTimeOfDay, selectAtmosphere, spotifySearchUrl, type Atmosphere } from "../lib/interlude";
+import { getTimeOfDay, selectAtmosphere } from "../lib/interlude";
 import {
   fetchWeather,
   pickFeaturedItem,
@@ -39,6 +39,7 @@ import type { AskTurn } from "./AskReply";
 const AskReply = loadable(() => import("./AskReply").then((m) => m.AskReply));
 const AskSuggestions = loadable(() => import("./AskReply").then((m) => m.AskSuggestions));
 const AskHistoryTurn = loadable(() => import("./AskReply").then((m) => m.AskHistoryTurn));
+const ListeningRoom = loadable(() => import("./ListeningRoom").then((m) => m.ListeningRoom));
 import { unlockAudio } from "../lib/autoplay";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -960,6 +961,37 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     const path = inRoom ? roomPath(lang) : chapterPath(lang, ROOM_SCREEN);
     try { window.history.replaceState(window.history.state, "", `${path}${search}${hash}`); } catch { /* ignore */ }
   }, [interludeState, lang]);
+  // The browser's Back button closes the room (and Forward reopens it),
+  // instead of leaving the site.
+  useEffect(() => {
+    const onPop = () => {
+      const inRoomAddress = isRoomPath(window.location.pathname);
+      setInterludeState((s) => (inRoomAddress ? (s === "closed" ? "open" : s) : "closed"));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const enterButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const id = window.setTimeout(() => { ListeningRoom.preload().catch(() => {}); }, 2000);
+    return () => window.clearTimeout(id);
+  }, []);
+  const wasOpen = useRef(interludeState !== "closed");
+  useEffect(() => {
+    // Back on the button that opened the room, so keyboard and screen reader
+    // users carry on from where they were.
+    if (wasOpen.current && interludeState === "closed") enterButtonRef.current?.focus({ preventScroll: true });
+    wasOpen.current = interludeState !== "closed";
+  }, [interludeState]);
+  const openRoom = () => {
+    const { search, hash } = window.location;
+    try { window.history.pushState({ ...(window.history.state || {}), room: true }, "", `${roomPath(lang)}${search}${hash}`); } catch { /* ignore */ }
+    setInterludeState("transitioning");
+  };
+  const closeRoom = () => {
+    if (window.history.state?.room) window.history.back();
+    else setInterludeState("closed");
+  };
   // The delayed entrance animation on the "Enter the Listening Room"
   // button should only ever happen once, the very first time someone
   // encounters it, checked and persisted via localStorage, not a
@@ -1007,7 +1039,8 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
         <p className="font-display italic text-base text-ink mt-1.5">{t(atmosphere.titleKey)}</p>
 
         <button
-          onClick={() => setInterludeState("transitioning")}
+          ref={enterButtonRef}
+          onClick={openRoom}
           onMouseEnter={() => setEnterButtonHovered(true)}
           onMouseLeave={() => setEnterButtonHovered(false)}
           className={`font-sans text-[12px] text-white rounded-full px-6 py-2.5 mt-4 transition-all duration-300 active:opacity-70 cursor-pointer ${
@@ -1027,7 +1060,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           atmosphere={atmosphere}
           transitioning={interludeState === "transitioning"}
           onTransitionDone={() => setInterludeState("open")}
-          onClose={() => setInterludeState("closed")}
+          onClose={closeRoom}
           accentColor={color}
         />
       )}
@@ -1443,118 +1476,6 @@ export function VoiceNoteRecorder() {
 // showing only INTERLUDE + the atmosphere title, then a staggered reveal
 // of the room's sections. No spring animation, no parallax, opacity and
 // small vertical offsets only.
-export function ListeningRoom({
-  atmosphere,
-  transitioning,
-  onTransitionDone,
-  onClose,
-  accentColor,
-}: {
-  atmosphere: Atmosphere;
-  transitioning: boolean;
-  onTransitionDone: () => void;
-  onClose: () => void;
-  accentColor: string;
-}) {
-  const { t } = useLanguage();
-
-  useEffect(() => {
-    if (!transitioning) return;
-    const timer = setTimeout(onTransitionDone, 1100);
-    return () => clearTimeout(timer);
-  }, [transitioning, onTransitionDone]);
-
-  // Rendered into <body>: inside the chapter, a parent's animation
-  // (transform) made "fixed" stick to that parent instead of the screen, so
-  // the room opened under the header with its top cut off.
-  return createPortal(
-    <div className="fixed inset-0 z-[70] bg-cream overflow-y-auto visible-scrollbar">
-      {transitioning ? (
-        <div className="h-full flex flex-col items-center justify-center px-8">
-          <p
-            className="font-sans text-[10px] uppercase tracking-[0.25em] font-semibold fade-up"
-            style={{ color: accentColor }}
-          >
-            {t("interlude_title")}
-          </p>
-          <p
-            className="font-display italic text-2xl text-ink mt-3 fade-up text-center"
-            style={{ animationDelay: "300ms" }}
-          >
-            {t(atmosphere.titleKey)}
-          </p>
-        </div>
-      ) : (
-        <div className="min-h-full px-6 py-10 max-w-md mx-auto">
-          <button
-            onClick={onClose}
-            className="font-sans text-[11px] text-clay mb-8"
-          >
-            ← {t("return_to_todays_edit")}
-          </button>
-
-          <div className="fade-up">
-            <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold" style={{ color: accentColor }}>
-              {t("todays_atmosphere_title")}
-            </p>
-            <p className="font-display italic text-3xl text-ink mt-2">{t(atmosphere.titleKey)}</p>
-          </div>
-
-          <div className="fade-up mt-10" style={{ animationDelay: "150ms" }}>
-            <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-clay mb-3">
-              {t("editorial_notes_title")}
-            </p>
-            {atmosphere.descriptionKeys.map((key, i) => (
-              <p key={i} className="font-display italic text-[15px] text-ink leading-loose">
-                {t(key)}
-              </p>
-            ))}
-          </div>
-
-          <div className="fade-up mt-10" style={{ animationDelay: "300ms" }}>
-            <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-clay mb-3">
-              {t("listening_nearby_title")}
-            </p>
-            <div className="space-y-1.5">
-              {atmosphere.artists.map((artist) => (
-                <p key={artist} className="font-sans text-[13px] text-ink">{artist}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="fade-up mt-10" style={{ animationDelay: "450ms" }}>
-            <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-clay mb-3">
-              {t("reading_nearby_title")}
-            </p>
-            <div className="space-y-4">
-              {atmosphere.reading.map((book) => (
-                <div key={book.title}>
-                  <p className="font-sans text-[13px] text-ink font-medium">{book.author}</p>
-                  <p className="font-display italic text-[13px] text-ink/80">{book.title}</p>
-                  <p className="font-sans text-[11px] text-clay mt-0.5">{t(book.noteKey)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="fade-up mt-10" style={{ animationDelay: "600ms" }}>
-            <a
-              href={spotifySearchUrl(atmosphere)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block border border-line rounded-full px-5 py-2.5 font-sans text-[12px] text-ink"
-              style={{ borderColor: accentColor }}
-            >
-              {t("continue_listening_label")}
-            </a>
-          </div>
-        </div>
-      )}
-    </div>,
-    document.body,
-  );
-}
-
 export type CareRitual = {
   icon: React.ReactNode;
   title: string;
