@@ -23,7 +23,9 @@ export type AIResponse = {
   voiceSignature?: string;
 };
 
-const TIMEOUT_MS = 15000;
+// Gemini can take a while to think before it answers, and the server retries
+// once with more room if an answer comes back empty, so allow for that.
+const TIMEOUT_MS = 30000;
 // Ask waits longer: when Gemini is busy the server tries a second model
 // before giving up, and a late answer beats the fallback chips.
 const TIMEOUT_FOR: Partial<Record<AIFeature, number>> = { ask: 40000 };
