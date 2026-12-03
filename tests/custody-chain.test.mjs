@@ -76,3 +76,10 @@ test("stage values come from the signed record, in schema order", async () => {
   assert.equal(v.facilityCode, "IT-F9043");
   assert.equal(v.stageIndex, 2);
 });
+
+test("the live chain lists four published stops on schema #2089", async () => {
+  const { c } = await setup();
+  assert.equal(c.STAGE_SCHEMA_UID, "0xd3841d33600b720f863361b7dc5e71d19906d02e6e67aea0340de0d73748cb2a");
+  assert.equal(c.STAGE_UIDS.length, 4);
+  for (const u of c.STAGE_UIDS) assert.match(u, /^0x[0-9a-f]{64}$/);
+});

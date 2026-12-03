@@ -19,8 +19,13 @@ export const STAGE_SCHEMA = "string passportId,uint8 stageIndex,string stage,str
 
 // Filled in as each stop is published on base.easscan.org, in order. Until a
 // stop has a UID the page shows it as "not yet on Base".
-export const STAGE_SCHEMA_UID: string | null = null;
-export const STAGE_UIDS: (string | null)[] = [null, null, null, null];
+export const STAGE_SCHEMA_UID: string | null = "0xd3841d33600b720f863361b7dc5e71d19906d02e6e67aea0340de0d73748cb2a";
+export const STAGE_UIDS: (string | null)[] = [
+  "0x825e9b8f35b77ddc11b96ad93e59700535e9d42ce332e055fcfc6ec363d12412", // wool farm, refs the passport record
+  "0x6ebcc2170278635df60dd6f2198beb2d16ea8304460c37b5723b4acc6e59f522", // milling
+  "0x9c07be35e5971fb422b18a9fc4ef8ac99c603a09c694015c38d45ab0fe0a9896", // ship
+  "0x16c152d552f1d5ff550dcea32ca85ca30314f38ed6d4642e860778a650865064", // retail
+]; // published 2026-12-03 on Base (schema #2089)
 
 export type StopState =
   | { state: "pending" }
