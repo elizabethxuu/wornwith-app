@@ -16,7 +16,7 @@ import { passportUrl } from "../lib/config";
 import { GARMENT } from "../lib/garment";
 import { ATTESTATION, PASSPORT_ID, checkRecord, publicRecordUrl, shortHex, type RecordCheck } from "../lib/passportRecord";
 import { getCurrentSeason } from "../lib/careRecommendation";
-import { getTimeOfDay, selectAtmosphere } from "../lib/interlude";
+import { getTimeOfDay, selectAtmosphere, takeRoomOpen, OPEN_ROOM } from "../lib/interlude";
 import {
   fetchWeather,
   pickFeaturedItem,
@@ -990,6 +990,19 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     try { window.history.pushState({ ...(window.history.state || {}), room: true }, "", `${roomPath(lang)}${search}${hash}`); } catch { /* ignore */ }
     setInterludeState("transitioning");
   };
+  // Opened from the menu's soundtrack card.
+  useEffect(() => {
+    const open = () => {
+      if (!takeRoomOpen()) return;
+      const { search, hash } = window.location;
+      try { window.history.pushState({ ...(window.history.state || {}), room: true }, "", `${roomPath(lang)}${search}${hash}`); } catch { /* ignore */ }
+      setOpenedByKeyboard(false);
+      setInterludeState("transitioning");
+    };
+    open();
+    window.addEventListener(OPEN_ROOM, open);
+    return () => window.removeEventListener(OPEN_ROOM, open);
+  }, [lang]);
   const closeRoom = () => {
     if (window.history.state?.room) window.history.back();
     else setInterludeState("closed");
