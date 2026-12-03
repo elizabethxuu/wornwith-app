@@ -222,7 +222,7 @@ export default function PassportTopBar({
                   <span className="menu-record"><span className="menu-record-label"><img src="/images/wornwith-logo-sm.webp" alt="" /></span></span>
                 </span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#E8B4C4] truncate">
+                  <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#FF4D9D] truncate">
                     {t("menu_soundtrack_label")}{menuTemp ? ` · ${menuTemp}` : ""}
                   </span>
                   <span className="block font-display italic text-[19px] text-white mt-1 truncate">{t(menuAtmosphere.titleKey)}</span>
