@@ -10,10 +10,10 @@ export default function ThreadSpoolIcon({ size = 18 }: { size?: number }) {
         <rect x="3" y="45.5" width="42" height="6.5" rx="3" strokeWidth="2.6" />
         {/* wound thread */}
         <path d="M8 10.5V45.5M40 10.5V45.5" strokeWidth="2.6" />
-        {/* winding lines */}
-        <path d="M8 15.5L40 13.5M8 21.5L40 19.5M8 27.5L40 25.5M8 33.5L40 31.5M8 39.5L40 37.5M8 45L40 43.5" strokeWidth="1.5" opacity=".85" />
-        {/* loose thread tail */}
-        <path d="M40 29C47 29 50.5 33 49 37.5C47.5 42 51 45.5 55 44" strokeWidth="1.8" />
+        {/* winding lines: soft arcs that wrap around the spool */}
+        <path d="M8 16Q24 20.5 40 14M8 22Q24 26.5 40 20M8 28Q24 32.5 40 26M8 34Q24 38.5 40 32M8 40Q24 44.5 40 38" strokeWidth="1.4" opacity=".85" />
+        {/* loose thread tail, a long flowing S */}
+        <path d="M40 27C47.5 26 51.5 30.5 49.5 35.5C47.5 40.5 49.5 45.5 55.5 44.5" strokeWidth="1.7" />
       </g>
     </svg>
   );
