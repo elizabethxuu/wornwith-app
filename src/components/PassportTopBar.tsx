@@ -6,7 +6,6 @@ import { ShareSheet } from "./UI";
 import HeaderTools, { SearchSheet } from "./HeaderTools";
 import { LEGAL_LINKS, type LegalPage } from "../lib/uiPrefs";
 import { applyTheme, readStoredTheme, saveTheme, type Theme } from "../lib/theme";
-import { GARMENT } from "../lib/garment";
 import { openStampsPage } from "../lib/stamps";
 import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
 import { getTimeOfDay, selectAtmosphere, requestRoomOpen } from "../lib/interlude";
@@ -221,7 +220,7 @@ export default function PassportTopBar({
               <span aria-hidden="true" className="relative flex items-center gap-3">
                 <span className="relative w-12 h-12 shrink-0">
                   <span className="menu-ai-ring" />
-                  <span className="menu-record"><img src={GARMENT.image} alt="" /></span>
+                  <span className="menu-record"><span className="menu-record-label"><img src="/images/wornwith-logo-sm.webp" alt="" /></span></span>
                 </span>
                 <span className="min-w-0 leading-tight">
                   <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#E8B4C4] truncate">
