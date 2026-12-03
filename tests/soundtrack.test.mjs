@@ -45,3 +45,11 @@ test("the listener's genre is remembered", () => {
   saveGenre("house");
   assert.equal(loadGenre(), "house");
 });
+
+test("lively house plays Fred again.. and KAYTRANADA on alternating days", () => {
+  const leads = new Set([3, 4].map((d) => soundFor(bright, "house", new Date(2026, 11, d)).spotifyArtist.name));
+  assert.deepEqual([...leads].sort(), ["Fred again..", "KAYTRANADA"]);
+  const s = soundFor(bright, "house", new Date(2026, 11, 3));
+  assert.equal(s.artists[0], s.spotifyArtist.name);
+  assert.equal(s.artists.length, 3);
+});

@@ -8,7 +8,8 @@ import type { Atmosphere } from "./interlude";
 
 export type Genre = "mix" | "indie" | "rap" | "house" | "rnb" | "jazz" | "classical";
 type SpotifyArtist = { name: string; id: string };
-type ArtistSet = { artists: string[]; spotifyArtist: SpotifyArtist };
+// A set can name more than one artist to play; they take turns by day.
+type ArtistSet = { artists: string[]; spotifyArtist: SpotifyArtist | SpotifyArtist[] };
 
 // Listed in the order the chips show. "mix" rotates through the rest by day.
 export const GENRES: Genre[] = ["mix", "indie", "rap", "house", "rnb", "jazz", "classical"];
@@ -38,6 +39,8 @@ const CHET_BAKER = { name: "Chet Baker", id: "3rxeQlsv0Sc2nyYaZ5W71T" };
 const THUNDERCAT = { name: "Thundercat", id: "4frXpPxQQZwbCu3eTGnZEw" };
 const NILS_FRAHM = { name: "Nils Frahm", id: "5gqhueRUZEa7VDnQt4HODp" };
 const EINAUDI = { name: "Ludovico Einaudi", id: "2uFUBdaVGtyMqckSeCl0Qj" };
+const FRED_AGAIN = { name: "Fred again..", id: "4oLeXFyACqeem2VImYeBFe" };
+const KAYTRANADA = { name: "KAYTRANADA", id: "6qgnBH6iDM91ipVXv28OMu" };
 
 const SETS: Record<Exclude<Genre, "mix" | "indie">, { calm: ArtistSet; bright: ArtistSet }> = {
   rap: {
@@ -45,8 +48,8 @@ const SETS: Record<Exclude<Genre, "mix" | "indie">, { calm: ArtistSet; bright: A
     bright: { artists: ["Kendrick Lamar", "Little Simz", "Tyler, The Creator"], spotifyArtist: KENDRICK },
   },
   house: {
-    calm: { artists: ["Bonobo", "Ben Böhmer", "Lane 8"], spotifyArtist: BONOBO },
-    bright: { artists: ["Bonobo", "Fred again..", "Kaytranada"], spotifyArtist: BONOBO },
+    calm: { artists: ["Bonobo", "Fred again..", "Ben Böhmer"], spotifyArtist: BONOBO },
+    bright: { artists: ["Fred again..", "KAYTRANADA", "Bonobo"], spotifyArtist: [FRED_AGAIN, KAYTRANADA] },
   },
   rnb: {
     calm: { artists: ["Sade", "Frank Ocean", "Cleo Sol"], spotifyArtist: SADE },
@@ -72,7 +75,10 @@ export function soundFor(atmosphere: Atmosphere, genre: Genre, date: Date = new 
   const g = genre === "mix" ? ROTATION[day % ROTATION.length] : genre;
   if (g === "indie") return { genre: g, artists: atmosphere.artists, spotifyArtist: atmosphere.spotifyArtist };
   const set = SETS[g][CALM.has(atmosphere.key) ? "calm" : "bright"];
-  return { genre: g, artists: set.artists, spotifyArtist: set.spotifyArtist };
+  if (!Array.isArray(set.spotifyArtist)) return { genre: g, artists: set.artists, spotifyArtist: set.spotifyArtist };
+  // Turn-taking leads: today's lead plays and is listed first.
+  const lead = set.spotifyArtist[day % set.spotifyArtist.length];
+  return { genre: g, artists: [lead.name, ...set.artists.filter((a) => a !== lead.name)], spotifyArtist: lead };
 }
 
 export const soundSearchUrl = (s: Sound) => `https://open.spotify.com/search/${encodeURIComponent(s.artists.join(" "))}`;
