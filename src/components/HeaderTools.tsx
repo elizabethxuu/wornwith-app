@@ -63,7 +63,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
         role="dialog"
         aria-modal="true"
         aria-label={t("tool_search")}
-        className="glass-panel absolute top-0 inset-x-0 md:max-w-[520px] md:mx-auto max-h-[80dvh] overflow-y-auto rounded-b-[28px] px-4 pb-5 fade-up"
+        className="glass-panel absolute top-0 inset-x-0 md:max-w-[520px] md:mx-auto max-h-[80dvh] overflow-y-auto rounded-b-[28px] px-4 pb-3 fade-up"
         style={{ paddingTop: "max(env(safe-area-inset-top), 12px)" }}
       >
         {/* Frosted-glass pill, in the manner of Apple's search fields. */}
@@ -81,7 +81,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
             <CloseIcon size={15} strokeWidth={1.75} />
           </button>
         </div>
-        <ul className="mt-3 px-1" aria-live="polite">
+        <ul className={`px-1 ${sections.length || garments.length ? "mt-3 pb-2" : ""}`} aria-live="polite">
           {sections.map((e) => (
             <li key={e.id}>
               <button onClick={() => go(e.screen)} className="w-full text-left py-3 border-b border-line/70 font-display italic text-[1.25rem] text-ink">
