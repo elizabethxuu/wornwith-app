@@ -109,13 +109,23 @@ export function ProductOverview({
           <img src="/images/product-hero-2.webp" alt="" className="w-full h-full object-cover scale-110 blur-2xl opacity-80" />
         </div>
         <div aria-hidden="true" className="absolute inset-0 lux-kenburns">
+          {/* Wide screens get a version with the studio backdrop extended to
+              the sides and above her, so the photo fills the screen and her
+              face sits below the caption instead of behind it. */}
+          <picture>
+            <source
+              media="(min-width: 768px)"
+              srcSet="/images/product-hero-2-wide-1600.webp 1600w, /images/product-hero-2-wide-2400.webp 2400w"
+              sizes="100vw"
+            />
           <img
-            src="/images/product-hero-2.webp"
+            src="/images/product-hero-2-tall.webp"
             alt=""
             aria-hidden="true"
-            className="w-full h-full object-cover object-[50%_18%] md:object-contain md:object-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
+            className="w-full h-full object-cover object-[50%_0%] md:object-[50%_30%] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
             style={{ transform: ctaFading ? "scale(1.08)" : "scale(1)" }}
           />
+          </picture>
         </div>
 
         {/* Sound on the left, next on the right: one row, same size and glass,
