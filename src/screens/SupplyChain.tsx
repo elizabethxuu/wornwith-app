@@ -10,7 +10,7 @@ import type { TranslationKey } from "../lib/i18n";
 
 // The four stops and their attestations on Base, loaded with the chapter.
 const CustodyChain = loadable(() => import("../components/CustodyChain").then((m) => m.default), {
-  loading: <div className="h-[310px]" />,
+  loading: <div className="h-[150px]" />,
 });
 
 const RESULT_KEY: Record<string, TranslationKey> = {

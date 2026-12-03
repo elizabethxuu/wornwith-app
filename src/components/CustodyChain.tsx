@@ -19,8 +19,7 @@ const COPY = {
     count: (n: number) => `${n} of 4 stops recorded on Base`,
     none: "Chain of custody · not yet on Base",
     offline: "Couldn't reach Base just now",
-    onBase: "On Base",
-    notYet: "Not yet",
+    hint: "Tap a stop to see its record",
     recorded: "Recorded",
     linksTo: "Links to",
     passport: "Passport record",
@@ -38,8 +37,7 @@ const COPY = {
     count: (n: number) => `${n} étapes sur 4 enregistrées sur Base`,
     none: "Chaîne de traçabilité · pas encore sur Base",
     offline: "Base injoignable pour le moment",
-    onBase: "Sur Base",
-    notYet: "Pas encore",
+    hint: "Touchez une étape pour voir son dossier",
     recorded: "Enregistré",
     linksTo: "Relié à",
     passport: "Dossier du passeport",
@@ -57,8 +55,7 @@ const COPY = {
     count: (n: number) => `${n} de 4 etapas registradas na Base`,
     none: "Cadeia de custódia · ainda não está na Base",
     offline: "Não foi possível acessar a Base agora",
-    onBase: "Na Base",
-    notYet: "Ainda não",
+    hint: "Toque numa etapa para ver o registro",
     recorded: "Registrado",
     linksTo: "Ligado a",
     passport: "Registro do passaporte",
@@ -79,7 +76,7 @@ export default function CustodyChain() {
   const { t, lang } = useLanguage();
   const c = COPY[lang];
   const [check, setCheck] = useState<ChainCheck | null>(null);
-  const [sel, setSel] = useState(0);
+  const [sel, setSel] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -91,8 +88,8 @@ export default function CustodyChain() {
   const anyPublished = STAGE_UIDS.some(Boolean);
   const offline = check?.stops.some((s) => s.state === "unreachable");
   const headline = !check ? c.checking : offline ? c.offline : linked > 0 ? c.count(linked) : anyPublished ? c.mismatch : c.none;
-  const stop = check?.stops[sel];
-  const s = SUPPLY_CHAIN[sel];
+  const stop = sel === null ? undefined : check?.stops[sel];
+  const s = sel === null ? null : SUPPLY_CHAIN[sel];
   const date = (sec: number) => new Date(sec * 1000).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
 
   return (
@@ -121,7 +118,7 @@ export default function CustodyChain() {
             <button
               key={st.stage}
               type="button"
-              onClick={() => setSel(i)}
+              onClick={() => setSel(sel === i ? null : i)}
               aria-pressed={sel === i}
               style={{ animationDelay: `${i * 150}ms` }}
               className="pop-in relative text-center"
@@ -144,18 +141,15 @@ export default function CustodyChain() {
               <span className="block text-[10px] font-sans font-semibold text-ink mt-1.5">{t(st.stage as TranslationKey)}</span>
               <span className="block text-[10px] font-sans text-clay">{st.place}</span>
               <span className="block text-[9px] font-sans text-clay tracking-wide">{st.code}</span>
-              <span
-                className="block mt-1 text-[8.5px] font-sans uppercase tracking-[0.14em]"
-                style={{ color: ok ? SAGE : undefined }}
-              >
-                {ok ? c.onBase : <span className="text-clay/70">{c.notYet}</span>}
-              </span>
             </button>
           );
         })}
       </div>
 
-      {/* The selected stop's record. */}
+      {/* The record shows only when a stop is tapped. */}
+      {s === null || sel === null ? (
+        <p className="mt-2 text-center font-sans text-[9.5px] text-clay/80">{c.hint}</p>
+      ) : (
       <div key={sel} className="fade-up mt-3 rounded-2xl border border-line bg-cream px-3.5 py-3 font-sans text-[11px]">
         <p className="text-[12px] font-semibold text-ink">
           {t(s.stage as TranslationKey)} <span className="font-normal text-clay">· {s.place} · {s.code}</span>
@@ -190,6 +184,7 @@ export default function CustodyChain() {
         )}
         <p className="mt-2.5 pt-2 border-t border-line text-[9.5px] text-clay leading-relaxed">{c.note}</p>
       </div>
+      )}
     </div>
   );
 }
