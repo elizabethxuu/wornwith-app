@@ -219,7 +219,6 @@ export default function PassportTopBar({
               </span>
               <span aria-hidden="true" className="relative flex items-center gap-3">
                 <span className="relative w-12 h-12 shrink-0">
-                  <span className="menu-ai-ring" />
                   <span className="menu-record"><span className="menu-record-label"><img src="/images/wornwith-logo-sm.webp" alt="" /></span></span>
                 </span>
                 <span className="min-w-0 leading-tight">
