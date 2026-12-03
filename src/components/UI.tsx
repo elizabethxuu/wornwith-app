@@ -227,9 +227,12 @@ export function ExpandableCard({
   learnMoreLabel,
   onLearnMoreClick,
   defaultOpen = false,
+  meta,
   children,
 }: {
   title: string;
+  // A short status shown beside the title, so a folded card still says where it stands.
+  meta?: React.ReactNode;
   bodyText?: string;
   rows?: [string, string][];
   footerText?: string;
@@ -251,11 +254,14 @@ export function ExpandableCard({
         className="w-full flex items-center justify-between px-4 py-3"
       >
         <span className="font-sans text-[12px] font-semibold text-ink">{title}</span>
+        <span className="flex items-center gap-2.5">
+        {meta}
         <span
           className="text-clay transition-transform inline-block"
           style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)" }}
         >
           ›
+        </span>
         </span>
       </button>
       {open && (
