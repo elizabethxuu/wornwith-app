@@ -4,7 +4,8 @@ import { useLanguage } from "../lib/i18n";
 import { STOP_ACCENTS } from "../lib/mapFocus";
 import { collectStamp } from "../lib/stamps";
 import { JOURNEY } from "../lib/passportRecord";
-import { Sprout, Spool, Scissors } from "lucide-react";
+import { Sprout, Scissors } from "lucide-react";
+import ThreadSpoolIcon from "../components/ThreadSpoolIcon";
 import TrenchCoatIcon from "../components/TrenchCoatIcon";
 
 
@@ -13,7 +14,7 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
   const { t, lang } = useLanguage();
   const stops = [
     { icon: <Sprout size={18} strokeWidth={1.25} />, title: t("wool_farming"), place: t("place_full_nz_short") },
-    { icon: <Spool size={18} strokeWidth={1.25} />, title: t("spinning_weaving"), place: t("place_full_italy") },
+    { icon: <ThreadSpoolIcon size={20} />, title: t("spinning_weaving"), place: t("place_full_italy") },
     { icon: <Scissors size={18} strokeWidth={1.25} />, title: t("cutting_construction"), place: t("place_full_portugal") },
     { icon: <TrenchCoatIcon size={21} />, title: t("with_you_now"), place: t("place_full_paris") },
   ];
