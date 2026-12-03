@@ -21,6 +21,12 @@ const CHAPTERS: Record<number, Crop> = {
 
 export const hasChapterHero = (index: number) => index in CHAPTERS;
 
+// Chapters that open on film instead of the photograph: a silent loop,
+// muted and inline so it plays on phones, with a still frame first.
+const FILMS: Record<number, { src: string; poster: string }> = {
+  4: { src: "/videos/care-farm.mp4", poster: "/videos/care-farm-poster.webp" },
+};
+
 // The photo's width over its height (1880 × 1396).
 const PHOTO_ASPECT = 1880 / 1396;
 // Wide screens use a copy with the studio drape extended past both edges by
@@ -88,6 +94,21 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
           className="chapter-photo absolute max-w-none"
           style={frame ? framePhoto(c, frame.w, frame.h, wide ? WIDE_EXTEND : 0) : { opacity: 0 }}
         />
+        {FILMS[index] && (
+          <video
+            key={`film-${index}`}
+            className="chapter-film absolute inset-0 w-full h-full object-cover"
+            src={FILMS[index].src}
+            poster={FILMS[index].poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        )}
         {/* darkens the top for the floating buttons and the bottom for the title */}
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,16,12,0.38) 0%, rgba(20,16,12,0) 34%, rgba(20,16,12,0.1) 55%, rgba(20,16,12,0.62) 100%)" }} />
         {/* progress: one slim segment per screen */}

@@ -6,7 +6,7 @@ import { NP_TOGGLE, setPlaying, stopPlayback, togglePlayback, useNowPlaying } fr
 
 // The soundtrack that keeps playing. Mounted once at the app root while a
 // track is loaded, so closing the menu or turning a chapter never stops it.
-// A small dark pill in the corner: the record turns while it plays; pause,
+// A small dark pill in the corner, with the record; pause,
 // show the Spotify player, or stop.
 
 const COPY = {
@@ -72,7 +72,7 @@ export default function NowPlaying() {
           alt=""
           width={36}
           height={36}
-          className={`w-9 h-9 rounded-full shrink-0 now-spin ${playing ? "" : "is-paused"}`}
+          className="w-9 h-9 rounded-full shrink-0"
         />
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block font-sans text-[8.5px] uppercase tracking-[0.22em] text-[#FF4D9D]">{c.now}</span>

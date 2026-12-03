@@ -226,10 +226,9 @@ export default function WardrobeShelf({
 
       {/* One smart line from the owner's own wear. */}
       {insight && (
-        <div className="mt-4 flex gap-3 rounded-[18px] bg-cream border border-line px-4 py-3.5">
-          <Sparkles size={15} strokeWidth={1.5} className="text-[#8E3D52] mt-0.5 shrink-0" aria-hidden="true" />
+        <div className="mt-4 rounded-[18px] bg-cream border border-line px-4 py-3.5">
           <p className="font-sans text-[12.5px] text-ink/85 leading-relaxed">
-            <span className="block font-sans text-[9.5px] uppercase tracking-[0.2em] text-[#8E3D52] mb-0.5">
+            <span className="block font-sans text-[9.5px] uppercase tracking-[0.2em] text-ink mb-0.5">
               {insight.kind === "rediscover" ? c.rediscover : c.favourite}
             </span>
             {insight.kind === "rediscover" ? c.rediscoverLine(insight.name, insight.n) : c.favouriteLine(insight.name, insight.n)}

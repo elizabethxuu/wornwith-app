@@ -543,11 +543,6 @@ body {
 @keyframes careScan { from { top: -4rem; } to { top: 100%; } }
 @media (prefers-reduced-motion: reduce) { .care-scan { animation: none; opacity: 0; } }
 
-/* Now playing: the record turns while the music plays. */
-.now-spin { animation: nowSpin 6s linear infinite; }
-.now-spin.is-paused { animation-play-state: paused; }
-@keyframes nowSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .now-spin { animation: none; } }
 
 /* Legibility: reading text in the page content is at least 12px. The tiny
    uppercase labels (10px and under) stay small; they are part of the house
@@ -555,3 +550,9 @@ body {
 main .text-\[10\.5px\],
 main .text-\[11px\],
 main .text-\[11\.5px\] { font-size: 12px; }
+
+/* Chapter film: fades in over the photograph once it can play. People who
+   ask for less motion keep the still frame. */
+.chapter-film { animation: filmIn 1.2s ease both; }
+@keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chapter-film { display: none; } }
