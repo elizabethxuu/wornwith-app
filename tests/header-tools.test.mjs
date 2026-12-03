@@ -69,7 +69,12 @@ test("full-text search finds any word on a chapter, with a snippet", async () =>
   assert.deepEqual(searchChapters(chapters, "brush wears").map((h) => h.screen), [4]);
   assert.deepEqual(searchChapters(chapters, "ecoutez").map((h) => h.screen), [9]);
   assert.equal(searchChapters(chapters, "ecoutez")[0].snippets[0].match, "Écoutez");
-  assert.deepEqual(searchChapters(chapters, "steam yarn"), []);
+  // Words on different pages: no page holds both, so each page holding one shows.
+  assert.deepEqual(searchChapters(chapters, "steam yarn").map((h) => h.screen).sort(), [2, 4]);
+  // Words on the same page but in different lines still find the page.
+  const split = searchChapters(chapters, "steam brush");
+  assert.deepEqual(split.map((h) => h.screen), [4]);
+  assert.deepEqual(split[0].snippets.map((x) => x.match), ["Steam", "Brush"]);
   assert.deepEqual(searchChapters(chapters, "  "), []);
 });
 

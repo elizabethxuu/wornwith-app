@@ -44,7 +44,32 @@ export function searchChapters(chapters: ChapterTexts[], query: string, perChapt
       if (s) snippets.push(s);
       if (snippets.length >= perChapter) break;
     }
+    // No single line holds every word ("wash wool"), but the page as a whole
+    // might: then show where each word appears.
+    if (!snippets.length && words.length > 1) {
+      const texts = [...seen];
+      const hays = texts.map(normalize);
+      if (words.every((w) => hays.some((h) => h.includes(w)))) {
+        for (const w of words) {
+          const i = hays.findIndex((h) => h.includes(w));
+          const sn = snippetFor(texts[i], w);
+          if (sn && !snippets.some((x) => x.before === sn.before && x.match === sn.match)) snippets.push(sn);
+          if (snippets.length >= perChapter) break;
+        }
+      }
+    }
     if (snippets.length) hits.push({ screen: ch.screen, label: ch.label, snippets });
+  }
+  // Nothing holds every word (a spoken "wash wool"): show the pages that hold
+  // any of them, rather than nothing.
+  if (!hits.length && words.length > 1) {
+    for (const w of words) {
+      for (const h of searchChapters(chapters, w, 1)) {
+        const had = hits.find((x) => x.screen === h.screen);
+        if (!had) hits.push(h);
+        else if (had.snippets.length < perChapter) had.snippets.push(...h.snippets);
+      }
+    }
   }
   return hits;
 }

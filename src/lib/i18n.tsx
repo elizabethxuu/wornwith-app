@@ -115,7 +115,7 @@ export const dict = {
   tool_dark: { en: "Dark mode", fr: "Mode sombre", pt: "Modo escuro" },
   tool_light: { en: "Light mode", fr: "Mode clair", pt: "Modo claro" },
   tool_language: { en: "Language", fr: "Langue", pt: "Idioma" },
-  tool_search_placeholder: { en: "Search the passport and your wardrobe", fr: "Rechercher dans le passeport et la garde-robe", pt: "Pesquisar no passaporte e no guarda-roupa" },
+  tool_search_placeholder: { en: "Search the passport", fr: "Rechercher dans le passeport", pt: "Pesquisar no passaporte" },
   tool_search_none: { en: "Nothing found. Try another word.", fr: "Aucun résultat. Essayez un autre mot.", pt: "Nada encontrado. Tente outra palavra." },
   tool_search_wardrobe: { en: "In your wardrobe", fr: "Dans votre garde-robe", pt: "No seu guarda-roupa" },
   search_hint_materials: { en: "material wool recycled made in italy portugal certifications supply chain mill", fr: "matiere laine recyclee fabrique italie portugal certifications chaine approvisionnement", pt: "material la reciclada feito italia portugal certificacoes cadeia suprimentos" },

@@ -6,6 +6,10 @@ import { loadWardrobe } from "../lib/persistence";
 import { searchEntries, type SearchEntry } from "../lib/searchIndex";
 import type { ChapterTexts, ChapterHit } from "../lib/searchChapters";
 import type { Theme } from "../lib/theme";
+import { loadable } from "../lib/loadable";
+
+// Mic and + beside the search field; downloaded when search first opens.
+const SearchActions = loadable(() => import("./SearchActions").then((m) => m.default));
 
 // Live screen numbers: 1 overview, 2 journey, 3 materials, 4 care,
 // 5 environment, 7 story, 8 ownership, 9 wardrobe.
@@ -34,6 +38,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [below, setBelow] = useState<HTMLDivElement | null>(null);
   // Every word on every chapter, loaded the first time search opens.
   const [corpus, setCorpus] = useState<{ chapters: ChapterTexts[]; find: (c: ChapterTexts[], q: string) => ChapterHit[] } | null>(null);
   useEffect(() => {
@@ -86,7 +91,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
         style={{ paddingTop: "max(env(safe-area-inset-top), 12px)" }}
       >
         {/* Frosted-glass pill, in the manner of Apple's search fields. */}
-        <div className="glass-pill flex items-center gap-2.5 rounded-full pl-4 pr-1.5 h-11 mt-1">
+        <div className="glass-pill flex items-center gap-1.5 rounded-full pl-4 pr-1.5 h-11 mt-1">
           <Search size={17} strokeWidth={1.6} className="text-clay shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -96,10 +101,12 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
             aria-label={t("tool_search_placeholder")}
             className="flex-1 min-w-0 bg-transparent font-sans text-[15px] text-ink placeholder:text-clay/80 outline-none"
           />
-          <button onClick={onClose} aria-label={t("close_label")} className="glass-pill-btn w-8 h-8 rounded-full flex items-center justify-center text-clay shrink-0">
+          <SearchActions onText={(text) => { setQuery(text); inputRef.current?.focus(); }} onGo={(screen) => go(screen)} below={below} />
+          <button onClick={onClose} aria-label={t("close_label")} className="w-8 h-8 rounded-full flex items-center justify-center text-clay shrink-0">
             <CloseIcon size={15} strokeWidth={1.75} />
           </button>
         </div>
+        <div ref={setBelow} />
         <ul className={`px-1 ${sections.length || pages.length || garments.length ? "mt-3 pb-2" : ""}`} aria-live="polite">
           {sections.map((e) => (
             <li key={e.id}>
