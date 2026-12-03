@@ -147,14 +147,6 @@ export default function PassportTopBar({
           <nav className="flex-1 overflow-y-auto px-6 pt-6 max-w-md w-full mx-auto">
             {/* Quick actions, icons only, side by side at the top. */}
             <div className="flex flex-wrap items-center gap-3 mb-5">
-              <button
-                onClick={() => { setMenuOpen(false); setShareOpen(true); }}
-                aria-label={t("contents_share")}
-                title={t("contents_share")}
-                className="menu-icon-btn"
-              >
-                <Share size={18} strokeWidth={1.4} />
-              </button>
               {/* Care reminders: opens the Care screen at the reminders card. */}
               <button
                 onClick={() => { requestRemindersFocus(); setMenuOpen(false); onGoTo(4); }}
