@@ -29,7 +29,7 @@ export default function OpeningReveal({ onDone }: { onDone: () => void }) {
     >
       {/* The same W label as the opening screen, so the label itself
           lifts away to reveal the photo, with no blank beat between. */}
-      <img src="/images/wornwith-logo.webp" alt="" className="w-[clamp(7rem,30vw,11rem)] h-auto" />
+      <img src="/images/wornwith-logo.webp" alt="" width={176} height={136} className="w-[clamp(7rem,30vw,11rem)] h-auto" />
       <div className="mt-6 h-px w-20 bg-ink/70" />
       <p className="mt-5 font-sans text-[10px] uppercase tracking-[0.42em] text-clay">wornwith.care</p>
     </div>

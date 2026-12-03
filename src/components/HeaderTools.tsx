@@ -185,7 +185,7 @@ export default function HeaderTools({
       <div className="relative" ref={langRef}>
         <button
           onClick={() => setLangOpen((o) => !o)}
-          aria-label={t("tool_language")}
+          aria-label={`${lang} · ${t("tool_language")}`}
           aria-expanded={langOpen}
           className={`h-10 w-10 ${compact ? "" : "md:w-auto md:pl-1.5 md:pr-2"} flex items-center justify-center gap-1 text-ink rounded-full`}
         >
