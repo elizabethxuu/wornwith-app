@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Eyebrow, ExpandableCard, StatusChip, SignedRecordLink, type ClaimStatus } from "../components/UI";
 import { useLanguage } from "../lib/i18n";
 import { ArrowRight, Sprout, Factory, Ship, Store } from "lucide-react";
+import { STOP_ACCENTS } from "../lib/mapFocus";
 import { SUPPLY_CHAIN, JOURNEY, ETHICAL_AUDIT, CHEMICAL_COMPLIANCE, PASSPORT_RECORD } from "../lib/passportRecord";
 
 // The recycled share, read from the record's composition ("70% Recycled Wool").
@@ -41,7 +42,10 @@ export function SupplyChain() {
               style={{ animationDelay: `${i * 150}ms` }}
               className="pop-in text-center w-14"
             >
-              <div className="w-11 h-11 mx-auto rounded-full flex items-center justify-center border border-[#8E3D52]/30 text-[#8E3D52] bg-[#FBF9F6]">
+              <div
+                className="chain-glow w-11 h-11 mx-auto rounded-full flex items-center justify-center"
+                style={{ animationDelay: `${i * 0.6}s`, ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
+              >
                 {c.icon}
               </div>
               <p className="text-[10px] font-sans font-semibold text-ink mt-1.5">{c.label}</p>
