@@ -15,7 +15,7 @@ export function WhatsNext() {
       icon: Repeat,
       title: t("resell"),
       sub: "Vestiaire Collective",
-      color: "#C97A8C",
+      color: "#3F5B46",
       href: "https://www.vestiairecollective.com",
     },
     {
@@ -36,7 +36,7 @@ export function WhatsNext() {
       icon: Recycle,
       title: t("recycle"),
       sub: t("return_to_cos"),
-      color: "#C97A8C",
+      color: "#3F5B46",
       href: "https://www.cos.com",
     },
   ];
@@ -82,7 +82,7 @@ export function WhatsNext() {
             onChange={(e) => setManualLocation(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submitManualLocation()}
             placeholder={t("city_postcode")}
-            className="flex-1 border border-line rounded-full px-4 py-2.5 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
+            className="flex-1 border border-line rounded-full px-4 py-2.5 font-sans text-[12px] text-ink focus:outline-none focus:border-sage"
           />
         </div>
         <div className="flex gap-3 mt-3">
@@ -116,9 +116,9 @@ export function WhatsNext() {
             <button
               key={o.title}
               onClick={() => handleLocationAction(o.searchTerm)}
-              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-blush transition-colors"
+              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-sage transition-colors"
             >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-blush-pale">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-sage/15">
                 <o.icon size={16} style={{ color: o.color }} />
               </div>
               <div className="flex-1">
@@ -133,9 +133,9 @@ export function WhatsNext() {
               href={o.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-blush transition-colors"
+              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-sage transition-colors"
             >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-blush-pale">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-sage/15">
                 <o.icon size={16} style={{ color: o.color }} />
               </div>
               <div className="flex-1">

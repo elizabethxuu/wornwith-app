@@ -13,12 +13,12 @@ export function SustainabilityMetrics() {
       <p className="text-[11px] text-clay font-sans mt-1">{t("impact_supporting_line")}</p>
       <p className="text-[10px] text-clay font-sans mt-2 mb-4 leading-relaxed">{t("impact_illustrative_note")}</p>
       <div className="flex justify-around mb-5">
-        <Donut percent={IMPACT.co2VsCategoryPercent} label="CO₂" sublabel={t("vs_avg")} color="#8E3D52" />
+        <Donut percent={IMPACT.co2VsCategoryPercent} label="CO₂" sublabel={t("vs_avg")} color="#3F5B46" />
         <Donut percent={IMPACT.recycledWaterPercent} label="H₂O" sublabel={t("recycled_water")} color="#2B2622" />
       </div>
       <div className="space-y-3 mb-4">
-        <Pill label={t("recyclability")} percent={IMPACT.recyclabilityPercent} color="#8E3D52" />
-        <Pill label={t("renewable_energy")} percent={IMPACT.renewableEnergyPercent} color="#B7727F" />
+        <Pill label={t("recyclability")} percent={IMPACT.recyclabilityPercent} color="#3F5B46" />
+        <Pill label={t("renewable_energy")} percent={IMPACT.renewableEnergyPercent} color="#8FA688" />
         <Pill label={t("ethical_sourcing")} percent={IMPACT.ethicalSourcingPercent} color="#2B2622" />
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -44,7 +44,7 @@ export function SustainabilityMetrics() {
             [t("env_metric_service_value"), t("env_metric_service")],
           ].map(([value, label]) => (
             <li key={label} className="flex items-baseline gap-2 font-sans text-[12px] text-ink/85">
-              <span className="shrink-0 w-1 h-1 rounded-full bg-[#8E3D52] translate-y-[-3px]" />
+              <span className="shrink-0 w-1 h-1 rounded-full bg-[#3F5B46] translate-y-[-3px]" />
               <span>
                 <span className="font-semibold text-ink">{value}</span> {label}
               </span>
