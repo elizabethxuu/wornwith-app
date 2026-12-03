@@ -13,6 +13,9 @@ export type Atmosphere = {
   titleKey: TranslationKey;
   descriptionKeys: TranslationKey[]; // short cinematic lines, rendered one per line
   artists: string[];
+  // The one artist the menu's play button starts, as a Spotify artist ID.
+  // Left out where none is verified; play then opens Spotify search.
+  spotifyArtist?: { name: string; id: string };
   reading: ReadingPick[];
 };
 
@@ -38,6 +41,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_after_rain_title",
     descriptionKeys: ["atmosphere_after_rain_desc_1", "atmosphere_after_rain_desc_2", "atmosphere_after_rain_desc_3"],
     artists: ["Rhye", "José González", "This Is The Kit"],
+    spotifyArtist: { name: "Rhye", id: "2AcUPzkVWo81vumdzeLLRN" },
     reading: [
       { author: "Olga Tokarczuk", title: "Flights", noteKey: "book_note_flights" },
       { author: "Ocean Vuong", title: "On Earth We're Briefly Gorgeous", noteKey: "book_note_on_earth" },
@@ -48,6 +52,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_first_espresso_title",
     descriptionKeys: ["atmosphere_first_espresso_desc_1", "atmosphere_first_espresso_desc_2", "atmosphere_first_espresso_desc_3"],
     artists: ["The Paper Kites", "Men I Trust", "London Grammar"],
+    spotifyArtist: { name: "Men I Trust", id: "3zmfs9cQwzJl575W1ZYXeT" },
     reading: [
       { author: "Sarah Manguso", title: "Ongoingness", noteKey: "book_note_ongoingness" },
       { author: "Patti Smith", title: "M Train", noteKey: "book_note_m_train" },
@@ -58,6 +63,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_north_window_title",
     descriptionKeys: ["atmosphere_north_window_desc_1", "atmosphere_north_window_desc_2", "atmosphere_north_window_desc_3"],
     artists: ["Nick Drake", "Daughter", "Bon Iver"],
+    spotifyArtist: { name: "Nick Drake", id: "5c3GLXai8YOMid29ZEuR9y" },
     reading: [
       { author: "Tove Ditlevsen", title: "The Copenhagen Trilogy", noteKey: "book_note_copenhagen_trilogy" },
       { author: "Annie Ernaux", title: "A Man's Place", noteKey: "book_note_a_mans_place" },
@@ -68,6 +74,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_winter_sun_title",
     descriptionKeys: ["atmosphere_winter_sun_desc_1", "atmosphere_winter_sun_desc_2", "atmosphere_winter_sun_desc_3"],
     artists: ["Bon Iver", "Novo Amor", "Daughter"],
+    spotifyArtist: { name: "Bon Iver", id: "4LEiUm1SRbFMgfqnQTwUbQ" },
     reading: [
       { author: "Tove Ditlevsen", title: "The Copenhagen Trilogy", noteKey: "book_note_copenhagen_trilogy" },
       { author: "Annie Ernaux", title: "A Man's Place", noteKey: "book_note_a_mans_place" },
@@ -88,6 +95,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_quiet_modernism_title",
     descriptionKeys: ["atmosphere_quiet_modernism_desc_1", "atmosphere_quiet_modernism_desc_2", "atmosphere_quiet_modernism_desc_3"],
     artists: ["London Grammar", "This Is The Kit", "Fink"],
+    spotifyArtist: { name: "London Grammar", id: "3Bd1cgCjtCI32PYvDC3ynO" },
     reading: [
       { author: "Rachel Cusk", title: "Outline", noteKey: "book_note_outline" },
       { author: "Sarah Manguso", title: "Ongoingness", noteKey: "book_note_ongoingness" },
@@ -98,6 +106,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_glasshouse_title",
     descriptionKeys: ["atmosphere_glasshouse_desc_1", "atmosphere_glasshouse_desc_2", "atmosphere_glasshouse_desc_3"],
     artists: ["Men I Trust", "Rhye", "Alice Phoebe Lou"],
+    spotifyArtist: { name: "Men I Trust", id: "3zmfs9cQwzJl575W1ZYXeT" },
     reading: [
       { author: "Deborah Levy", title: "The Cost of Living", noteKey: "book_note_cost_of_living" },
       { author: "Ocean Vuong", title: "On Earth We're Briefly Gorgeous", noteKey: "book_note_on_earth" },
@@ -108,6 +117,7 @@ const ATMOSPHERES: Atmosphere[] = [
     titleKey: "atmosphere_late_afternoon_title",
     descriptionKeys: ["atmosphere_late_afternoon_desc_1", "atmosphere_late_afternoon_desc_2", "atmosphere_late_afternoon_desc_3"],
     artists: ["Agnes Obel", "Novo Amor", "Fink"],
+    spotifyArtist: { name: "Agnes Obel", id: "1rKrEdI6GKirxWHxIUPYms" },
     reading: [
       { author: "Rachel Cusk", title: "Outline", noteKey: "book_note_outline" },
       { author: "Deborah Levy", title: "The Cost of Living", noteKey: "book_note_cost_of_living" },
@@ -151,7 +161,8 @@ export function selectAtmosphere(
 
 // A real, functional link, no Spotify API key needed. Opens Spotify's
 // public search for the atmosphere's artists, which is the honest version
-// of "continue the atmosphere" without building an embedded player.
+// of "continue the atmosphere". The menu's play button uses the embed
+// player instead (see spotifyEmbed.ts).
 export function spotifySearchUrl(atmosphere: Atmosphere): string {
   const query = atmosphere.artists.join(" ");
   return `https://open.spotify.com/search/${encodeURIComponent(query)}`;

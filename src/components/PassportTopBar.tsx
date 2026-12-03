@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell, Play } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell } from "lucide-react";
 import { requestRemindersFocus } from "../lib/reminders";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ShareSheet } from "./UI";
@@ -7,12 +7,11 @@ import HeaderTools, { SearchSheet } from "./HeaderTools";
 import { LEGAL_LINKS, type LegalPage } from "../lib/uiPrefs";
 import { applyTheme, readStoredTheme, saveTheme, type Theme } from "../lib/theme";
 import { openStampsPage } from "../lib/stamps";
-import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
-import { getTimeOfDay, selectAtmosphere, requestRoomOpen } from "../lib/interlude";
-import { getCurrentSeason } from "../lib/careRecommendation";
+import { requestRoomOpen } from "../lib/interlude";
 
-// The menu's soundtrack card reads the forecast only when location access
-// was already granted, so opening the menu never triggers a permission prompt.
+// Loaded when the menu first opens, so it stays out of the first visit.
+const MenuSoundtrack = lazy(() => import("./MenuSoundtrack"));
+
 
 // Every chapter, in the app's order, numbered as the chapter itself is
 // numbered (the "09" above Wardrobe matches "09" here).
@@ -68,24 +67,6 @@ export default function PassportTopBar({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
-
-  const [menuWeather, setMenuWeather] = useState<WeatherData | null>(null);
-  useEffect(() => {
-    if (!menuOpen || menuWeather || !navigator.permissions?.query) return;
-    let live = true;
-    navigator.permissions
-      .query({ name: "geolocation" as PermissionName })
-      .then((p) => (p.state === "granted" ? fetchWeather() : null))
-      .then((w) => { if (live && w) setMenuWeather(w); })
-      .catch(() => {});
-    return () => { live = false; };
-  }, [menuOpen, menuWeather]);
-  const menuAtmosphere = selectAtmosphere(getCurrentSeason(), getTimeOfDay(), menuWeather?.rainLikely ?? false);
-  const menuTemp = menuWeather
-    ? lang === "en"
-      ? `${menuWeather.tempF}°`
-      : `${Math.round(((menuWeather.tempF - 32) * 5) / 9)}°`
-    : null;
 
   // A secret: three quick taps on the logo open the passport's hidden last
   // page. A single tap still goes to the overview.
@@ -205,36 +186,9 @@ export default function PassportTopBar({
                 </>
               )}
             </div>
-            {/* Today's soundtrack: the Listening Room's pick for right now
-                (season, time of day and rain), on the Ask card's film
-                backdrop, with a spinning record and a live waveform. */}
-            <button
-              onClick={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }}
-              aria-label={`${t("menu_soundtrack_label")}: ${t(menuAtmosphere.titleKey)}, ${menuAtmosphere.artists.join(", ")}. ${t("enter_listening_room")}`}
-              className="menu-ai-card relative block w-full text-left rounded-[22px] p-4 mb-8"
-            >
-              <span aria-hidden="true" className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.09)" }}>
-                <span className="absolute inset-0 bg-cover bg-center scale-110" style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(16px) brightness(0.5) saturate(0.9)" }} />
-                <span className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(22,17,15,0.25), rgba(22,17,15,0.8))" }} />
-              </span>
-              <span aria-hidden="true" className="relative flex items-center gap-3">
-                <span className="relative w-12 h-12 shrink-0">
-                  <span className="menu-record"><span className="menu-record-label"><img src="/images/wornwith-logo-sm.webp" alt="" /></span></span>
-                </span>
-                <span className="min-w-0 leading-tight">
-                  <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#FF4D9D] truncate">
-                    {t("menu_soundtrack_label")}{menuTemp ? ` · ${menuTemp}` : ""}
-                  </span>
-                  <span className="block font-display italic text-[19px] text-white mt-1 truncate">{t(menuAtmosphere.titleKey)}</span>
-                  <span className="block font-sans text-[11px] text-white/60 mt-0.5 truncate">{menuAtmosphere.artists.join(" · ")}</span>
-                </span>
-              </span>
-              <span aria-hidden="true" className="relative mt-3.5 flex items-center gap-3 rounded-full pl-4 pr-3 py-2.5" style={{ background: "rgba(255,255,255,0.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14)" }}>
-                <span className="flex-1 min-w-0 font-sans text-[13px] text-white/80 truncate">{t("enter_listening_room")}</span>
-                <span className="menu-ai-wave"><i /><i /><i /><i /><i /></span>
-                <Play size={14} strokeWidth={1.8} className="text-white/90 shrink-0" fill="currentColor" />
-              </span>
-            </button>
+            <Suspense fallback={<div className="h-[188px] mb-8 rounded-[22px] bg-[#16110F]" />}>
+              <MenuSoundtrack onEnterRoom={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }} />
+            </Suspense>
             <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-clay mb-2">{t("contents_title")}</p>
             <div className="border-t border-line">
               {MENU_ITEMS.map(([key, screen]) => (
