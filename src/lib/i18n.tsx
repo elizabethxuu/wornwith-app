@@ -614,6 +614,14 @@ export const dict = {
   save_another_moment: { en: "+ Save another moment", fr: "+ Enregistrer un autre moment", pt: "+ Salvar outro momento" },
 
   // Today's Edit
+  menu_go_spotify: { en: "Go straight to Spotify", fr: "Aller directement sur Spotify", pt: "Ir direto para o Spotify" },
+  menu_room_or_spotify: { en: "Where would you like to listen?", fr: "Où souhaitez-vous écouter ?", pt: "Onde você quer ouvir?" },
+  menu_play_artist: { en: "Play {artist}", fr: "Écouter {artist}", pt: "Ouvir {artist}" },
+  menu_pause: { en: "Pause", fr: "Pause", pt: "Pausar" },
+  menu_weather_locate: { en: "Show today's weather", fr: "Afficher la météo du jour", pt: "Mostrar o clima de hoje" },
+  menu_weather_rain: { en: "Rain {n}%", fr: "Pluie {n} %", pt: "Chuva {n}%" },
+  menu_weather_wind: { en: "Wind {n}", fr: "Vent {n}", pt: "Vento {n}" },
+  menu_weather_humidity: { en: "Humidity {n}%", fr: "Humidité {n} %", pt: "Umidade {n}%" },
   menu_soundtrack_label: { en: "Today's Soundtrack", fr: "La bande-son du jour", pt: "A trilha do dia" },
   menu_edit_label: { en: "Today's Edit", fr: "Aujourd'hui", pt: "Hoje" },
   menu_tip_default: { en: "Wear it with care.", fr: "À porter avec soin.", pt: "Use com cuidado." },
