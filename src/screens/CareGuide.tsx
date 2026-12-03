@@ -2,6 +2,10 @@ import { Eyebrow, CareRitualRow, type CareRitual } from "../components/UI";
 import { CareReminders } from "../components/CareReminders";
 import { getCareRecommendation } from "../lib/careRecommendation";
 import { useLanguage } from "../lib/i18n";
+import { loadable } from "../lib/loadable";
+
+// The AI photo care check, downloaded with this chapter.
+const CareCheck = loadable(() => import("../components/CareCheck").then((m) => m.default));
 import { Scissors, Droplets, Brush, Heart, Package, Flame } from "lucide-react";
 
 
@@ -37,7 +41,9 @@ export function CareGuide() {
       </h2>
       <p className="text-[12px] text-clay font-sans mt-1 mb-5">{t("care_supporting_line")}</p>
 
-      <div className="border-t border-line pt-5 mb-5 fade-up" style={{ animationDelay: "100ms" }}>
+      <CareCheck />
+
+      <div className="border-t border-line pt-5 mt-6 mb-5 fade-up" style={{ animationDelay: "100ms" }}>
         <Eyebrow>{t("impact_per_wear")}</Eyebrow>
         <div className="flex justify-between mt-2">
           {wears.map(([label, tag, color]) => (

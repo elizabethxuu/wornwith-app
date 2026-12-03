@@ -1,4 +1,4 @@
-import type { ReactNode, CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { useChapterColor } from "../lib/chapterColor";
 
@@ -21,21 +21,72 @@ const CHAPTERS: Record<number, Crop> = {
 
 export const hasChapterHero = (index: number) => index in CHAPTERS;
 
+// The photo's width over its height (1880 × 1396).
+const PHOTO_ASPECT = 1880 / 1396;
+// Wide screens use a copy with the studio drape extended past both edges by
+// this many photo-widths, so a chapter's detail can sit where it does on a
+// phone (even near the photo's edge) without zooming past sharpness.
+const WIDE_EXTEND = 0.8;
+
+// Where the photo sits in a frame of a given size, so every screen frames
+// the same detail. A phone frame has the photo's own shape, so the chapter's
+// crop is simply `zoom` times around `origin`. A wider frame shows that same
+// crop top to bottom, centred on the same spot, with more drape at the sides.
+export function framePhoto(c: Crop, frameW: number, frameH: number, extend = 0) {
+  const [ox, oy] = c.origin.split(" ").map((v) => parseFloat(v) / 100);
+  const share = 1 / c.zoom;
+  // Centre of the phone crop, in fractions of the photo.
+  const cx = ox * (1 - share) + share / 2;
+  const cy = oy * (1 - share) + share / 2;
+  const span = 1 + 2 * extend; // image width, in photo widths
+  const frameAspect = frameW / frameH;
+  // Same height share as the phone crop; the width follows the frame.
+  let h = share;
+  let w = (h * frameAspect) / (PHOTO_ASPECT * span); // in image widths
+  if (w > 1) { w = 1; h = (PHOTO_ASPECT * span) / frameAspect; }
+  if (h > 1) { h = 1; w = frameAspect / (PHOTO_ASPECT * span); }
+  const icx = (extend + cx) / span;
+  const x = Math.min(Math.max(icx - w / 2, 0), 1 - w);
+  const y = Math.min(Math.max(cy - h / 2, 0), 1 - h);
+  return {
+    width: `${100 / w}%`,
+    height: `${100 / h}%`,
+    left: `${(-x / w) * 100}%`,
+    top: `${(-y / h) * 100}%`,
+    // The slow drift settles on the detail itself.
+    transformOrigin: `${icx * 100}% ${cy * 100}%`,
+  };
+}
+
 export default function ChapterShell({ index, total = 10, children }: { index: number; total?: number; children: ReactNode }) {
   const { t } = useLanguage();
   const accent = useChapterColor();
   const c = CHAPTERS[index];
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  // Measure the photo frame (and keep measuring as the window changes).
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const measure = () => setFrame({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [index]);
   if (!c) return <>{children}</>;
+  const wide = !!frame && frame.w >= 768;
   const n = String(index).padStart(2, "0");
   return (
     <div data-testid="chapter-shell">
-      <div className="relative h-[clamp(210px,34dvh,320px)] md:h-[clamp(300px,46dvh,520px)] overflow-hidden bg-[#2B2622]">
+      <div ref={frameRef} className="relative h-[clamp(210px,34dvh,320px)] md:h-[clamp(300px,46dvh,520px)] overflow-hidden bg-[#2B2622]">
         <img
-          src="/images/overview-hero.webp"
+          key={index}
+          src={wide ? "/images/overview-hero-wide.webp" : "/images/overview-hero.webp"}
           alt=""
           aria-hidden="true"
-          className="chapter-photo absolute inset-0 w-full h-full object-cover"
-          style={{ transformOrigin: c.origin, "--z": c.zoom, objectPosition: c.origin } as CSSProperties}
+          className="chapter-photo absolute max-w-none"
+          style={frame ? framePhoto(c, frame.w, frame.h, wide ? WIDE_EXTEND : 0) : { opacity: 0 }}
         />
         {/* darkens the top for the floating buttons and the bottom for the title */}
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,16,12,0.38) 0%, rgba(20,16,12,0) 34%, rgba(20,16,12,0.1) 55%, rgba(20,16,12,0.62) 100%)" }} />

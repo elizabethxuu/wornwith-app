@@ -1,0 +1,123 @@
+// Photo care check: a visitor photographs a mark, pilling, a pulled thread
+// or a tear on the coat, and gets back what it most likely is and the
+// gentlest fix for this coat's fabric.
+//
+// Gemini (vision) first; Claude as the fallback when ANTHROPIC_API_KEY is set.
+// The photo is sent to the provider for this one answer and is not stored.
+// Visitors only ever see short, safe messages, never provider details.
+import { overLimit } from "./_lib/rateLimit.js";
+
+const MAX_IMAGE_BYTES = 3_000_000; // after base64 decoding; the app sends ~1024px JPEGs
+const TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const LANGS = { en: "English", fr: "French", pt: "European Portuguese" };
+const ISSUES = ["pilling", "stain", "snag", "tear", "moth", "shine", "crease", "felting", "fading", "lint", "none", "other"];
+
+// What the coat is, so the advice fits this garment and not wool in general.
+const COAT = `The garment is a black wool funnel-neck coat: 70% recycled wool, made in Portugal from Italian-spun yarn. Its care rules: brush gently after wearing; steam, never iron directly; hand wash only, in cool water at 30°C at most, and most days it needs no washing, just brushing and airing; fold or hang on a wide hanger, store with cedar, away from moths; it is made to be repaired, with loose stitches mended early and bigger tears or a worn lining taken to a tailor.`;
+
+export function buildPrompt(lang) {
+  return `You are the care adviser for one specific garment, writing for its owner. ${COAT}
+
+Look at the photo. Decide what the owner is most likely showing: one of ${ISSUES.join(", ")}. If the photo is not of fabric at all, or too blurry to judge, say so with issue "other" and confidence "low".
+
+Answer ONLY with JSON, no markdown, in this exact shape:
+{"issue": string, "title": string, "confidence": "high"|"medium"|"low", "what": string, "steps": string[], "avoid": string[], "specialist": boolean}
+
+- title: 2 to 5 words naming it, e.g. "Light pilling on the sleeve".
+- what: one calm sentence on what it is and why it happens.
+- steps: 2 to 4 short steps, gentlest first, each under 14 words, specific to this wool coat.
+- avoid: 1 or 2 short things not to do.
+- specialist: true only if a tailor or specialist cleaner is the right call.
+- Never claim certainty you don't have; never mention brands, prices or products to buy.
+- Write title, what, steps and avoid in ${LANGS[lang] || "English"}. Quiet, editorial tone, like a luxury house atelier note.`;
+}
+
+// Pulls the JSON out of a reply and keeps only well-formed fields.
+export function parseAnswer(text) {
+  const raw = String(text || "");
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  let j;
+  try {
+    j = JSON.parse(raw.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  const list = (v, n) => (Array.isArray(v) ? v.map((s) => str(s, 140)).filter(Boolean).slice(0, n) : []);
+  const answer = {
+    issue: ISSUES.includes(j.issue) ? j.issue : "other",
+    title: str(j.title, 60),
+    confidence: ["high", "medium", "low"].includes(j.confidence) ? j.confidence : "low",
+    what: str(j.what, 260),
+    steps: list(j.steps, 4),
+    avoid: list(j.avoid, 2),
+    specialist: j.specialist === true,
+  };
+  return answer.title && answer.what ? answer : null;
+}
+
+async function askGemini(prompt, data, mimeType) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw Object.assign(new Error("no gemini"), { status: 501 });
+  const model = process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: mimeType, data } }, { text: prompt }] }],
+      generationConfig: { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" },
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!res.ok) throw Object.assign(new Error("gemini"), { status: res.status });
+  const json = await res.json();
+  return (json.candidates?.[0]?.content?.parts ?? []).filter((p) => typeof p.text === "string" && !p.thought).map((p) => p.text).join("");
+}
+
+async function askClaude(prompt, data, mimeType) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw Object.assign(new Error("no anthropic"), { status: 501 });
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({
+      model: process.env.ANTHROPIC_MODEL || "claude-haiku-4-5-20251001",
+      max_tokens: 700,
+      messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mimeType, data } }, { type: "text", text: prompt }] }],
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!res.ok) throw Object.assign(new Error("anthropic"), { status: res.status });
+  const json = await res.json();
+  return (json.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("");
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ success: false, error: "Method not allowed" });
+  }
+  if (overLimit(req, res, "care-check", 8)) return;
+
+  const { imageBase64, mimeType, lang } = req.body || {};
+  if (typeof imageBase64 !== "string" || !TYPES.has(mimeType) || imageBase64.length * 0.75 > MAX_IMAGE_BYTES) {
+    return res.status(400).json({ success: false, error: "That photo couldn't be read." });
+  }
+  const prompt = buildPrompt(lang in LANGS ? lang : "en");
+
+  let lastStatus;
+  for (const [name, ask] of [["gemini", askGemini], ["anthropic", askClaude]]) {
+    try {
+      const answer = parseAnswer(await ask(prompt, imageBase64, mimeType));
+      if (answer) return res.status(200).json({ success: true, answer });
+      lastStatus = 502;
+    } catch (err) {
+      lastStatus = err.status;
+      if (err.status !== 501) console.warn(`[care-check] ${name} failed`, { status: err.status ?? "none" });
+    }
+  }
+  const busy = lastStatus === 429;
+  return res.status(busy ? 429 : 502).json({ success: false, error: busy ? "Busy right now. Try again in a moment." : "The care check is unavailable right now." });
+}
