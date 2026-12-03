@@ -191,7 +191,7 @@ export const dict = {
     fr: "Un Passeport Numérique Produit est un enregistrement que chaque vêtement vendu dans l'UE devra porter d'ici 2028–2030, où il a été fabriqué, de quoi il est fait, et comment en prendre soin. Voici la vision d'une créatrice de ce moment.",
     pt: "Um Passaporte Digital do Produto é um registro que toda peça de roupa vendida na UE deverá ter até 2028–2030, onde foi feita, do que é feita e como cuidar dela. Esta é a visão de uma designer sobre como esse momento poderia ser.",
   },
-  verified_passport: { en: "Signed Passport Record", fr: "Dossier du passeport signé", pt: "Registro do passaporte assinado" },
+  verified_passport: { en: "Digital Passport", fr: "Passeport numérique", pt: "Passaporte digital" },
   show_on_map: { en: "show on map", fr: "voir sur la carte", pt: "ver no mapa" },
   espr_badge_caption: { en: "View record", fr: "Voir le dossier", pt: "Ver registro" },
   // ESPR is the EU regulation, not a body that verifies anything, and the
@@ -238,7 +238,7 @@ export const dict = {
   times_suffix: { en: "times", fr: "fois", pt: "vezes" },
 
   // Product overview
-  dpp_verified: { en: "Signed record", fr: "Dossier signé", pt: "Registro assinado" },
+  dpp_verified: { en: "Digital Passport", fr: "Passeport numérique", pt: "Passaporte digital" },
   wool_jacket: { en: "Wool Jacket", fr: "Veste en Laine", pt: "Casaco de Lã" },
   tagline_coat: {
     en: "Considered materials, timeless style",
@@ -970,7 +970,7 @@ export const dict = {
   },
 
   vr_checking: { en: "Checking the published record…", fr: "Vérification du dossier publié…", pt: "Verificando o registro publicado…" },
-  vr_match_title: { en: "Signed record, published on Base", fr: "Dossier signé, publié sur Base", pt: "Registro assinado, publicado na Base" },
+  vr_match_title: { en: "Digital Passport, published on Base", fr: "Passeport numérique, publié sur Base", pt: "Passaporte digital, publicado na Base" },
   vr_match_line: { en: "This page matches the published record", fr: "Cette page correspond au dossier publié", pt: "Esta página corresponde ao registro publicado" },
   vr_unpublished_title: { en: "Not yet published", fr: "Pas encore publié", pt: "Ainda não publicado" },
   vr_unpublished_sub: { en: "The record's fingerprint is ready but hasn't been published on Base yet.", fr: "L'empreinte du dossier est prête mais n'a pas encore été publiée sur Base.", pt: "A impressão digital do registro está pronta, mas ainda não foi publicada na Base." },
@@ -997,7 +997,7 @@ export const dict = {
   dpp_record_pending: { en: "Passport record", fr: "Dossier du passeport", pt: "Registro do passaporte" },
   passport_record_pending: { en: "Passport Record", fr: "Dossier du passeport", pt: "Registro do passaporte" },
   vr_view_data_pending: { en: "See the record data", fr: "Voir les données du dossier", pt: "Ver os dados do registro" },
-  sr_title: { en: "Part of this passport’s signed record", fr: "Fait partie du dossier signé de ce passeport", pt: "Faz parte do registro assinado deste passaporte" },
+  sr_title: { en: "Part of this Digital Passport", fr: "Fait partie de ce passeport numérique", pt: "Faz parte deste passaporte digital" },
   sr_title_pending: { en: "Part of this passport’s record", fr: "Fait partie du dossier de ce passeport", pt: "Faz parte do registro deste passaporte" },
   sr_sub_materials: { en: "The stages, audits and figures on this page are in the record. Audits stay pending verification.", fr: "Les étapes, audits et chiffres de cette page figurent dans le dossier. Les audits restent en attente de vérification.", pt: "As etapas, auditorias e números desta página estão no registro. As auditorias continuam aguardando verificação." },
   sr_sub_environment: { en: "The figures on this page are in the record. They are estimates.", fr: "Les chiffres de cette page figurent dans le dossier. Ce sont des estimations.", pt: "Os números desta página estão no registo. São estimativas." },

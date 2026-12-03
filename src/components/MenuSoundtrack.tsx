@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AudioLines, Play, Pause, CloudRain, Wind, Droplets, MapPin, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
@@ -6,7 +6,8 @@ import { getTimeOfDay, selectAtmosphere } from "../lib/interlude";
 import { soundFor, soundSearchUrl } from "../lib/soundtrack";
 import { SoundPicker, useGenre } from "./SoundPicker";
 import { getCurrentSeason } from "../lib/careRecommendation";
-import { loadSpotifyApi, type SpotifyController } from "../lib/spotifyEmbed";
+import { loadSpotifyApi } from "../lib/spotifyEmbed";
+import { playTrack, useNowPlaying } from "../lib/nowPlaying";
 
 // The menu's Today's Soundtrack card. It reads the forecast on its own only
 // when location access was already granted, so opening the menu never
@@ -32,14 +33,15 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
     fetchWeather().then((w) => { if (w) setMenuWeather(w); else setWeatherAsked(false); }).catch(() => setWeatherAsked(false));
   };
 
-  // Play: Spotify's embed player, started from the button tap. It lives in
-  // the card, so closing the menu stops it.
+  // Play hands the artist to the app-wide player (NowPlaying), so the music
+  // keeps going after the menu closes. The Spotify script and the player's
+  // code are fetched as soon as the menu opens, so a tap starts sound at once.
   const [roomChoiceOpen, setRoomChoiceOpen] = useState(false);
-  const [playerOn, setPlayerOn] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const playerEl = useRef<HTMLDivElement>(null);
-  const playerCtl = useRef<SpotifyController | null>(null);
-  useEffect(() => () => { playerCtl.current?.destroy(); playerCtl.current = null; }, []);
+  const np = useNowPlaying();
+  useEffect(() => {
+    loadSpotifyApi().catch(() => {});
+    import("./NowPlaying").catch(() => {});
+  }, []);
 
   const menuAtmosphere = selectAtmosphere(getCurrentSeason(), getTimeOfDay(), menuWeather?.rainLikely ?? false);
   const menuTemp = menuWeather
@@ -56,38 +58,13 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
   const sound = useMemo(() => soundFor(menuAtmosphere, genre), [menuAtmosphere, genre]);
   const menuArtist = sound.spotifyArtist;
   const artistId = menuArtist?.id;
-  // A new sound replaces whatever was playing.
-  useEffect(() => {
-    playerCtl.current?.destroy();
-    playerCtl.current = null;
-    setPlayerOn(false);
-    setPlaying(false);
-  }, [artistId]);
-  useEffect(() => {
-    if (!playerOn || !artistId || playerCtl.current || !playerEl.current) return;
-    let live = true;
-    const el = document.createElement("div");
-    playerEl.current.appendChild(el);
-    loadSpotifyApi()
-      .then((api) => {
-        if (!live) return;
-        api.createController(el, { uri: `spotify:artist:${artistId}`, width: "100%", height: 80 }, (ctl) => {
-          if (!live) { ctl.destroy(); return; }
-          playerCtl.current = ctl;
-          ctl.addListener("ready", () => ctl.play());
-          ctl.addListener("playback_update", (e) => setPlaying(!e.data.isPaused));
-        });
-      })
-      .catch(() => { if (live) { setPlayerOn(false); setPlaying(false); window.open(soundSearchUrl(sound), "_blank", "noopener"); } });
-    return () => { live = false; };
-  }, [playerOn, artistId, sound]);
-
+  const uri = artistId ? `spotify:artist:${artistId}` : null;
+  const playing = !!uri && np.track?.uri === uri && np.playing;
   const onPlay = () => {
-    if (!menuArtist) { window.open(soundSearchUrl(sound), "_blank", "noopener"); return; }
-    if (playerCtl.current) { playerCtl.current.togglePlay(); return; }
-    setPlayerOn(true);
-    setPlaying(true);
+    if (!uri || !menuArtist) { window.open(soundSearchUrl(sound), "_blank", "noopener"); return; }
+    playTrack({ uri, title: t(menuAtmosphere.titleKey), artist: menuArtist.name, fallbackUrl: soundSearchUrl(sound) });
   };
+
 
 
   return (
@@ -149,7 +126,6 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
           {playing ? <Pause size={16} strokeWidth={1.8} fill="currentColor" /> : <Play size={16} strokeWidth={1.8} fill="currentColor" className="translate-x-[1px]" />}
         </button>
       </div>
-      {playerOn && <div ref={playerEl} className="relative mt-3 rounded-[12px] overflow-hidden min-h-[80px]" />}
     </div>
     {roomChoiceOpen && (
       <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 fade-up" onClick={() => setRoomChoiceOpen(false)}>

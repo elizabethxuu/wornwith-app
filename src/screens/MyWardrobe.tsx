@@ -1,55 +1,22 @@
 import { useState } from "react";
 import { Eyebrow, EmptyState, TodaysEdit, AskAnythingBar } from "../components/UI";
-import { loadWardrobe, saveWardrobe, type WardrobeItem, logWardrobeEvent, compressImage, readingList } from "../lib/persistence";
+import { loadWardrobe, saveWardrobe, type WardrobeItem, compressImage, readingList } from "../lib/persistence";
 import { useLanguage } from "../lib/i18n";
-import { ChevronLeft, Shirt, Search, CalendarDays, Camera, BookOpen } from "lucide-react";
+import { loadable } from "../lib/loadable";
+
+// The shelf (summary, smart nudge, pieces, snap-a-piece with AI), downloaded
+// with this chapter.
+const WardrobeShelf = loadable(() => import("../components/WardrobeShelf").then((m) => m.default), {
+  loading: <div className="h-[420px]" />,
+});
+import { ChevronLeft, Shirt, Camera, BookOpen } from "lucide-react";
 
 
 /* 12: MY WARDROBE */
 export function MyWardrobe() {
   const { t, locale } = useLanguage();
   const [items, setItems] = useState<WardrobeItem[]>(() => loadWardrobe());
-  const [logging, setLogging] = useState(false);
-  const [name, setName] = useState("");
-  const [note, setNote] = useState("");
-  const [reading, setReading] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [dateFilter, setDateFilter] = useState("");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressImage(file);
-      setPhoto(compressed);
-    } catch {
-      // ignore, photo is optional, don't block the rest of the form
-    }
-  };
-
-  const submitMemory = () => {
-    if (!name.trim()) return;
-    const newItem: WardrobeItem = {
-      name: name.trim(),
-      tag: null,
-      worn: "1×",
-      note: note.trim() || "Just now",
-      loggedAt: new Date().toISOString().slice(0, 10),
-      ...(photo ? { photo } : {}),
-      ...(reading.trim() ? { reading: reading.trim() } : {}),
-    };
-    const updated = [...items, newItem];
-    setItems(updated);
-    saveWardrobe(updated);
-    logWardrobeEvent(newItem);
-    setName("");
-    setNote("");
-    setReading("");
-    setPhoto(null);
-    setLogging(false);
-  };
 
   const deleteItem = (index: number) => {
     const updated = items.filter((_, i) => i !== index);
@@ -104,22 +71,6 @@ export function MyWardrobe() {
     saveWardrobe(updated);
     flashSaved();
   };
-
-  const brandCount = new Set(items.map((it) => it.brand || "Unlabeled")).size;
-  const resoldCount = items.filter((it) => it.resold).length;
-
-  const filtered = items
-    .map((it, i) => ({ it, i }))
-    .filter(({ it }) => {
-      const matchesSearch =
-        !search.trim() ||
-        (it.nameKey ? t(it.nameKey) : it.name).toLowerCase().includes(search.toLowerCase()) ||
-        it.note.toLowerCase().includes(search.toLowerCase());
-      const matchesDate = !dateFilter || it.loggedAt === dateFilter;
-      return matchesSearch && matchesDate;
-    });
-
-  const hasActiveFilters = search.trim() !== "" || dateFilter !== "";
 
   if (items.length === 0) {
     return (
@@ -349,178 +300,11 @@ export function MyWardrobe() {
       <AskAnythingBar wardrobe={items} />
       <TodaysEdit wardrobe={items} />
       <Eyebrow>{t("my_wardrobe")}</Eyebrow>
-      <h2 className="font-display italic text-xl text-ink mt-1 mb-3">
-        {items.length} {t("pieces")} · {brandCount} {t("brands")} · {resoldCount} {t("resold")}
-      </h2>
-      <div className="grid grid-cols-3 gap-2 mb-3">
-        {[[String(items.length), t("items_label")], [String(brandCount), t("brands")], [String(resoldCount), t("resold")]].map(([v, l]) => (
-          <div key={l} className="bg-blush-pale/60 rounded-lg py-2.5 text-center">
-            <p className="font-display italic text-lg text-[#9E4F63]">{v}</p>
-            <p className="text-[9px] font-sans text-clay uppercase tracking-wide">{l}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex gap-2 mb-4">
-        <div className="flex-1 relative">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-clay" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("search_placeholder")}
-            className="w-full border border-line rounded-full pl-8 pr-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
-          />
-        </div>
-        <label className="relative flex items-center justify-center w-9 h-9 border border-line rounded-full shrink-0 cursor-pointer">
-          <CalendarDays size={14} className={dateFilter ? "text-[#9E4F63]" : "text-clay"} />
-          <input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="absolute inset-0 opacity-0 cursor-pointer"
-            aria-label={t("a11y_filter_date")}
-          />
-        </label>
-      </div>
-
-      {hasActiveFilters && (
-        <div className="flex items-center justify-between mb-2 -mt-2">
-          <p className="font-sans text-[10px] text-clay">
-            {filtered.length} {t("shown_of")} {items.length} {t("shown_label")}
-          </p>
-          <button
-            onClick={() => { setSearch(""); setDateFilter(""); }}
-            className="font-sans text-[10px] text-[#9E4F63] underline underline-offset-2"
-          >
-            {t("clear_filters")}
-          </button>
-        </div>
-      )}
-
-      <div className="divide-y divide-line border-y border-line">
-        {filtered.length === 0 ? (
-          <p className="py-6 text-center font-sans text-[12px] text-clay">
-            {t("no_entries_match")}
-          </p>
-        ) : (
-          filtered.map(({ it, i }) => (
-            <div
-              key={i}
-              onClick={(e) => { e.stopPropagation(); setSelectedIndex(i); }}
-              className="py-3 flex items-start gap-3 group cursor-pointer"
-            >
-              {it.photo ? (
-                <img
-                  src={it.photo}
-                  alt={it.name}
-                  className="w-12 h-12 rounded-lg object-cover shrink-0 border border-line"
-                />
-              ) : (
-                <div className="w-12 h-12 rounded-lg bg-blush-pale/50 flex items-center justify-center shrink-0">
-                  <Camera size={16} className="text-[#9E4F63]/50" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="font-sans text-[13px] font-medium text-ink flex items-center gap-1.5 flex-wrap">
-                  {it.nameKey ? t(it.nameKey) : it.name}
-                  {it.tag && (
-                    <span className="text-[9px] text-sage border border-sage/40 rounded-full px-1.5 py-0.5">
-                      {it.tag}
-                    </span>
-                  )}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); toggleResold(i); }}
-                    className={`text-[9px] rounded-full px-1.5 py-0.5 border transition-colors ${
-                      it.resold
-                        ? "text-[#9E4F63] border-blush-deep bg-blush-pale/60"
-                        : "text-clay border-line"
-                    }`}
-                  >
-                    {it.resold ? t("resold_badge") : t("mark_resold")}
-                  </button>
-                </p>
-                <p className="font-sans text-[11px] text-clay mt-0.5">
-                  {t("worn_label")} {it.worn} · {it.noteKey ? t(it.noteKey) : it.note}
-                </p>
-              </div>
-              <button
-                onClick={(e) => { e.stopPropagation(); deleteItem(i); }}
-                aria-label={t("a11y_remove_item").replace("{name}", it.nameKey ? t(it.nameKey) : it.name)}
-                className="text-clay hover:text-[#9E4F63] font-sans text-[11px] shrink-0 pt-0.5"
-              >
-                ✕
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-
-      {logging ? (
-        <div className="mt-4 border border-line rounded-card px-4 py-3.5 space-y-2.5">
-          <div className="flex items-center gap-3">
-            <label className="w-14 h-14 rounded-lg border border-dashed border-blush flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">
-              {photo ? (
-                <img src={photo} alt={t("a11y_selected_photo")} className="w-full h-full object-cover" />
-              ) : (
-                <Camera size={18} className="text-[#9E4F63]/60" />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handlePhotoSelect}
-                className="hidden"
-              />
-            </label>
-            <p className="font-sans text-[10px] text-clay flex-1">
-              {photo ? t("photo_added_hint") : t("add_photo_hint")}
-            </p>
-          </div>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("what_is_it")}
-            className="w-full border border-line rounded-lg px-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
-          />
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={t("memory_placeholder")}
-            className="w-full border border-line rounded-lg px-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
-          />
-          <input
-            value={reading}
-            onChange={(e) => setReading(e.target.value)}
-            placeholder={t("reading_log_placeholder")}
-            aria-label={t("reading_field_label")}
-            className="w-full border border-line rounded-lg px-3 py-2 font-sans text-[12px] text-ink focus:outline-none focus:border-blush"
-          />
-          <div className="flex gap-2 pt-1">
-            <button
-              onClick={submitMemory}
-              className="flex-1 bg-ink text-cream font-sans text-[11px] tracking-wide py-2 rounded-full"
-            >
-              {t("save_memory")}
-            </button>
-            <button
-              onClick={() => { setLogging(false); setName(""); setNote(""); setReading(""); setPhoto(null); }}
-              className="px-4 font-sans text-[11px] text-clay"
-            >
-              {t("cancel")}
-            </button>
-          </div>
-          <p className="font-sans text-[9px] text-clay leading-relaxed">
-            {t("save_disclaimer")}
-          </p>
-        </div>
-      ) : (
-        <button
-          onClick={() => setLogging(true)}
-          className="w-full mt-4 font-sans text-[12px] text-[#9E4F63] border border-dashed border-blush rounded-full py-2.5"
-        >
-          {t("log_a_memory")}
-        </button>
-      )}
+      <WardrobeShelf
+        items={items}
+        onChange={(updated) => { setItems(updated); saveWardrobe(updated); }}
+        onSelect={setSelectedIndex}
+      />
       <p className="font-display italic text-[13px] text-clay text-center mt-6">
         {t("signoff_with_care")}
         <br />Elizabeth Xu

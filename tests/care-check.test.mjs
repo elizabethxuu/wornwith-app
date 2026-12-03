@@ -49,3 +49,17 @@ test("a missing or oversized photo is refused without calling a provider", async
   await handler({ method: "GET", headers: {}, socket: {} }, r3);
   assert.equal(r3.code, 405);
 });
+
+test("tag mode: prompt never guesses brands, and the parsed tag is safe", async () => {
+  const { buildTagPrompt, parseTag } = await import("../api/care-check.js");
+  assert.match(buildTagPrompt("pt"), /Never guess a brand/);
+  assert.match(buildTagPrompt("pt"), /European Portuguese/);
+  const tag = parseTag('{"name":"Cream cable-knit sweater","category":"knit","color":"cream","fabric":"wool","season":"winter","brand":"","note":"Fold, never hang.","garment":true}');
+  assert.equal(tag.category, "knit");
+  assert.equal(tag.brand, "");
+  const odd = parseTag('{"name":"Thing","category":"spaceship","season":"monsoon"}');
+  assert.equal(odd.category, "other");
+  assert.equal(odd.season, "all-year");
+  assert.equal(parseTag('{"garment":false,"name":""}').garment, false);
+  assert.equal(parseTag("nope"), null);
+});
