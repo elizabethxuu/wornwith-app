@@ -53,3 +53,14 @@ test("lively house plays Fred again.. and KAYTRANADA on alternating days", () =>
   assert.equal(s.artists[0], s.spotifyArtist.name);
   assert.equal(s.artists.length, 3);
 });
+
+test("Reading Nearby mixes fiction, non-fiction and business every day", async () => {
+  const { readingFor, ALL_BOOKS, bookTag } = await loadTs("lib/reading");
+  for (let d = 1; d <= 30; d++) {
+    const books = readingFor(new Date(2026, 11, d));
+    assert.deepEqual(books.map((b) => b.kind), ["fiction", "nonfiction", "business"]);
+  }
+  for (const b of ALL_BOOKS.filter((x) => x.kind !== "business")) assert.equal(b.nyt100, true, `${b.title} should be from the NYT list`);
+  assert.match(bookTag(ALL_BOOKS[0], "en"), /^Fiction · NYT 100 Best Books/);
+  assert.notDeepEqual(readingFor(new Date(2026, 11, 3)), readingFor(new Date(2026, 11, 4)));
+});

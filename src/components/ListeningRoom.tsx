@@ -4,6 +4,7 @@ import { useLanguage } from "../lib/i18n";
 import type { Atmosphere } from "../lib/interlude";
 import { soundFor, soundSearchUrl } from "../lib/soundtrack";
 import { SoundPicker, useGenre } from "./SoundPicker";
+import { readingFor, bookTag } from "../lib/reading";
 
 // The Listening Room: today's atmosphere, with notes, music and reading.
 // Loaded on demand (it only appears after a tap or on its own link).
@@ -135,12 +136,13 @@ export function ListeningRoom({
             <h3 className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-clay mb-3">
               {t("reading_nearby_title")}
             </h3>
+            {/* One novel, one non-fiction, one business book, new each day. */}
             <div className="space-y-4">
-              {atmosphere.reading.map((book) => (
+              {readingFor().map((book) => (
                 <div key={book.title}>
                   <p className="font-sans text-[13px] text-ink font-medium">{book.author}</p>
                   <p className="font-display italic text-[13px] text-ink/80">{book.title}</p>
-                  <p className="font-sans text-[11px] text-clay mt-0.5">{t(book.noteKey)}</p>
+                  <p className="font-sans text-[11px] text-clay mt-0.5">{bookTag(book, lang)}</p>
                 </div>
               ))}
             </div>
