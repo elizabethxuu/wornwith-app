@@ -208,15 +208,21 @@ body {
   100% { background-position: 200% 200%; }
 }
 .story-card-gradient {
-  background-color: #FBF7F7;
-  background-image: linear-gradient(120deg, #FDF8FA 0%, #F6E7EC 35%, #F2D6DE 65%, #F7E9EF 100%);
+  /* White frosted glass, like the panels on the opening photo: a pale
+     translucent sheet with a slow, faint sheen drifting across it. */
+  background-color: rgb(255 255 255 / 0.55);
+  background-image: linear-gradient(120deg, rgb(255 255 255 / 0.85) 0%, rgb(246 244 241 / 0.55) 35%, rgb(255 255 255 / 0.9) 55%, rgb(240 238 235 / 0.5) 100%);
   background-size: 250% 250%;
   animation: storyCardDrift 20s linear infinite;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 8px 24px -12px rgb(59 52 47 / 0.18);
 }
 
 :root[data-theme="dark"] .story-card-gradient {
-  background-color: #2A2024;
-  background-image: linear-gradient(120deg, #2A2024 0%, #35262C 35%, #3C2A31 65%, #30242A 100%);
+  background-color: rgb(255 255 255 / 0.06);
+  background-image: linear-gradient(120deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.04) 35%, rgb(255 255 255 / 0.12) 55%, rgb(255 255 255 / 0.05) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 /* A single, understated sparkle, small scale pulse + opacity flicker,
