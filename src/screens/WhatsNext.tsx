@@ -116,9 +116,9 @@ export function WhatsNext() {
             <button
               key={o.title}
               onClick={() => handleLocationAction(o.searchTerm)}
-              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-sage transition-colors"
+              className="glass-card w-full flex items-center gap-3 rounded-card px-4 py-3 text-left"
             >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-sage/15">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-white shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_2px_6px_-2px_rgba(43,38,34,0.15)]">
                 <o.icon size={16} style={{ color: o.color }} />
               </div>
               <div className="flex-1">
@@ -133,9 +133,9 @@ export function WhatsNext() {
               href={o.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center gap-3 border border-line rounded-card px-4 py-3 text-left hover:border-sage transition-colors"
+              className="glass-card w-full flex items-center gap-3 rounded-card px-4 py-3 text-left"
             >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-sage/15">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-white shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_2px_6px_-2px_rgba(43,38,34,0.15)]">
                 <o.icon size={16} style={{ color: o.color }} />
               </div>
               <div className="flex-1">
