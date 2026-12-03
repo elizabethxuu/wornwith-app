@@ -16,7 +16,7 @@ const SAGE = "#5F7A5C";
 const COPY = {
   en: {
     checking: "Checking Base…",
-    count: (n: number) => `${n} of 4 stops recorded on Base`,
+    count: (n: number) => `${n} of 4 stops verified`,
     none: "Chain of custody · not yet on Base",
     offline: "Couldn't reach Base just now",
     hint: "Tap a stop to see its record",
@@ -34,7 +34,7 @@ const COPY = {
   },
   fr: {
     checking: "Vérification sur Base…",
-    count: (n: number) => `${n} étapes sur 4 enregistrées sur Base`,
+    count: (n: number) => `${n} étapes sur 4 vérifiées`,
     none: "Chaîne de traçabilité · pas encore sur Base",
     offline: "Base injoignable pour le moment",
     hint: "Touchez une étape pour voir son dossier",
@@ -52,7 +52,7 @@ const COPY = {
   },
   pt: {
     checking: "Verificando na Base…",
-    count: (n: number) => `${n} de 4 etapas registradas na Base`,
+    count: (n: number) => `${n} de 4 etapas verificadas`,
     none: "Cadeia de custódia · ainda não está na Base",
     offline: "Não foi possível acessar a Base agora",
     hint: "Toque numa etapa para ver o registro",
