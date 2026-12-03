@@ -13,7 +13,6 @@ import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } f
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import {
   SkeletonLoader,
-  CameraScan,
   ProductOverview,
   ProductLifecycle,
   SupplyChain,
@@ -86,7 +85,7 @@ function placeFromHistory(state: unknown): Place | null {
   return p && Number.isInteger(p.screen) ? { screen: p.screen as number, legal: (p.legal as Place["legal"]) || "none" } : null;
 }
 
-type BootState = "verifying" | "scanning" | "ready" | "offline" | "not-found";
+type BootState = "verifying" | "ready" | "offline" | "not-found";
 
 function checkDppId(): boolean {
   // If the URL carries a dpp param (the way a real scanned tag would), it
@@ -176,8 +175,11 @@ export default function LiveApp() {
         setBootState("not-found");
         return;
       }
-      setBootState("scanning");
-    }, 900);
+      // Straight from the W label into the passport: the paper lifts away
+      // to reveal the photo. (The QR-scan screen is gone; people arrive
+      // here because they already scanned the tag.)
+      setBootState("ready");
+    }, 2100);
   };
 
   useEffect(() => {
@@ -250,14 +252,6 @@ export default function LiveApp() {
     return (
       <div className="h-[100dvh] w-full bg-paper">
         <SkeletonLoader />
-      </div>
-    );
-  }
-
-  if (bootState === "scanning") {
-    return (
-      <div className="h-[100dvh] w-full">
-        <CameraScan onComplete={() => setBootState("ready")} />
       </div>
     );
   }
