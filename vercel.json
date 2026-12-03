@@ -31,6 +31,9 @@
     },
     "api/ai.js": {
       "maxDuration": 60
+    },
+    "api/care-check.js": {
+      "maxDuration": 60
     }
   }
 }

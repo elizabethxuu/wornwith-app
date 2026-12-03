@@ -299,11 +299,10 @@ body {
 }
 
 /* Chapter headers: slow drift on the photo, title rises in */
-.chapter-photo { --zz: var(--z, 1.4); transform: scale(var(--zz)); animation: chapterDrift 14s ease-out both; }
-/* On wide screens the photo already fills a much bigger frame, so it needs
-   far less zoom (and stays sharp). */
-@media (min-width: 768px) { .chapter-photo { --zz: max(1, calc(var(--z, 1.4) * 0.5)); } }
-@keyframes chapterDrift { from { transform: scale(calc(var(--zz) * 1.06)); } to { transform: scale(var(--zz)); } }
+/* The framing itself is set per chapter in ChapterShell (framePhoto), the
+   same detail on every screen; this is only the slow settle onto it. */
+.chapter-photo { animation: chapterDrift 14s ease-out both; }
+@keyframes chapterDrift { from { transform: scale(1.06); } to { transform: scale(1); } }
 .chapter-rise { animation: chapterRise 1s cubic-bezier(0.22, 0.61, 0.36, 1) var(--s, 0s) both; }
 @keyframes chapterRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .chapter-photo, .chapter-rise { animation: none; } }
@@ -535,3 +534,11 @@ body {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.03) 100%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08);
 }
+
+/* Care check: a soft light passing down the photo while it is read. */
+.care-scan {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.55) 50%, transparent);
+  animation: careScan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes careScan { from { top: -4rem; } to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .care-scan { animation: none; opacity: 0; } }
