@@ -156,3 +156,18 @@ export function spotifySearchUrl(atmosphere: Atmosphere): string {
   const query = atmosphere.artists.join(" ");
   return `https://open.spotify.com/search/${encodeURIComponent(query)}`;
 }
+
+// The menu's soundtrack card opens the Listening Room. Like the reminders
+// bell, it leaves a request the Wardrobe chapter picks up when it mounts,
+// or hears straight away if it's already on screen.
+let roomRequested = false;
+export const OPEN_ROOM = "wornwith:open-room";
+export function requestRoomOpen() {
+  roomRequested = true;
+  window.dispatchEvent(new Event(OPEN_ROOM));
+}
+export function takeRoomOpen(): boolean {
+  const r = roomRequested;
+  roomRequested = false;
+  return r;
+}

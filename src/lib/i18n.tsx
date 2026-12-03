@@ -614,6 +614,7 @@ export const dict = {
   save_another_moment: { en: "+ Save another moment", fr: "+ Enregistrer un autre moment", pt: "+ Salvar outro momento" },
 
   // Today's Edit
+  menu_soundtrack_label: { en: "Today's Soundtrack", fr: "La bande-son du jour", pt: "A trilha do dia" },
   menu_edit_label: { en: "Today's Edit", fr: "Aujourd'hui", pt: "Hoje" },
   menu_tip_default: { en: "Wear it with care.", fr: "À porter avec soin.", pt: "Use com cuidado." },
   menu_tip_rain: { en: "Wear it buttoned.", fr: "À porter boutonné.", pt: "Use abotoado." },

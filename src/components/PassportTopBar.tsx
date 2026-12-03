@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell, Mic } from "lucide-react";
+import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell, Play } from "lucide-react";
 import { requestRemindersFocus } from "../lib/reminders";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ShareSheet } from "./UI";
@@ -9,17 +9,11 @@ import { applyTheme, readStoredTheme, saveTheme, type Theme } from "../lib/theme
 import { GARMENT } from "../lib/garment";
 import { openStampsPage } from "../lib/stamps";
 import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
+import { getTimeOfDay, selectAtmosphere, requestRoomOpen } from "../lib/interlude";
+import { getCurrentSeason } from "../lib/careRecommendation";
 
-// Today's Edit, in brief, for the menu: one short line from the real
-// forecast. The forecast is only read when location access was already
-// granted, so opening the menu never triggers a permission prompt.
-function menuTipKey(w: WeatherData | null): TranslationKey {
-  if (!w) return "menu_tip_default";
-  if (w.rainLikely) return "menu_tip_rain";
-  if (w.afternoonTempF < 55) return "menu_tip_cold";
-  if (w.afternoonTempF >= 72) return "menu_tip_warm";
-  return "menu_tip_mild";
-}
+// The menu's soundtrack card reads the forecast only when location access
+// was already granted, so opening the menu never triggers a permission prompt.
 
 // Every chapter, in the app's order, numbered as the chapter itself is
 // numbered (the "09" above Wardrobe matches "09" here).
@@ -87,6 +81,7 @@ export default function PassportTopBar({
       .catch(() => {});
     return () => { live = false; };
   }, [menuOpen, menuWeather]);
+  const menuAtmosphere = selectAtmosphere(getCurrentSeason(), getTimeOfDay(), menuWeather?.rainLikely ?? false);
   const menuTemp = menuWeather
     ? lang === "en"
       ? `${menuWeather.tempF}°`
@@ -211,12 +206,12 @@ export default function PassportTopBar({
                 </>
               )}
             </div>
-            {/* Today's Edit as a small "your wardrobe is listening" card: the
-                coat with a soft pulse, today's line, and an Ask prompt that
-                opens the Wardrobe chapter. Same film backdrop as the Ask card. */}
+            {/* Today's soundtrack: the Listening Room's pick for right now
+                (season, time of day and rain), on the Ask card's film
+                backdrop, with a spinning record and a live waveform. */}
             <button
-              onClick={() => { setMenuOpen(false); onGoTo(9); }}
-              aria-label={`${t("menu_edit_label")}: ${t(menuTipKey(menuWeather))} ${t("ask_anything_placeholder")}`}
+              onClick={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }}
+              aria-label={`${t("menu_soundtrack_label")}: ${t(menuAtmosphere.titleKey)}, ${menuAtmosphere.artists.join(", ")}. ${t("enter_listening_room")}`}
               className="menu-ai-card relative block w-full text-left rounded-[22px] p-4 mb-8"
             >
               <span aria-hidden="true" className="absolute inset-0 rounded-[22px] overflow-hidden" style={{ backgroundColor: "#16110F", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.09)" }}>
@@ -226,19 +221,20 @@ export default function PassportTopBar({
               <span aria-hidden="true" className="relative flex items-center gap-3">
                 <span className="relative w-12 h-12 shrink-0">
                   <span className="menu-ai-ring" />
-                  <img src={GARMENT.image} alt="" className="relative w-12 h-12 rounded-full object-cover bg-white" />
+                  <span className="menu-record"><img src={GARMENT.image} alt="" /></span>
                 </span>
                 <span className="min-w-0 leading-tight">
                   <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#E8B4C4] truncate">
-                    {t("menu_edit_label")}{menuTemp ? ` · ${menuTemp}` : ""}
+                    {t("menu_soundtrack_label")}{menuTemp ? ` · ${menuTemp}` : ""}
                   </span>
-                  <span className="block font-display italic text-[19px] text-white mt-1 truncate">{t(menuTipKey(menuWeather))}</span>
+                  <span className="block font-display italic text-[19px] text-white mt-1 truncate">{t(menuAtmosphere.titleKey)}</span>
+                  <span className="block font-sans text-[11px] text-white/60 mt-0.5 truncate">{menuAtmosphere.artists.join(" · ")}</span>
                 </span>
               </span>
               <span aria-hidden="true" className="relative mt-3.5 flex items-center gap-3 rounded-full pl-4 pr-3 py-2.5" style={{ background: "rgba(255,255,255,0.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14)" }}>
-                <span className="flex-1 min-w-0 font-sans text-[13px] text-white/70 truncate">{t("ask_anything_placeholder")}</span>
+                <span className="flex-1 min-w-0 font-sans text-[13px] text-white/80 truncate">{t("enter_listening_room")}</span>
                 <span className="menu-ai-wave"><i /><i /><i /><i /><i /></span>
-                <Mic size={16} strokeWidth={1.6} className="text-white/85 shrink-0" />
+                <Play size={14} strokeWidth={1.8} className="text-white/90 shrink-0" fill="currentColor" />
               </span>
             </button>
             <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-clay mb-2">{t("contents_title")}</p>
