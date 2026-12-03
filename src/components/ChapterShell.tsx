@@ -29,7 +29,7 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
   const n = String(index).padStart(2, "0");
   return (
     <div data-testid="chapter-shell">
-      <div className="relative h-[clamp(210px,34dvh,320px)] overflow-hidden bg-[#2B2622]">
+      <div className="relative h-[clamp(210px,34dvh,320px)] md:h-[clamp(300px,46dvh,520px)] overflow-hidden bg-[#2B2622]">
         <img
           src="/images/overview-hero.webp"
           alt=""
@@ -55,16 +55,19 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
             ))}
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 px-6 pb-9 text-white">
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-9 md:pb-14 text-white md:max-w-[760px] md:mx-auto md:px-5">
           <p className="chapter-rise font-sans text-[10px] uppercase tracking-[0.34em] text-white/80" style={{ "--s": "0.05s" } as CSSProperties}>
             {n}
           </p>
-          <h1 className="chapter-rise font-display italic font-light text-[clamp(2.4rem,11vw,3.4rem)] leading-[0.95] mt-1" style={{ "--s": "0.15s", textShadow: "0 2px 24px rgba(0,0,0,0.35)" } as CSSProperties}>
+          <h1 className="chapter-rise font-display italic font-light text-[clamp(2.4rem,11vw,3.4rem)] md:text-[clamp(3.4rem,6vw,5rem)] leading-[0.95] mt-1" style={{ "--s": "0.15s", textShadow: "0 2px 24px rgba(0,0,0,0.35)" } as CSSProperties}>
             {t(c.key)}
           </h1>
         </div>
       </div>
-      <div className="relative -mt-6 rounded-t-[28px] bg-paper pt-1 shadow-[0_-18px_40px_-24px_rgba(43,38,34,0.35)]">{children}</div>
+      <div className="relative -mt-6 rounded-t-[28px] md:rounded-t-[36px] bg-paper pt-1 md:pt-6 shadow-[0_-18px_40px_-24px_rgba(43,38,34,0.35)]">
+        {/* On wide screens the page is full width; the reading column stays a comfortable measure. */}
+        <div className="md:max-w-[760px] md:mx-auto">{children}</div>
+      </div>
     </div>
   );
 }

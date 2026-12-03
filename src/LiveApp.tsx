@@ -303,9 +303,7 @@ export default function LiveApp() {
 
   return (
     <div
-      className={`app-shell h-[100dvh] w-full bg-paper flex flex-col overflow-hidden relative ${
-        isFront ? "" : "md:max-w-[520px] md:mx-auto md:border-x md:border-line"
-      }`}
+      className="app-shell h-[100dvh] w-full bg-paper flex flex-col overflow-hidden relative"
     >
       {revealing && <OpeningReveal onDone={() => setRevealing(false)} />}
       {/* The hidden last page of the passport (stamps). */}
@@ -314,7 +312,7 @@ export default function LiveApp() {
       <LazyStampPages onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} ready={!revealing} />
 
       {/* The brand header stays on every screen: menu, logo, share. */}
-      <PassportTopBar showTools compact={!isFront} onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} onOpenLegal={setLegalPage} />
+      <PassportTopBar showTools onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} onOpenLegal={setLegalPage} />
 
       <main ref={scrollRef} className="flex-1 overflow-y-auto visible-scrollbar relative" onClick={handleTap}>
         <ChapterColorProvider color={CHAPTER_COLORS[index]}>
@@ -390,7 +388,7 @@ export default function LiveApp() {
           never overlap whatever text happens to be on a given screen. */}
       {!isFront && (
       <nav aria-label={t("nav_chapters")}
-        className="flex items-center justify-between px-4 shrink-0 border-t border-line print:hidden"
+        className="flex items-center justify-between px-4 md:px-8 shrink-0 border-t border-line print:hidden"
         style={{ paddingTop: "10px", paddingBottom: "max(env(safe-area-inset-bottom), 10px)" }}
       >
         {!isFirst ? (
