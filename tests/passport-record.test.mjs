@@ -42,6 +42,7 @@ const attestation = (hash, extra = {}) => ({
 
 test("before publishing, the check says unpublished and makes no request", async () => {
   const m = await loadTs("lib/passportRecord");
+  m.ATTESTATION.attestationUid = null;
   let called = false;
   const r = await m.checkRecord(async () => { called = true; });
   assert.equal(r.state, "unpublished");
@@ -51,6 +52,7 @@ test("before publishing, the check says unpublished and makes no request", async
 test("after publishing, the check reports match, mismatch, revoked and unreachable", async () => {
   const m = await loadTs("lib/passportRecord");
   m.ATTESTATION.attestationUid = "0xabc";
+  m.ATTESTATION.publisherAddress = null;
   const hash = await m.fingerprint();
   assert.equal((await m.checkRecord(fakeFetch(attestation(hash.toUpperCase().replace("0X", "0x"))))).state, "match");
   assert.equal((await m.checkRecord(fakeFetch(attestation("0x" + "0".repeat(64))))).state, "mismatch");
@@ -98,4 +100,12 @@ test("the lifespan reads the same on every screen", () => {
   const copy = readFileSync(new URL("../src/lib/i18n.tsx", import.meta.url), "utf8");
   const pick = (key) => copy.match(new RegExp(`  ${key}: \\{ en: "([^"]+)", fr: "([^"]+)", pt: "([^"]+)"`)).slice(1);
   assert.deepEqual(pick("env_metric_service_value"), pick("lifespan_value"));
+});
+
+test("the live record is published on Base by the Worn With Care wallet", async () => {
+  const m = await loadTs("lib/passportRecord");
+  assert.match(m.ATTESTATION.attestationUid, /^0x[0-9a-f]{64}$/);
+  assert.match(m.ATTESTATION.schemaUid, /^0x[0-9a-f]{64}$/);
+  assert.equal(m.ATTESTATION.publisherAddress.toLowerCase(), "0x3b0bcb07591c8aa3777706497025fc0d2e02ecf9");
+  assert.equal(await m.fingerprint(), "0x7fd479cf936cd2f698114ecc51bbcc5fe75a7eaede962975e912ce58cdc0cd0b");
 });

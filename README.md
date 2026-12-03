@@ -73,7 +73,7 @@ It is deliberately not for the price-driven, low-consideration shopper.
 | EN / FR / PT with language URLs | No independent audit, lab testing or verification has taken place |
 | QR, link sharing, PDF export, printable tag, all using one clean address | Owner data stays in the visitor's browser, with no accounts and no cloud sync. Only waitlist sign-ups are stored on a server |
 | Ownership logging saved in the browser | The brand-side incentive model is a hypothesis, not yet tested with a real brand |
-| Verify panel that checks the record's fingerprint on Base | The record is ready but not yet published on Base, so the panel shows "Not yet published" |
+| Verify panel that checks the record's fingerprint on Base ([published attestation](https://base.easscan.org/attestation/view/0x7c63c8e472de1463d64cef70d95b68dfc6fefdc699025e174e922a09c5ea946e), December 2026) | The record proves who published it and that it hasn't changed, not that the garment details are true |
 | Waitlist at wornwith.care/waitlist | The Apple Wallet pass is built but stays hidden until Apple certificates are set up |
 | AI-assisted reflections on saved moments, labelled as an interpretation (when the API keys are configured) | Textile passport requirements under ESPR are not final |
 

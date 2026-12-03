@@ -113,10 +113,10 @@ export const ATTESTATION = {
   graphql: "https://base.easscan.org/graphql",
   schema: "string passportId,string recordVersion,bytes32 recordHash,string status,string recordUri",
   recordUri: `https://wornwith.care/passport/${PASSPORT_ID}.json`,
-  schemaUid: null as string | null,
-  attestationUid: null as string | null,
-  publishedOn: null as string | null, // e.g. "2026-10-23"
-  publisherAddress: null as string | null, // the wallet that signs the attestation
+  schemaUid: "0x1dbb06d50d4ab86c07cff849bb20ba718d4a4aa736e6ff24c378e093fd5faa2a" as string | null,
+  attestationUid: "0x7c63c8e472de1463d64cef70d95b68dfc6fefdc699025e174e922a09c5ea946e" as string | null,
+  publishedOn: "2026-12-03" as string | null,
+  publisherAddress: "0x3B0BcB07591c8Aa3777706497025fc0D2e02ecf9" as string | null, // the wallet that signs the attestation
 };
 
 export function publicRecordUrl(): string | null {
