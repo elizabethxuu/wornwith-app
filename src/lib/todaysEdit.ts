@@ -139,6 +139,23 @@ export function daysSinceLogged(loggedAt?: string): number | null {
   return Math.max(0, Math.round(ms / (1000 * 60 * 60 * 24)));
 }
 
+// How many wordings each note has (base key plus _2, _3...). One is picked
+// per calendar day, so the note reads fresh each morning but stays the same
+// all day long.
+const VARIANTS: Record<string, number> = {
+  obs_default: 3, obs_cool: 2, obs_mild: 2, obs_rain: 2,
+  reasoning_default: 3, reasoning_cool: 2,
+};
+// The observation and the garment note use different offsets so they never
+// land on matching wordings.
+export function dailyVariant(key: string, date: Date = new Date(), offset = 0): string {
+  const n = VARIANTS[key] ?? 1;
+  if (n <= 1) return key;
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const i = (day + offset) % n;
+  return i === 0 ? key : `${key}_${i + 1}`;
+}
+
 // Picks which editorial observation reads truest for the real numbers,
 // without ever surfacing a percentage or a technical term. Genuinely
 // data-driven, just translated into magazine-copy language instead of a

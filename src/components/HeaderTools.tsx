@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { Search, AudioLines, Moon, Sun, Globe, X as CloseIcon } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { loadWardrobe } from "../lib/persistence";
-import { searchEntries, searchChapters, type SearchEntry, type ChapterTexts } from "../lib/searchIndex";
+import { searchEntries, type SearchEntry } from "../lib/searchIndex";
+import type { ChapterTexts, ChapterHit } from "../lib/searchChapters";
 import type { Theme } from "../lib/theme";
 
 // Live screen numbers: 1 overview, 2 journey, 3 materials, 4 care,
@@ -34,11 +35,11 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   // Every word on every chapter, loaded the first time search opens.
-  const [corpus, setCorpus] = useState<ChapterTexts[] | null>(null);
+  const [corpus, setCorpus] = useState<{ chapters: ChapterTexts[]; find: (c: ChapterTexts[], q: string) => ChapterHit[] } | null>(null);
   useEffect(() => {
     if (!open) return;
     let live = true;
-    import("../lib/searchCorpus").then(({ buildCorpus }) => { if (live) setCorpus(buildCorpus(t, CHAPTER_LABELS)); }).catch(() => {});
+    import("../lib/searchCorpus").then(({ buildCorpus, searchChapters }) => { if (live) setCorpus({ chapters: buildCorpus(t, CHAPTER_LABELS), find: searchChapters }); }).catch(() => {});
     return () => { live = false; };
   }, [open, t]);
 
@@ -64,7 +65,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
     const sections = searchEntries(sectionEntries, query);
     // Pages whose own text holds the words; a page already listed as a
     // section match still shows where the word appears.
-    const pages = corpus ? searchChapters(corpus, query) : [];
+    const pages = corpus ? corpus.find(corpus.chapters, query) : [];
     return { sections: sections.filter((e) => !pages.some((p) => p.screen === e.screen)), pages, garments: searchEntries(garmentEntries, query) };
     // t changes with the language, which is what should refresh the index
     // eslint-disable-next-line react-hooks/exhaustive-deps

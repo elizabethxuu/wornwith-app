@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../lib/i18n";
-import { spotifySearchUrl, type Atmosphere } from "../lib/interlude";
+import type { Atmosphere } from "../lib/interlude";
+import { soundFor, soundSearchUrl } from "../lib/soundtrack";
+import { SoundPicker, useGenre } from "./SoundPicker";
+import { readingFor, bookTag } from "../lib/reading";
+import { BookShelf } from "./BookShelf";
 
 // The Listening Room: today's atmosphere, with notes, music and reading.
 // Loaded on demand (it only appears after a tap or on its own link).
@@ -20,7 +24,11 @@ export function ListeningRoom({
   accentColor: string;
   openedByKeyboard?: boolean;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  // Today's atmosphere in the listener's own sound; they can change it here.
+  const [genre] = useGenre();
+  const sound = soundFor(atmosphere, genre);
+  const books = readingFor();
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnRef = useRef<HTMLButtonElement>(null);
   // Focus moves to Return for keyboard and screen reader users, but its
@@ -117,9 +125,12 @@ export function ListeningRoom({
               {t("listening_nearby_title")}
             </h3>
             <div className="space-y-1.5">
-              {atmosphere.artists.map((artist) => (
+              {sound.artists.map((artist) => (
                 <p key={artist} className="font-sans text-[13px] text-ink">{artist}</p>
               ))}
+            </div>
+            <div className="mt-5">
+              <SoundPicker lang={lang} accent={accentColor} />
             </div>
           </div>
 
@@ -127,12 +138,14 @@ export function ListeningRoom({
             <h3 className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-clay mb-3">
               {t("reading_nearby_title")}
             </h3>
+            {/* One novel, one non-fiction, one business book, new each day. */}
+            <BookShelf books={books} />
             <div className="space-y-4">
-              {atmosphere.reading.map((book) => (
+              {books.map((book) => (
                 <div key={book.title}>
                   <p className="font-sans text-[13px] text-ink font-medium">{book.author}</p>
                   <p className="font-display italic text-[13px] text-ink/80">{book.title}</p>
-                  <p className="font-sans text-[11px] text-clay mt-0.5">{t(book.noteKey)}</p>
+                  <p className="font-sans text-[11px] text-clay mt-0.5">{bookTag(book, lang)}</p>
                 </div>
               ))}
             </div>
@@ -140,7 +153,7 @@ export function ListeningRoom({
 
           <div className="fade-up mt-10" style={{ animationDelay: "600ms" }}>
             <a
-              href={spotifySearchUrl(atmosphere)}
+              href={soundSearchUrl(sound)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block border border-line rounded-full px-5 py-2.5 font-sans text-[12px] text-ink"

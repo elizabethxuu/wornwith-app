@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, Play, Pause, CloudRain, Wind, Droplets, MapPin, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { fetchWeather, type WeatherData } from "../lib/todaysEdit";
-import { getTimeOfDay, selectAtmosphere, spotifySearchUrl } from "../lib/interlude";
+import { getTimeOfDay, selectAtmosphere } from "../lib/interlude";
+import { soundFor, soundSearchUrl } from "../lib/soundtrack";
+import { SoundPicker, useGenre } from "./SoundPicker";
 import { getCurrentSeason } from "../lib/careRecommendation";
 import { loadSpotifyApi, type SpotifyController } from "../lib/spotifyEmbed";
 
@@ -49,28 +51,39 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
     ? lang === "en" ? `${menuWeather.windMph} mph` : `${Math.round(menuWeather.windMph * 1.609)} km/h`
     : null;
 
-  const menuArtist = menuAtmosphere.spotifyArtist;
+  // Today's atmosphere, in the listener's own sound (Mix, Rap, House...).
+  const [genre] = useGenre();
+  const sound = useMemo(() => soundFor(menuAtmosphere, genre), [menuAtmosphere, genre]);
+  const menuArtist = sound.spotifyArtist;
+  const artistId = menuArtist?.id;
+  // A new sound replaces whatever was playing.
   useEffect(() => {
-    if (!playerOn || !menuArtist || playerCtl.current || !playerEl.current) return;
+    playerCtl.current?.destroy();
+    playerCtl.current = null;
+    setPlayerOn(false);
+    setPlaying(false);
+  }, [artistId]);
+  useEffect(() => {
+    if (!playerOn || !artistId || playerCtl.current || !playerEl.current) return;
     let live = true;
     const el = document.createElement("div");
     playerEl.current.appendChild(el);
     loadSpotifyApi()
       .then((api) => {
         if (!live) return;
-        api.createController(el, { uri: `spotify:artist:${menuArtist.id}`, width: "100%", height: 80 }, (ctl) => {
+        api.createController(el, { uri: `spotify:artist:${artistId}`, width: "100%", height: 80 }, (ctl) => {
           if (!live) { ctl.destroy(); return; }
           playerCtl.current = ctl;
           ctl.addListener("ready", () => ctl.play());
           ctl.addListener("playback_update", (e) => setPlaying(!e.data.isPaused));
         });
       })
-      .catch(() => { if (live) { setPlayerOn(false); setPlaying(false); window.open(spotifySearchUrl(menuAtmosphere), "_blank", "noopener"); } });
+      .catch(() => { if (live) { setPlayerOn(false); setPlaying(false); window.open(soundSearchUrl(sound), "_blank", "noopener"); } });
     return () => { live = false; };
-  }, [playerOn, menuArtist, menuAtmosphere]);
+  }, [playerOn, artistId, sound]);
 
   const onPlay = () => {
-    if (!menuArtist) { window.open(spotifySearchUrl(menuAtmosphere), "_blank", "noopener"); return; }
+    if (!menuArtist) { window.open(soundSearchUrl(sound), "_blank", "noopener"); return; }
     if (playerCtl.current) { playerCtl.current.togglePlay(); return; }
     setPlayerOn(true);
     setPlaying(true);
@@ -105,7 +118,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
       <button
         onClick={() => setRoomChoiceOpen(true)}
         aria-haspopup="dialog"
-        aria-label={`${t("menu_soundtrack_label")}: ${t(menuAtmosphere.titleKey)}, ${menuAtmosphere.artists.join(", ")}`}
+        aria-label={`${t("menu_soundtrack_label")}: ${t(menuAtmosphere.titleKey)}, ${sound.artists.join(", ")}`}
         className="relative w-full text-left flex items-center gap-3"
       >
         <span aria-hidden="true" className="relative w-12 h-12 shrink-0">
@@ -114,7 +127,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
         <span aria-hidden="true" className="min-w-0 leading-tight">
           <span className="block font-sans text-[9px] uppercase tracking-[0.22em] text-[#FF4D9D] truncate">{t("menu_soundtrack_label")}</span>
           <span className="block font-display italic text-[19px] text-white mt-1 truncate">{t(menuAtmosphere.titleKey)}</span>
-          <span className="block font-sans text-[11px] text-white/60 mt-0.5 truncate">{menuAtmosphere.artists.join(" · ")}</span>
+          <span className="block font-sans text-[11px] text-white/60 mt-0.5 truncate">{sound.artists.join(" · ")}</span>
         </span>
       </button>
       <div className="relative mt-3.5 flex items-center gap-2">
@@ -130,7 +143,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
         <button
           onClick={onPlay}
           aria-pressed={playing}
-          aria-label={playing ? t("menu_pause") : t("menu_play_artist").replace("{artist}", menuArtist?.name ?? menuAtmosphere.artists[0])}
+          aria-label={playing ? t("menu_pause") : t("menu_play_artist").replace("{artist}", menuArtist?.name ?? sound.artists[0])}
           className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center bg-[#FF4D9D] text-white active:scale-95 transition-transform"
         >
           {playing ? <Pause size={16} strokeWidth={1.8} fill="currentColor" /> : <Play size={16} strokeWidth={1.8} fill="currentColor" className="translate-x-[1px]" />}
@@ -149,6 +162,9 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
         >
           <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-clay">{t("menu_soundtrack_label")}</p>
           <p className="font-display italic text-[1.5rem] leading-tight text-ink mt-1 mb-4">{t("menu_room_or_spotify")}</p>
+          <div className="mb-5">
+            <SoundPicker lang={lang} />
+          </div>
           <button
             autoFocus
             onClick={() => { setRoomChoiceOpen(false); onEnterRoom(); }}
@@ -157,7 +173,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
             {t("enter_listening_room")}<AudioLines size={16} strokeWidth={1.6} />
           </button>
           <a
-            href={spotifySearchUrl(menuAtmosphere)}
+            href={soundSearchUrl(sound)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setRoomChoiceOpen(false)}

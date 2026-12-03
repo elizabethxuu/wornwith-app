@@ -512,20 +512,14 @@ body {
 }
 
 /* Supply chain stops: each glows in its country's colour from the Journey
-   page (NZ teal, Italy gold, Portugal stone, Paris wine), breathing one
-   after the next so the light travels along the chain. */
+   page (NZ teal, Italy gold, Portugal stone, Paris wine), held still. */
 .chain-glow {
   color: color-mix(in srgb, var(--glow) 85%, #2B2420);
   background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, color-mix(in srgb, var(--glow) 14%, #FFFFFF) 100%);
   border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
-  animation: chainGlow 2.4s ease-in-out infinite;
-}
-@keyframes chainGlow {
-  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 10%, transparent), 0 0 14px 1px color-mix(in srgb, var(--glow) 28%, transparent); }
-  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow) 18%, transparent), 0 0 28px 7px color-mix(in srgb, var(--glow) 55%, transparent); }
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--glow) 14%, transparent), 0 0 22px 4px color-mix(in srgb, var(--glow) 42%, transparent);
 }
 :root[data-theme="dark"] .chain-glow {
   color: color-mix(in srgb, var(--glow) 80%, #FFFFFF);
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--glow) 22%, #1C1815) 0%, #1C1815 100%);
 }
-@media (prefers-reduced-motion: reduce) { .chain-glow { animation: none; } }

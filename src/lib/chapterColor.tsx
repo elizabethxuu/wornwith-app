@@ -18,7 +18,7 @@ export const CHAPTER_COLORS: string[] = [
   "#5E7B5E", // 6 What's Next, Repair / Circularity, Forest Green
   "#2FC7D8", // 7 Story, Ocean turquoise + blush/burgundy editorial palette
   "#A66A73", // 8 Personalization, Ownership, Dusty Burgundy
-  "#556B8A", // 9 My Wardrobe, Today's Edit, Midnight Blue
+  "#1B2951", // 9 My Wardrobe, Today's Edit, Navy
   "#3B342F", // 10 Closing, The Story Continues, Charcoal (echoes Welcome)
 ];
 

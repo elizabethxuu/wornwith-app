@@ -44,7 +44,7 @@ export function SupplyChain() {
             >
               <div
                 className="chain-glow w-11 h-11 mx-auto rounded-full flex items-center justify-center"
-                style={{ animationDelay: `${i * 0.6}s`, ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
+                style={{ ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
               >
                 {c.icon}
               </div>

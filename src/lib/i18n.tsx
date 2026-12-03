@@ -194,11 +194,15 @@ export const dict = {
   verified_passport: { en: "Signed Passport Record", fr: "Dossier du passeport signé", pt: "Registro do passaporte assinado" },
   show_on_map: { en: "show on map", fr: "voir sur la carte", pt: "ver no mapa" },
   espr_badge_caption: { en: "View record", fr: "Voir le dossier", pt: "Ver registro" },
-  espr_verification_label: { en: "ESPR Verification", fr: "Vérification ESPR", pt: "Verificação ESPR" },
+  // ESPR is the EU regulation, not a body that verifies anything, and the
+  // textile passport rules aren't in force yet: say ready, not verified.
+  espr_verification_label: { en: "ESPR-ready", fr: "Prêt pour l'ESPR", pt: "Pronto para o ESPR" },
+  espr_row_label: { en: "Regulation", fr: "Réglementation", pt: "Regulamentação" },
+  espr_row_value: { en: "ESPR-ready · DPP aligned", fr: "Prêt pour l'ESPR · aligné DPP", pt: "Pronto para o ESPR · alinhado ao DPP" },
   stored_ledger: { en: "Stored on secure digital ledger", fr: "Stocké sur un registre numérique sécurisé", pt: "Armazenado em registro digital seguro" },
   passport_id_label: { en: "Passport ID", fr: "ID du Passeport", pt: "ID do Passaporte" },
   display_code_label: { en: "Display code", fr: "Code d'affichage", pt: "Código de exibição" },
-  eu_regulated: { en: "EU Regulated · ESPR 2028–2030", fr: "Réglementé par l'UE · ESPR 2028–2030", pt: "Regulado pela UE · ESPR 2028–2030" },
+  eu_regulated: { en: "ESPR-ready · DPPs expected 2028–2030", fr: "Prêt pour l'ESPR · DPP attendus 2028–2030", pt: "Pronto para o ESPR · DPPs previstos 2028–2030" },
   tap_pin_hint: {
     en: "Tap a stop to learn more · pinch to zoom",
     fr: "Touchez une étape pour en savoir plus · pincez pour zoomer",
@@ -824,13 +828,21 @@ export const dict = {
   obs_cool: { en: "Cool temperatures favour soft wool layers today.", fr: "Les températures fraîches favorisent les couches de laine douce aujourd'hui.", pt: "As temperaturas frias favorecem camadas macias de lã hoje." },
   obs_clear_warm: { en: "Clear skies call for lighter natural fibres.", fr: "Un ciel dégagé appelle des fibres naturelles plus légères.", pt: "Céu limpo pede fibras naturais mais leves." },
   obs_mild: { en: "A crisp morning gives way to a mild afternoon.", fr: "Une matinée vive cède la place à un après-midi doux.", pt: "Uma manhã fresca dá lugar a uma tarde amena." },
-  obs_default: { en: "A quietly versatile day for getting dressed.", fr: "Une journée discrètement polyvalente pour s'habiller.", pt: "Um dia discretamente versátil para se vestir." },
+  obs_default: { en: "An open day, with room for whatever you reach for first.", fr: "Une journée ouverte, prête pour ce que vous choisirez en premier.", pt: "Um dia aberto, pronto para o que você escolher primeiro." },
+  obs_default_2: { en: "A day that asks for very little, and rewards care.", fr: "Une journée qui demande peu, et récompense le soin.", pt: "Um dia que pede pouco e recompensa o cuidado." },
+  obs_default_3: { en: "Nothing in the forecast to work around today.", fr: "Rien dans les prévisions à contourner aujourd'hui.", pt: "Nada na previsão para contornar hoje." },
+  obs_cool_2: { en: "There's a chill in the air that wool was made for.", fr: "Il y a dans l'air une fraîcheur faite pour la laine.", pt: "Há um frio no ar feito para a lã." },
+  obs_mild_2: { en: "Mild from start to finish, so one good layer will do.", fr: "Doux du début à la fin : une bonne couche suffira.", pt: "Ameno do começo ao fim: uma boa camada basta." },
+  obs_rain_2: { en: "Showers on the way; reach for something that sheds them.", fr: "Des averses arrivent ; choisissez une pièce qui les laisse glisser.", pt: "Pancadas a caminho; escolha algo que as deixe escorrer." },
 
   // Garment reasoning line, editorial not technical
   reasoning_rain: { en: "Ideal for today's changing conditions. Layer over a lightweight knit for comfort throughout the day.", fr: "Idéal pour les conditions changeantes d'aujourd'hui. Superposez avec un tricot léger pour plus de confort tout au long de la journée.", pt: "Ideal para as condições variáveis de hoje. Combine com uma malha leve para mais conforto ao longo do dia." },
   reasoning_cool: { en: "A dependable layer for today's cooler air, effortless from morning through evening.", fr: "Une couche fiable pour l'air plus frais d'aujourd'hui, sans effort du matin au soir.", pt: "Uma camada confiável para o ar mais frio de hoje, sem esforço da manhã à noite." },
   reasoning_warm: { en: "Light enough for today's warmth, considered enough to last.", fr: "Assez léger pour la chaleur d'aujourd'hui, assez réfléchi pour durer.", pt: "Leve o suficiente para o calor de hoje, pensado o suficiente para durar." },
-  reasoning_default: { en: "A quietly versatile choice for today, at ease indoors or out.", fr: "Un choix discrètement polyvalent pour aujourd'hui, à l'aise en intérieur comme en extérieur.", pt: "Uma escolha discretamente versátil para hoje, à vontade dentro ou fora." },
+  reasoning_default: { en: "At ease indoors or out, from the first errand to the last.", fr: "À l'aise dedans comme dehors, de la première course à la dernière.", pt: "À vontade dentro ou fora, da primeira tarefa à última." },
+  reasoning_default_2: { en: "It goes over almost anything you own.", fr: "Il se porte par-dessus presque tout ce que vous avez.", pt: "Vai por cima de quase tudo o que você tem." },
+  reasoning_default_3: { en: "The piece that makes the rest of the outfit simple.", fr: "La pièce qui simplifie le reste de la tenue.", pt: "A peça que simplifica o resto do look." },
+  reasoning_cool_2: { en: "Warm wool for colder air, without the bulk.", fr: "De la laine chaude pour l'air plus froid, sans épaisseur.", pt: "Lã quente para o ar mais frio, sem volume." },
 
   morning_label: { en: "Morning", fr: "Matin", pt: "Manhã" },
   afternoon_label: { en: "Afternoon", fr: "Après-midi", pt: "Tarde" },
