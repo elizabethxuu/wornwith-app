@@ -4,7 +4,8 @@ import { useLanguage } from "../lib/i18n";
 import { STOP_ACCENTS } from "../lib/mapFocus";
 import { collectStamp } from "../lib/stamps";
 import { JOURNEY } from "../lib/passportRecord";
-import { Shirt, Sprout, Spool, Scissors } from "lucide-react";
+import { Sprout, Spool, Scissors } from "lucide-react";
+import TrenchCoatIcon from "../components/TrenchCoatIcon";
 
 
 /* 5: PRODUCT LIFECYCLE */
@@ -14,7 +15,7 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
     { icon: <Sprout size={18} strokeWidth={1.25} />, title: t("wool_farming"), place: t("place_full_nz_short") },
     { icon: <Spool size={18} strokeWidth={1.25} />, title: t("spinning_weaving"), place: t("place_full_italy") },
     { icon: <Scissors size={18} strokeWidth={1.25} />, title: t("cutting_construction"), place: t("place_full_portugal") },
-    { icon: <Shirt size={18} strokeWidth={1.25} />, title: t("with_you_now"), place: t("place_full_paris") },
+    { icon: <TrenchCoatIcon size={21} />, title: t("with_you_now"), place: t("place_full_paris") },
   ];
   // The timeline's last stop ("With you now") is where the garment
   // currently is, so that's the sensible default selection, but every
