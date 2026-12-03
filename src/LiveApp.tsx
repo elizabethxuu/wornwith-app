@@ -11,6 +11,11 @@ import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
 import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } from "./lib/chapterUrl";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
+import { useNowPlaying } from "./lib/nowPlaying";
+import { loadable } from "./lib/loadable";
+
+// The soundtrack pill, downloaded the first time something plays.
+const NowPlaying = loadable(() => import("./components/NowPlaying").then((m) => m.default));
 import {
   SkeletonLoader,
   ProductOverview,
@@ -228,6 +233,7 @@ export default function LiveApp() {
     return () => window.removeEventListener("keydown", onKey);
   }, [bootState]);
 
+  const nowPlaying = useNowPlaying();
   const handleTap = (e: React.MouseEvent) => {
     // Don't hijack taps meant for actual controls, inputs, textareas,
     // buttons, links, and checkboxes should just work normally.
@@ -308,6 +314,7 @@ export default function LiveApp() {
       {/* The brand header stays on every screen: menu, logo, share. */}
       <PassportTopBar showTools onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} onOpenLegal={setLegalPage} />
 
+      {nowPlaying.track && <NowPlaying />}
       <main ref={scrollRef} className="flex-1 overflow-y-auto visible-scrollbar relative" onClick={handleTap}>
         <ChapterColorProvider color={CHAPTER_COLORS[index]}>
           {legalPage === "privacy" ? (

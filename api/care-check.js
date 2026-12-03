@@ -1,6 +1,10 @@
-// Photo care check: a visitor photographs a mark, pilling, a pulled thread
-// or a tear on the coat, and gets back what it most likely is and the
-// gentlest fix for this coat's fabric.
+// Garment vision, two modes:
+// - "care" (default): a visitor photographs a mark, pilling, a pulled thread
+//   or a tear on the coat, and gets back what it most likely is and the
+//   gentlest fix for this coat's fabric.
+// - "tag": a visitor photographs a piece they own, and gets back a short name,
+//   category, colour, likely fabric, season and brand (only if a label shows),
+//   to fill in their wardrobe entry.
 //
 // Gemini (vision) first; Claude as the fallback when ANTHROPIC_API_KEY is set.
 // The photo is sent to the provider for this one answer and is not stored.
@@ -30,6 +34,50 @@ Answer ONLY with JSON, no markdown, in this exact shape:
 - specialist: true only if a tailor or specialist cleaner is the right call.
 - Never claim certainty you don't have; never mention brands, prices or products to buy.
 - Write title, what, steps and avoid in ${LANGS[lang] || "English"}. Quiet, editorial tone, like a luxury house atelier note.`;
+}
+
+const CATEGORIES = ["coat", "jacket", "knit", "shirt", "top", "dress", "skirt", "trousers", "jeans", "shoes", "bag", "accessory", "other"];
+const SEASONS = ["spring", "summer", "autumn", "winter", "all-year"];
+
+export function buildTagPrompt(lang) {
+  return `You help someone catalogue a garment they own for their personal wardrobe. Look at the photo.
+
+Answer ONLY with JSON, no markdown, in this exact shape:
+{"name": string, "category": string, "color": string, "fabric": string, "season": string, "brand": string, "note": string, "garment": boolean}
+
+- garment: false if the photo shows no clothing, shoes or accessory.
+- name: 2 to 4 words a stylist would use, e.g. "Cream cable-knit sweater".
+- category: one of ${CATEGORIES.join(", ")}.
+- color: one or two words. fabric: your best guess from the texture, e.g. "wool", "silk", "denim"; "" if unsure.
+- season: one of ${SEASONS.join(", ")}.
+- brand: ONLY if a label, logo or tag is clearly readable in the photo; otherwise "". Never guess a brand.
+- note: one short line on how it's best worn or cared for.
+- Write name, color, fabric and note in ${LANGS[lang] || "English"}.`;
+}
+
+export function parseTag(text) {
+  const raw = String(text || "");
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  let j;
+  try {
+    j = JSON.parse(raw.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  const tag = {
+    garment: j.garment !== false,
+    name: str(j.name, 48),
+    category: CATEGORIES.includes(j.category) ? j.category : "other",
+    color: str(j.color, 24),
+    fabric: str(j.fabric, 24),
+    season: SEASONS.includes(j.season) ? j.season : "all-year",
+    brand: str(j.brand, 32),
+    note: str(j.note, 120),
+  };
+  return tag.name || !tag.garment ? tag : null;
 }
 
 // Pulls the JSON out of a reply and keeps only well-formed fields.
@@ -105,12 +153,15 @@ export default async function handler(req, res) {
   if (typeof imageBase64 !== "string" || !TYPES.has(mimeType) || imageBase64.length * 0.75 > MAX_IMAGE_BYTES) {
     return res.status(400).json({ success: false, error: "That photo couldn't be read." });
   }
-  const prompt = buildPrompt(lang in LANGS ? lang : "en");
+  const tagMode = req.body?.mode === "tag";
+  const l = lang in LANGS ? lang : "en";
+  const prompt = tagMode ? buildTagPrompt(l) : buildPrompt(l);
+  const parse = tagMode ? parseTag : parseAnswer;
 
   let lastStatus;
   for (const [name, ask] of [["gemini", askGemini], ["anthropic", askClaude]]) {
     try {
-      const answer = parseAnswer(await ask(prompt, imageBase64, mimeType));
+      const answer = parse(await ask(prompt, imageBase64, mimeType));
       if (answer) return res.status(200).json({ success: true, answer });
       lastStatus = 502;
     } catch (err) {
