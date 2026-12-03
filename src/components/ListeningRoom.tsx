@@ -5,6 +5,7 @@ import type { Atmosphere } from "../lib/interlude";
 import { soundFor, soundSearchUrl } from "../lib/soundtrack";
 import { SoundPicker, useGenre } from "./SoundPicker";
 import { readingFor, bookTag } from "../lib/reading";
+import { BookShelf } from "./BookShelf";
 
 // The Listening Room: today's atmosphere, with notes, music and reading.
 // Loaded on demand (it only appears after a tap or on its own link).
@@ -27,6 +28,7 @@ export function ListeningRoom({
   // Today's atmosphere in the listener's own sound; they can change it here.
   const [genre] = useGenre();
   const sound = soundFor(atmosphere, genre);
+  const books = readingFor();
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnRef = useRef<HTMLButtonElement>(null);
   // Focus moves to Return for keyboard and screen reader users, but its
@@ -137,8 +139,9 @@ export function ListeningRoom({
               {t("reading_nearby_title")}
             </h3>
             {/* One novel, one non-fiction, one business book, new each day. */}
+            <BookShelf books={books} />
             <div className="space-y-4">
-              {readingFor().map((book) => (
+              {books.map((book) => (
                 <div key={book.title}>
                   <p className="font-sans text-[13px] text-ink font-medium">{book.author}</p>
                   <p className="font-display italic text-[13px] text-ink/80">{book.title}</p>
