@@ -504,20 +504,21 @@ body {
   .ask-word, .ask-wave-bar, .ask-card, .ask-chip { animation: none; }
 }
 
-/* Supply chain stops: a soft brown halo that breathes, one stop after the
-   next, like light passing hand to hand along the chain. */
+/* Supply chain stops: each glows in its country's colour from the Journey
+   page (NZ teal, Italy gold, Portugal stone, Paris wine), breathing one
+   after the next so the light travels along the chain. */
 .chain-glow {
-  background: radial-gradient(circle at 50% 35%, #FFF8EF 0%, #F6E6D3 100%) !important;
-  box-shadow: 0 0 0 4px rgb(184 122 66 / 0.14), 0 0 20px 3px rgb(184 122 66 / 0.4);
+  color: color-mix(in srgb, var(--glow) 85%, #2B2420);
+  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, color-mix(in srgb, var(--glow) 14%, #FFFFFF) 100%);
+  border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
   animation: chainGlow 2.4s ease-in-out infinite;
 }
 @keyframes chainGlow {
-  0%, 100% { box-shadow: 0 0 0 4px rgb(184 122 66 / 0.12), 0 0 16px 2px rgb(184 122 66 / 0.32); }
-  50% { box-shadow: 0 0 0 6px rgb(196 128 64 / 0.22), 0 0 30px 8px rgb(196 128 64 / 0.6); }
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 10%, transparent), 0 0 14px 1px color-mix(in srgb, var(--glow) 28%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow) 18%, transparent), 0 0 28px 7px color-mix(in srgb, var(--glow) 55%, transparent); }
 }
-:root[data-theme="dark"] .chain-glow { animation-name: chainGlowDark; background: radial-gradient(circle at 50% 35%, #3A2A1E 0%, #2A1F18 100%) !important; color: #E2B88E; }
-@keyframes chainGlowDark {
-  0%, 100% { box-shadow: 0 0 0 4px rgb(201 164 128 / 0.06), 0 0 14px 1px rgb(214 150 92 / 0.25); }
-  50% { box-shadow: 0 0 0 5px rgb(201 164 128 / 0.12), 0 0 24px 5px rgb(214 150 92 / 0.5); }
+:root[data-theme="dark"] .chain-glow {
+  color: color-mix(in srgb, var(--glow) 80%, #FFFFFF);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--glow) 22%, #1C1815) 0%, #1C1815 100%);
 }
 @media (prefers-reduced-motion: reduce) { .chain-glow { animation: none; } }
