@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Search, AudioLines, Moon, Sun, Globe, X as CloseIcon } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { loadWardrobe } from "../lib/persistence";
-import { searchEntries, type SearchEntry } from "../lib/searchIndex";
+import { searchEntries, searchChapters, type SearchEntry, type ChapterTexts } from "../lib/searchIndex";
 import type { Theme } from "../lib/theme";
 
 // Live screen numbers: 1 overview, 2 journey, 3 materials, 4 care,
@@ -14,11 +14,17 @@ const SECTIONS: { key: TranslationKey; hint: TranslationKey; screen: number }[] 
   { key: "contents_materials", hint: "search_hint_materials", screen: 3 },
   { key: "contents_care", hint: "search_hint_care", screen: 4 },
   { key: "contents_environment", hint: "search_hint_environment", screen: 5 },
+  { key: "contents_next_chapter", hint: "contents_next_chapter", screen: 6 },
   { key: "contents_story", hint: "search_hint_story", screen: 7 },
   { key: "contents_ownership", hint: "search_hint_ownership", screen: 8 },
   { key: "section_wardrobe", hint: "search_hint_wardrobe", screen: 9 },
 ];
 const WARDROBE_SCREEN = 9;
+// Page names for full-text results.
+const CHAPTER_LABELS: Record<number, TranslationKey> = {
+  ...Object.fromEntries(SECTIONS.map((s) => [s.screen, s.key])),
+  10: "story_continues_title",
+};
 const LANGS = ["en", "fr", "pt"] as const;
 
 const iconBtn = "w-10 h-10 items-center justify-center text-ink rounded-full";
@@ -27,6 +33,14 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  // Every word on every chapter, loaded the first time search opens.
+  const [corpus, setCorpus] = useState<ChapterTexts[] | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    import("../lib/searchCorpus").then(({ buildCorpus }) => { if (live) setCorpus(buildCorpus(t, CHAPTER_LABELS)); }).catch(() => {});
+    return () => { live = false; };
+  }, [open, t]);
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +51,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const { sections, garments } = useMemo(() => {
+  const { sections, pages, garments } = useMemo(() => {
     const sectionEntries: SearchEntry[] = SECTIONS.map((s) => ({ id: s.key, label: t(s.key), hint: t(s.hint), screen: s.screen }));
     const garmentEntries: SearchEntry[] = open
       ? loadWardrobe().map((g, i) => ({
@@ -47,14 +61,18 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
           screen: WARDROBE_SCREEN,
         }))
       : [];
-    return { sections: searchEntries(sectionEntries, query), garments: searchEntries(garmentEntries, query) };
+    const sections = searchEntries(sectionEntries, query);
+    // Pages whose own text holds the words; a page already listed as a
+    // section match still shows where the word appears.
+    const pages = corpus ? searchChapters(corpus, query) : [];
+    return { sections: sections.filter((e) => !pages.some((p) => p.screen === e.screen)), pages, garments: searchEntries(garmentEntries, query) };
     // t changes with the language, which is what should refresh the index
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, open, t]);
+  }, [query, open, t, corpus]);
 
   if (!open) return null;
   const go = (screen: number) => { onClose(); onGoTo(screen); };
-  const none = query.trim() !== "" && sections.length === 0 && garments.length === 0;
+  const none = query.trim() !== "" && sections.length === 0 && pages.length === 0 && garments.length === 0;
 
   return createPortal(
     <div className="fixed inset-0 h-[100dvh] w-full z-50">
@@ -63,7 +81,7 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
         role="dialog"
         aria-modal="true"
         aria-label={t("tool_search")}
-        className="glass-panel absolute top-0 inset-x-0 md:max-w-[520px] md:mx-auto max-h-[80dvh] overflow-y-auto rounded-b-[28px] px-4 pb-5 fade-up"
+        className="glass-panel absolute top-0 inset-x-0 md:max-w-[520px] md:mx-auto max-h-[80dvh] overflow-y-auto rounded-b-[28px] px-4 pb-3 fade-up"
         style={{ paddingTop: "max(env(safe-area-inset-top), 12px)" }}
       >
         {/* Frosted-glass pill, in the manner of Apple's search fields. */}
@@ -81,11 +99,23 @@ export function SearchSheet({ open, onClose, onGoTo }: { open: boolean; onClose:
             <CloseIcon size={15} strokeWidth={1.75} />
           </button>
         </div>
-        <ul className="mt-3 px-1" aria-live="polite">
+        <ul className={`px-1 ${sections.length || pages.length || garments.length ? "mt-3 pb-2" : ""}`} aria-live="polite">
           {sections.map((e) => (
             <li key={e.id}>
               <button onClick={() => go(e.screen)} className="w-full text-left py-3 border-b border-line/70 font-display italic text-[1.25rem] text-ink">
                 {e.label}
+              </button>
+            </li>
+          ))}
+          {pages.map((p) => (
+            <li key={`p${p.screen}`}>
+              <button onClick={() => go(p.screen)} className="w-full text-left py-3 border-b border-line/70">
+                <span className="block font-display italic text-[1.25rem] text-ink leading-tight">{p.label}</span>
+                {p.snippets.map((sn, i) => (
+                  <span key={i} className="block font-sans text-[12px] text-clay leading-snug mt-1 line-clamp-2">
+                    {sn.before}<mark className="bg-transparent text-ink font-semibold">{sn.match}</mark>{sn.after}
+                  </span>
+                ))}
               </button>
             </li>
           ))}

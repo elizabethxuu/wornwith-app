@@ -54,3 +54,26 @@ test("every header tool label exists in en, fr and pt", () => {
     for (const lang of ["en", "fr", "pt"]) assert.match(line, new RegExp(`${lang}: "[^"]{3,}"`), `${key} missing ${lang}`);
   }
 });
+
+test("full-text search finds any word on a chapter, with a snippet", async () => {
+  const { searchChapters } = await loadTs("lib/searchIndex");
+  const chapters = [
+    { screen: 2, label: "Journey", texts: ["Raw wool is cleaned, spun into yarn, and woven into cloth by third-generation millers."] },
+    { screen: 4, label: "Care", texts: ["Steam, don't iron.", "Brush after every {n} wears."] },
+    { screen: 9, label: "Garde-robe", texts: ["Écoutez la bande-son du jour"] },
+  ];
+  const yarn = searchChapters(chapters, "YARN");
+  assert.deepEqual(yarn.map((h) => h.screen), [2]);
+  assert.equal(yarn[0].snippets[0].match, "yarn");
+  assert.match(yarn[0].snippets[0].before, /spun into $/);
+  assert.deepEqual(searchChapters(chapters, "brush wears").map((h) => h.screen), [4]);
+  assert.deepEqual(searchChapters(chapters, "ecoutez").map((h) => h.screen), [9]);
+  assert.equal(searchChapters(chapters, "ecoutez")[0].snippets[0].match, "Écoutez");
+  assert.deepEqual(searchChapters(chapters, "steam yarn"), []);
+  assert.deepEqual(searchChapters(chapters, "  "), []);
+});
+
+test("search index is up to date with the screens", async () => {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync("node", ["scripts/search-index.mjs", "--check"], { stdio: "pipe" });
+});
