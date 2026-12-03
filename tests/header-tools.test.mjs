@@ -56,7 +56,7 @@ test("every header tool label exists in en, fr and pt", () => {
 });
 
 test("full-text search finds any word on a chapter, with a snippet", async () => {
-  const { searchChapters } = await loadTs("lib/searchIndex");
+  const { searchChapters } = await loadTs("lib/searchChapters");
   const chapters = [
     { screen: 2, label: "Journey", texts: ["Raw wool is cleaned, spun into yarn, and woven into cloth by third-generation millers."] },
     { screen: 4, label: "Care", texts: ["Steam, don't iron.", "Brush after every {n} wears."] },

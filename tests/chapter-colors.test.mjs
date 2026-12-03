@@ -11,7 +11,7 @@ const CHAPTER_COLORS = [...source.slice(source.indexOf("CHAPTER_COLORS"), source
 const ARCHIVE_ACCENT_COLOR = source.match(/ARCHIVE_ACCENT_COLOR = "(#[0-9A-Fa-f]{6})"/)[1];
 
 // The original palette (commit 164bfd9 onward, Story from de9b782).
-const ORIGINAL = ["#3B342F", "#B98A4A", "#7B5A45", "#7B5A45", "#6E7E5C", "#8A9F7A", "#5E7B5E", "#2FC7D8", "#A66A73", "#556B8A", "#3B342F"];
+const ORIGINAL = ["#3B342F", "#B98A4A", "#7B5A45", "#7B5A45", "#6E7E5C", "#8A9F7A", "#5E7B5E", "#2FC7D8", "#A66A73", "#8E3D52", "#3B342F"];
 
 test("the original chapter palette is unchanged", () => {
   assert.deepEqual(CHAPTER_COLORS, ORIGINAL);

@@ -26,6 +26,7 @@ import {
   parseWornCount,
   getWeatherObservationKey,
   getReasoningKey,
+  dailyVariant,
   getNotWornPhraseKey,
   capitalizeFirst,
   type WeatherData,
@@ -942,8 +943,9 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
   const isCold = weather ? weather.afternoonTempF < 60 : null;
   const isWet = weather ? weather.rainLikely : null;
 
-  const observationKey = weather ? getWeatherObservationKey(weather) : "obs_default";
-  const reasoningKey = getReasoningKey(weather);
+  // A fresh wording each day, so the note never reads like a repeat.
+  const observationKey = dailyVariant(weather ? getWeatherObservationKey(weather) : "obs_default");
+  const reasoningKey = dailyVariant(getReasoningKey(weather), new Date(), 3);
   const notWornKey = getNotWornPhraseKey(days);
 
   const careSeasonForAtmosphere = getCurrentSeason();
@@ -1007,22 +1009,6 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
     if (window.history.state?.room) window.history.back();
     else setInterludeState("closed");
   };
-  // The delayed entrance animation on the "Enter the Listening Room"
-  // button should only ever happen once, the very first time someone
-  // encounters it, checked and persisted via localStorage, not a
-  // per-session flag, so it genuinely never repeats on later visits.
-  const [showEntranceHint] = useState<boolean>(() => {
-    try {
-      const seen = localStorage.getItem("wornwith:seenInterludeButton");
-      if (!seen) {
-        localStorage.setItem("wornwith:seenInterludeButton", "1");
-        return true;
-      }
-      return false;
-    } catch {
-      return false;
-    }
-  });
   const [enterButtonHovered, setEnterButtonHovered] = useState(false);
 
   return (
@@ -1031,7 +1017,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Hero: editorial weather observation, not raw data */}
       <p className="font-display italic text-2xl text-ink leading-snug mt-2">
-        {weather ? t(observationKey as TranslationKey) : t("obs_default")}
+        {t(observationKey as TranslationKey)}
       </p>
 
       {/* Recommended garment, the actual hero moment */}
@@ -1058,13 +1044,8 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           onClick={openRoom}
           onMouseEnter={() => setEnterButtonHovered(true)}
           onMouseLeave={() => setEnterButtonHovered(false)}
-          className={`font-sans text-[12px] text-white rounded-full px-6 py-2.5 mt-4 transition-all duration-300 active:opacity-70 cursor-pointer ${
-            showEntranceHint ? "fade-up" : ""
-          }`}
-          style={{
-            backgroundColor: enterButtonHovered ? "#0F1A33" : "#1B2951",
-            animationDelay: showEntranceHint ? "800ms" : undefined,
-          }}
+          className="font-sans text-[12px] text-white rounded-full px-6 py-2.5 mt-4 transition-all duration-300 active:opacity-70 cursor-pointer"
+          style={{ backgroundColor: enterButtonHovered ? "#000000" : "#2B2622" }}
         >
           {t("enter_listening_room")}
         </button>

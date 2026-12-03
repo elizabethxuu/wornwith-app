@@ -5,7 +5,7 @@ import { ChapterColorProvider } from "../lib/chapterColor";
 import { loadOwnershipRecord } from "../lib/persistence";
 import { GARMENT } from "../lib/garment";
 import { useLanguage } from "../lib/i18n";
-import { Volume2, VolumeX, Pause, Play, ChevronRight, Check } from "lucide-react";
+import { Volume2, VolumeX, Pause, Play, ChevronRight } from "lucide-react";
 import { ATTESTATION } from "../lib/passportRecord";
 
 
@@ -79,7 +79,7 @@ export function ProductOverview({
     [t("material"), t("material_value")],
     [t("made_in"), t("made_in_value")],
     [t("certified"), GARMENT.certified],
-    [t("espr_verification_label"), "check"],
+    [t("espr_row_label"), t("espr_row_value")],
     [t("lifespan"), t("lifespan_value")],
     [t("repairability"), "8.5 / 10"],
   ];
@@ -102,12 +102,18 @@ export function ProductOverview({
             {t("hero_caption")}
           </p>
           </div>
+        {/* Lead with the full-length shot, so the opening shows the coat
+            itself. On wide screens the whole figure stays in frame, set
+            over a soft, blurred wash of the same photo. */}
+        <div aria-hidden="true" className="absolute inset-0 hidden md:block">
+          <img src="/images/product-hero-2.webp" alt="" className="w-full h-full object-cover scale-110 blur-2xl opacity-80" />
+        </div>
         <div aria-hidden="true" className="absolute inset-0 lux-kenburns">
           <img
-            src="/images/overview-hero.webp"
+            src="/images/product-hero-2.webp"
             alt=""
             aria-hidden="true"
-            className="w-full h-full object-cover object-[50%_28%] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
+            className="w-full h-full object-cover object-[50%_18%] md:object-contain md:object-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
             style={{ transform: ctaFading ? "scale(1.08)" : "scale(1)" }}
           />
         </div>
@@ -202,15 +208,15 @@ export function ProductOverview({
           <br />{t("product_name_l2")}
         </h2>
         {/* The ESPR signal, filling the space beside the name: a black
-            pill that opens the signed record. */}
+            pill that opens the signed record. "Ready", never "verified":
+            ESPR is the regulation, not a verifier. */}
         <button
           onClick={(e) => { e.stopPropagation(); setShowVerificationInfo(true); }}
           aria-label={t("espr_verification_label")}
           className="shrink-0 mt-1 flex flex-col items-center gap-1.5"
         >
           <span className="flex items-center gap-1.5 bg-ink text-cream rounded-full pl-2.5 pr-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] transition-opacity duration-200 hover:opacity-85">
-            <Check size={12} strokeWidth={2.5} aria-hidden="true" />
-            ESPR
+            {t("espr_verification_label")}
           </span>
           <span className="font-sans text-[9px] uppercase tracking-[0.18em] text-clay">{t("espr_badge_caption")}</span>
         </button>
@@ -250,10 +256,10 @@ export function ProductOverview({
           >
             {t("product_editorial_headline")}
           </p>
-          <p className="mt-2 font-sans text-[13px] text-clay leading-[1.6]">
-            <span className="inline-block" style={craftedReveal("translateY(6px)", 1400, 350)}>{t("product_editorial_copy_1")}</span>{" "}
-            <span className="inline-block" style={craftedReveal("translateY(6px)", 1520, 350)}>{t("product_editorial_copy_2")}</span>{" "}
-            <span className="inline-block" style={craftedReveal("translateY(6px)", 1640, 350)}>{t("product_editorial_copy_3")}</span>
+          {/* One paragraph that wraps naturally (the clauses used to be
+              separate blocks, which stranded words like "fibres," alone). */}
+          <p className="mt-2 font-sans text-[13px] text-clay leading-[1.6] text-pretty" style={craftedReveal("translateY(6px)", 1400, 450)}>
+            {t("product_editorial_copy_1")} {t("product_editorial_copy_2")} {t("product_editorial_copy_3")}
           </p>
         </div>
 
@@ -292,13 +298,7 @@ export function ProductOverview({
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between py-2 font-sans text-[12px]">
             <span className="text-clay">{k}</span>
-            {v === "check" ? (
-              <span className="text-[#5E7B5E] font-medium flex items-center gap-1" role="img" aria-label={t("espr_verification_label")}>
-                <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-              </span>
-            ) : (
-              <span className="text-ink font-medium">{v}</span>
-            )}
+            <span className="text-ink font-medium text-right">{v}</span>
           </div>
         ))}
       </div>

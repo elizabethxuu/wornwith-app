@@ -5,7 +5,8 @@
 import { SEARCH_KEYS, SEARCH_RAW } from "./searchKeys.generated";
 import { PASSPORT_ID, SUPPLY_CHAIN, ETHICAL_AUDIT } from "./passportRecord";
 import type { TranslationKey } from "./i18n";
-import type { ChapterTexts } from "./searchIndex";
+import type { ChapterTexts } from "./searchChapters";
+export { searchChapters } from "./searchChapters";
 
 const RECORD_TEXTS: Record<number, string[]> = {
   1: [`Passport record ${PASSPORT_ID}`],
