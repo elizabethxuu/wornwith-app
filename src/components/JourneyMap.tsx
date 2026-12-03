@@ -266,7 +266,7 @@ export default function JourneyMap() {
           marginTop: "10px",
           borderRadius: "12px",
           padding: "16px",
-          border: "1px solid rgba(228,224,215,0.4)",
+          border: "1px solid rgba(228,224,215,0.55)",
         }}
       >
         <div className="fade-up" key={selected}>
