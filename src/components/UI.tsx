@@ -1045,7 +1045,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
           onMouseEnter={() => setEnterButtonHovered(true)}
           onMouseLeave={() => setEnterButtonHovered(false)}
           className="font-sans text-[12px] text-white rounded-full px-6 py-2.5 mt-4 transition-all duration-300 active:opacity-70 cursor-pointer"
-          style={{ backgroundColor: enterButtonHovered ? "#000000" : "#2B2622" }}
+          style={{ backgroundColor: enterButtonHovered ? "#0F1A33" : "#1B2951" }}
         >
           {t("enter_listening_room")}
         </button>
@@ -1084,7 +1084,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Why this piece */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#9E4F63] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
           {t("why_this_piece_title")}
         </p>
         <ul className="space-y-1">
@@ -1107,7 +1107,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Morning Brief, reusable voice player, premium-ready */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#9E4F63] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
           {t("morning_brief_title")}
         </p>
         <VoiceNoteRecorder />
@@ -1116,7 +1116,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       {/* Also Consider */}
       {alternatives.length > 0 && (
         <div className="mt-5">
-          <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#9E4F63] mb-2">
+          <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
             {t("alternatives_title")}
           </p>
           <ul className="space-y-1">
@@ -1132,7 +1132,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Garment Readiness */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#9E4F63] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
           {t("readiness_title")}
         </p>
         <p className="font-sans text-[11px] text-sage mb-0.5">{t("reason_condition")}</p>
