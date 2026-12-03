@@ -37,3 +37,9 @@ The result should equal `recordHash` on the public attestation page.
 ## Changing the record later
 
 Any change to the record changes its hash, and the panel will show "This page doesn't match the published record". To publish a change: bump `RECORD_VERSION`, run `npm run passport:record`, make a new attestation, update `ATTESTATION`, and revoke the old attestation on base.easscan.org.
+
+## Chain of custody
+
+Each stop on the Materials page (wool farm, mill, ship, retail) is its own attestation on Base, using schema #2089 (`string passportId,uint8 stageIndex,string stage,string place,string facilityCode,bytes32 recordHash`). The first stop references the passport record's attestation and each later stop references the one before, so the order can't be changed. The page checks every stop live: signer, values, record hash and links. The line between stops fills only as far as the chain checks out.
+
+Today Worn With Care's wallet signs every stop, and the page says "supplier signature pending". In a pilot, each supplier would sign its own stop.
