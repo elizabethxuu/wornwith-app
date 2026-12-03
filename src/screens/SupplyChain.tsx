@@ -42,7 +42,7 @@ export function SupplyChain() {
               className="pop-in text-center w-14"
             >
               <div
-                className="chain-glow w-11 h-11 mx-auto rounded-full flex items-center justify-center border border-[#8E3D52]/30 text-[#8E3D52] bg-[#FBF9F6]"
+                className="chain-glow w-11 h-11 mx-auto rounded-full flex items-center justify-center border border-[#7A5A45]/30 text-[#7A5A45] bg-[#FBF9F6]"
                 style={{ animationDelay: `${i * 0.6}s` }}
               >
                 {c.icon}
