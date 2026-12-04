@@ -20,11 +20,11 @@ export function SustainabilityMetrics() {
 
       <div className="flex justify-around mb-5">
         <Donut percent={IMPACT.co2VsCategoryPercent} label="CO₂" sublabel={t("vs_avg")} color="rgb(var(--c-ink))" />
-        <Donut percent={IMPACT.recycledWaterPercent} label="H₂O" sublabel={t("recycled_water")} color="#9A7458" />
+        <Donut percent={IMPACT.recycledWaterPercent} label="H₂O" sublabel={t("recycled_water")} color="#8E6B72" />
       </div>
       <div className="space-y-3 mb-4">
         <Pill label={t("recyclability")} percent={IMPACT.recyclabilityPercent} color="rgb(var(--c-ink))" />
-        <Pill label={t("renewable_energy")} percent={IMPACT.renewableEnergyPercent} color="#9A7458" />
+        <Pill label={t("renewable_energy")} percent={IMPACT.renewableEnergyPercent} color="#8E6B72" />
         <Pill label={t("ethical_sourcing")} percent={IMPACT.ethicalSourcingPercent} color="rgb(var(--c-ink))" />
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -50,7 +50,7 @@ export function SustainabilityMetrics() {
             [t("env_metric_service_value"), t("env_metric_service")],
           ].map(([value, label]) => (
             <li key={label} className="flex items-baseline gap-2 font-sans text-[12px] text-ink/85">
-              <span className="shrink-0 w-1 h-1 rounded-full bg-[#9A7458] translate-y-[-3px]" />
+              <span className="shrink-0 w-1 h-1 rounded-full bg-[#8E6B72] translate-y-[-3px]" />
               <span>
                 <span className="font-semibold text-ink">{value}</span> {label}
               </span>
