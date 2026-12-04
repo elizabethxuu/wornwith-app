@@ -276,6 +276,7 @@ export const dict = {
     pt: "Certificações",
   },
   lifespan: { en: "Lifespan", fr: "Durée de vie", pt: "Vida útil" },
+  opens_new_tab: { en: "opens in a new tab", fr: "s'ouvre dans un nouvel onglet", pt: "abre num novo separador" },
   repairability: { en: "Repairability", fr: "Réparabilité", pt: "Reparabilidade" },
   material_value: { en: "70% Recycled Wool", fr: "70% de laine recyclée", pt: "70% de lã reciclada" },
   product_name_l1: { en: "COS Black Wool", fr: "Manteau en Laine Noire", pt: "Casaco de Lã Preta" },
