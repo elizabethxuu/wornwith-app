@@ -7,6 +7,10 @@ import { GARMENT } from "../lib/garment";
 import { useLanguage } from "../lib/i18n";
 import { Volume2, VolumeX, Pause, Play, ChevronRight } from "lucide-react";
 import { ATTESTATION } from "../lib/passportRecord";
+import { loadable } from "../lib/loadable";
+
+// Every EU passport category and where it stands, downloaded when shown.
+const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
 
 
@@ -320,6 +324,8 @@ export function ProductOverview({
           <div className="flex justify-between"><span className="text-clay">{t("condition")}</span><span className="text-ink font-medium">{loadOwnershipRecord().condition || t("excellent")}</span></div>
         </div>
       </div>
+
+      <PassportDataSheet />
 
       <p className="font-display italic text-[15px] text-ink/80 leading-snug mt-10">{t("dpp_explainer_short")}</p>
       <p className="font-sans text-[9px] uppercase tracking-[0.2em] text-clay mt-3 mb-2">{t("welcome_by")}</p>
