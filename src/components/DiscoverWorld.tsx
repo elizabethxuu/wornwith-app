@@ -16,7 +16,7 @@ const COPY = {
     sub: "Where the wool begins, the hands that shape it, and the life it goes on to live.",
     wool: { label: "The wool", line: "70% recycled wool, first grown on the Canterbury Plains.", cta: "Its journey", to: 2 },
     cards: [
-      { alt: "A model in the black wool coat, collar up, in warm stage light", label: "The coat", line: "A funnel neck made to be worn for eight to ten years.", cta: "Passport details", to: 3 },
+      { alt: "Mother-of-pearl buttons being set by hand on black wool", label: "The details", line: "Small things, done slowly, so it outlasts the season.", cta: "How to care for it", to: 4 },
       { alt: "A tailor's hands stitching the collar of the black wool coat", label: "The atelier", line: "Cut and sewn by hand in Porto, Portugal.", cta: "Who made it", to: 3 },
       { alt: "A model walking in the black wool coat through a grand stone hall", label: "The walk", line: "Made to move, and to be worn again and again.", cta: "Your wardrobe", to: 9 },
     ],
@@ -29,7 +29,7 @@ const COPY = {
     sub: "Là où naît la laine, les mains qui la façonnent, et la vie qu'elle mène ensuite.",
     wool: { label: "La laine", line: "70 % de laine recyclée, née dans les plaines de Canterbury.", cta: "Son parcours", to: 2 },
     cards: [
-      { alt: "Un mannequin dans le manteau en laine noire, col relevé, sous une lumière chaude", label: "Le manteau", line: "Un col cheminée fait pour être porté huit à dix ans.", cta: "Le passeport", to: 3 },
+      { alt: "Des boutons en nacre posés à la main sur de la laine noire", label: "Les détails", line: "Les petites choses, faites lentement, pour durer au-delà d'une saison.", cta: "En prendre soin", to: 4 },
       { alt: "Les mains d'un tailleur cousant le col du manteau en laine noire", label: "L'atelier", line: "Coupé et cousu à la main à Porto, au Portugal.", cta: "Qui l'a fait", to: 3 },
       { alt: "Un mannequin marchant dans le manteau en laine noire dans une grande salle en pierre", label: "La marche", line: "Fait pour bouger, et pour être porté encore et encore.", cta: "Votre garde-robe", to: 9 },
     ],
@@ -42,7 +42,7 @@ const COPY = {
     sub: "Onde a lã começa, as mãos que lhe dão forma e a vida que vai viver.",
     wool: { label: "A lã", line: "70% de lã reciclada, nascida nas planícies de Canterbury.", cta: "O percurso", to: 2 },
     cards: [
-      { alt: "Uma modelo com o casaco de lã preta, gola levantada, sob luz quente", label: "O casaco", line: "Uma gola alta feita para ser usada oito a dez anos.", cta: "O passaporte", to: 3 },
+      { alt: "Botões de madrepérola a serem colocados à mão em lã preta", label: "Os detalhes", line: "As pequenas coisas, feitas devagar, para durar além da estação.", cta: "Como cuidar", to: 4 },
       { alt: "As mãos de um alfaiate a coser a gola do casaco de lã preta", label: "O ateliê", line: "Cortado e cosido à mão no Porto, Portugal.", cta: "Quem o fez", to: 3 },
       { alt: "Uma modelo a caminhar com o casaco de lã preta num grande salão de pedra", label: "O andar", line: "Feito para se mover, e para ser usado vezes sem conta.", cta: "O seu guarda-roupa", to: 9 },
     ],
@@ -52,7 +52,7 @@ const COPY = {
   },
 } as const;
 
-const CARD_SRC = ["/images/world/portrait.webp", "/images/world/atelier.webp", "/images/world/runway.webp"];
+const CARD_SRC = ["/images/world/pearl.webp", "/images/world/atelier.webp", "/images/world/runway.webp"];
 
 export default function DiscoverWorld() {
   const { lang } = useLanguage();
