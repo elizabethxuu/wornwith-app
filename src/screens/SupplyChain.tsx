@@ -8,6 +8,9 @@ import { JOURNEY, ETHICAL_AUDIT, CHEMICAL_COMPLIANCE, PASSPORT_RECORD } from "..
 const recycledShare = PASSPORT_RECORD.product.composition.match(/\d+%/)?.[0] ?? "";
 import type { TranslationKey } from "../lib/i18n";
 
+// Where its journey reached its owner: the Paris boutique, loaded with the chapter.
+const ParisBoutique = loadable(() => import("../components/ParisBoutique").then((m) => m.default), { loading: <div className="-mx-5 md:mx-0 mb-7 md:mb-9 aspect-[16/9]" /> });
+
 // The four stops and their attestations on Base, loaded with the chapter.
 const CustodyChain = loadable(() => import("../components/CustodyChain").then((m) => m.default), {
   loading: <div className="h-[150px]" />,
@@ -26,6 +29,7 @@ export function SupplyChain() {
   const { t } = useLanguage();
   return (
     <div className="h-full px-5 py-6 fade-up">
+      <ParisBoutique />
       <Eyebrow>{t("supply_chain")}</Eyebrow>
       <h2 className="font-display italic text-2xl text-ink mt-1">{t("who_made_it")}</h2>
       <p className="text-[12px] text-clay font-sans mt-1 mb-3">{t("supply_chain_supporting_line")}</p>
