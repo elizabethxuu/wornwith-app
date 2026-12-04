@@ -1,6 +1,10 @@
 import { Eyebrow, Donut, Pill, ExpandableCard, SignedRecordLink } from "../components/UI";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
+import { loadable } from "../lib/loadable";
+
+// The carbon ring and the comparison chart, loaded with the chapter.
+const CarbonCharts = loadable(() => import("../components/CarbonCharts").then((m) => m.default), { loading: <div className="h-[560px]" /> });
 
 
 /* 8: SUSTAINABILITY METRICS */
@@ -29,6 +33,8 @@ export function SustainabilityMetrics() {
           </div>
         ))}
       </div>
+
+      <CarbonCharts />
 
       <ExpandableCard
         title={t("env_performance_title")}
