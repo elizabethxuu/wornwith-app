@@ -32,7 +32,7 @@ export function SupplyChain() {
       <CustodyChain />
       <dl className="grid grid-cols-3 gap-4 mt-6 mb-8">
         {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l]) => (
-          <div key={l} className="flex flex-col-reverse">
+          <div key={l} className="flex flex-col-reverse items-center text-center">
             <dt className="mt-1.5 font-sans text-[11px] text-clay">{l}</dt>
             <dd className="font-display italic text-[26px] leading-none text-ink">{v}</dd>
           </div>
