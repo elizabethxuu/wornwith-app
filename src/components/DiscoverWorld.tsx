@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Play, Pause } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 // "Discover the world of Worn With Care": the section right after the opening
@@ -13,37 +13,70 @@ import { useLanguage } from "../lib/i18n";
 // loads only once the picture is near the screen, plays only while it is in
 // view, and never plays for anyone who has asked for reduced motion: they
 // keep the still.
-function WoolFilm() {
+function WoolFilm({ labels }: { labels: readonly string[] }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | undefined>();
   const [playing, setPlaying] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [reduced] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  // Whether the film should run: on by default, off once paused by hand
+  // (and off from the start under reduced motion, until played by hand).
+  const wantRef = useRef(!reduced);
+  const inView = useRef(false);
+
+  const tryPlay = () => {
+    const v = ref.current;
+    if (!v) return;
+    setSrc("/videos/wool-film.mp4");
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => undefined);
+  };
+
   useEffect(() => {
     const v = ref.current;
     if (!v || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        setSrc("/videos/wool-film.mp4");
-        const p = v.play();
-        if (p && typeof p.catch === "function") p.catch(() => undefined);
-      } else v.pause();
+      inView.current = e.isIntersecting;
+      if (e.isIntersecting && wantRef.current) tryPlay();
+      else if (!e.isIntersecting) v.pause();
     }, { rootMargin: "200px 0px", threshold: 0.01 });
     io.observe(v);
     return () => io.disconnect();
   }, []);
+
+  const toggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const v = ref.current;
+    if (!v) return;
+    if (playing) { wantRef.current = false; v.pause(); }
+    else { wantRef.current = true; tryPlay(); }
+  };
+
   return (
-    <video
-      ref={ref}
-      src={src}
-      muted
-      playsInline
-      loop
-      autoPlay
-      preload="none"
-      aria-hidden="true"
-      onPlaying={() => setPlaying(true)}
-      className={`absolute inset-0 w-full h-full object-cover object-[50%_60%] transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
-    />
+    <>
+      <video
+        ref={ref}
+        src={src}
+        muted
+        playsInline
+        loop
+        autoPlay
+        preload="none"
+        aria-hidden="true"
+        onPlaying={() => { setPlaying(true); setShown(true); }}
+        onPause={() => setPlaying(false)}
+        className={`absolute inset-0 w-full h-full object-cover object-[50%_60%] transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`}
+      />
+      {/* Play and pause, as a bare white glyph like a maison's film player. */}
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? labels[1] : labels[0]}
+        className="absolute left-3 bottom-3 md:left-5 md:bottom-5 z-10 w-11 h-11 flex items-center justify-center text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] hover:opacity-80 transition-opacity"
+      >
+        {playing ? <Pause size={22} strokeWidth={1.4} /> : <Play size={22} strokeWidth={1.4} />}
+      </button>
+    </>
   );
 }
 
@@ -54,6 +87,7 @@ const COPY = {
     title: "Discover the world of Worn With Care",
     sub: "Where the wool begins, the hands that shape it, and the life it goes on to live.",
     wool: { label: "The wool", line: "70% recycled wool, first grown on the Canterbury Plains.", cta: "Its journey", to: 2 },
+    film: ["Play the film", "Pause the film"],
     tabs: ["The collection", "Savoir-faire"],
     rows: [
       {
@@ -81,6 +115,7 @@ const COPY = {
     title: "Découvrez l'univers de Worn With Care",
     sub: "Là où naît la laine, les mains qui la façonnent, et la vie qu'elle mène ensuite.",
     wool: { label: "La laine", line: "70 % de laine recyclée, née dans les plaines de Canterbury.", cta: "Son parcours", to: 2 },
+    film: ["Lire le film", "Mettre le film en pause"],
     tabs: ["La collection", "Savoir-faire"],
     rows: [
       {
@@ -108,6 +143,7 @@ const COPY = {
     title: "Descubra o mundo da Worn With Care",
     sub: "Onde a lã começa, as mãos que lhe dão forma e a vida que vai viver.",
     wool: { label: "A lã", line: "70% de lã reciclada, nascida nas planícies de Canterbury.", cta: "O percurso", to: 2 },
+    film: ["Reproduzir o filme", "Pausar o filme"],
     tabs: ["A coleção", "Savoir-faire"],
     rows: [
       {
@@ -174,7 +210,7 @@ export default function DiscoverWorld() {
       <div className="relative mt-9 md:mt-12 mx-auto max-w-[1280px] md:px-6">
         <div className="relative overflow-hidden aspect-[4/5] md:aspect-[16/8]">
           <img src="/images/world/wool-sm.webp" srcSet="/images/world/wool-sm.webp 1100w, /images/world/wool.webp 2000w" sizes="(min-width: 768px) 1280px, 100vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
-          <WoolFilm />
+          <WoolFilm labels={c.film} />
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); go(c.wool.to); }}
