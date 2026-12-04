@@ -205,7 +205,7 @@ export default function CarbonCharts() {
           <div>
             <div className="flex items-end justify-center gap-8 h-[200px] border-b border-ink/70 px-4">
               {[
-                { label: c.typical, kg: typical, color: "#D19A63" },
+                { label: c.typical, kg: typical, color: "#B4909A" },
                 { label: c.thisCoat, kg: total, color: "rgb(var(--c-ink))" },
               ].map((b) => (
                 <div key={b.label} className="flex flex-col items-center w-[84px] h-full justify-end">
