@@ -40,7 +40,13 @@ export default function PassportTopBar({
   showTools = false,
   compact = false,
   onOpenLegal,
+  floating = false,
+  clear = false,
 }: {
+  /** Float over the page instead of taking its own row (the overview photo runs under it). */
+  floating?: boolean;
+  /** Let the photo show through; turns white again once the page scrolls. */
+  clear?: boolean;
   onGoTo: (screen: number) => void;
   safeArea?: boolean;
   overlayClassName?: string;
@@ -86,7 +92,7 @@ export default function PassportTopBar({
   return (
     <>
       <header
-        className={`shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 min-[400px]:px-3 pb-2 bg-paper print:hidden border-b border-line`}
+        className={`shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 min-[400px]:px-3 pb-2 print:hidden border-b transition-[background-color,border-color] duration-500 ease-out ${floating ? "absolute inset-x-0 top-0 z-30" : ""} ${clear ? "header-clear bg-transparent border-transparent" : "bg-paper border-line"}`}
         style={barStyle}
       >
         <div className="flex items-center">

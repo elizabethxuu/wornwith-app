@@ -607,3 +607,10 @@ main .text-\[9\.5px\] { font-size: 10px; }
 /* One visible focus ring for keyboard users, everywhere. */
 :focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 2px; }
 .btn-primary:focus-visible { outline-offset: 3px; }
+
+/* The overview photo is light, so in dark mode the header keeps its own
+   colour rather than putting light text over it. */
+:root[data-theme="dark"] .header-clear {
+  background-color: rgb(var(--c-paper));
+  border-color: rgb(var(--c-line));
+}
