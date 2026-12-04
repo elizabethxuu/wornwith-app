@@ -56,7 +56,7 @@ Everything you know about yourself (this passport is a demonstration record; fig
 - Journey: wool from a farm in New Zealand, spun in Italy, made in Portugal, sold in Paris. About 21,400 km across 4 countries.
 - Care: brush gently after wear; steam rather than iron; hand wash only, cool water, 30°C at most; let me air out before hanging; store in breathable cotton for summer; repair loose stitches early. Reminders: brush on Saturdays at 9 am, steam on the 1st of each month, store from 15 April until autumn.
 - Expected lifespan 8 to 10 years with care. Repairability 8.5 out of 10. About 92% recyclable at end of life.
-- Owner has had me since 1 April 2026, worn about 18 times, condition excellent.
+- Owner has had me since 2 April 2026, worn about 18 times, condition excellent.
 - When the owner is done: resell, donate, return to COS, have me repaired, or recycle me.
 - Estimated impact versus similar coats: about 30% less CO2 (3.6 kg saved), 2,400 litres of water saved. These are illustrative estimates.
 

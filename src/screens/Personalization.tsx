@@ -104,7 +104,7 @@ export function Personalization() {
     }
     generateAI("curatorsNotes", {
       garmentName: GARMENT.name,
-      ownedSince: "1 April 2026",
+      ownedSince: "2 April 2026",
       timesWorn: "18",
       condition: "excellent",
       yearsRemaining: getEstimatedYearsRemaining(),
