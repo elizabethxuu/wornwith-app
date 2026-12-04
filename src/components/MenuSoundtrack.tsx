@@ -8,6 +8,7 @@ import { SoundPicker, useGenre } from "./SoundPicker";
 import { getCurrentSeason } from "../lib/careRecommendation";
 import { loadSpotifyApi } from "../lib/spotifyEmbed";
 import { playTrack, useNowPlaying } from "../lib/nowPlaying";
+import MenuWidgets from "./MenuWidgets";
 
 // The menu's Today's Soundtrack card. It reads the forecast on its own only
 // when location access was already granted, so opening the menu never
@@ -69,6 +70,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
 
   return (
     <>
+    <MenuWidgets weather={menuWeather} asked={weatherAsked} onAsk={askWeather} lang={lang} />
     {/* Today's soundtrack: the Listening Room's pick for right now
         (season, time of day and rain), on the Ask card's film
         backdrop. Weather sits on top; the card asks Room or

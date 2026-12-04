@@ -147,9 +147,10 @@ export default function PassportTopBar({
             {brand}
             <div className="w-10 h-10" aria-hidden="true" />
           </div>
-          <nav className="flex-1 overflow-y-auto px-6 pt-6 max-w-md w-full mx-auto md:max-w-[1040px] md:px-10 md:pt-14 md:grid md:grid-cols-[380px_minmax(0,1fr)] md:grid-rows-[auto_auto_auto_1fr] md:gap-x-20 md:content-start">
+          <nav className="flex-1 overflow-y-auto px-6 pt-6 max-w-md w-full mx-auto md:max-w-[1040px] md:px-10 md:pt-14 flex flex-col md:grid md:grid-cols-[380px_minmax(0,1fr)] md:gap-x-20 md:items-start">
+            <div className="contents md:block md:col-start-1 md:row-start-1">
             {/* Quick actions, icons only, side by side at the top. */}
-            <div className="flex flex-wrap items-center gap-3 mb-5 md:col-start-1">
+            <div className="order-1 flex flex-wrap items-center gap-3 mb-5">
               {/* Care reminders: opens the Care screen at the reminders card. */}
               <button
                 onClick={() => { requestRemindersFocus(); setMenuOpen(false); onGoTo(4); }}
@@ -181,25 +182,12 @@ export default function PassportTopBar({
                 </>
               )}
             </div>
+            <div className="order-2">
             <Suspense fallback={<div className="h-[188px] mb-8 rounded-[22px] bg-[#16110F]" />}>
               <MenuSoundtrack onEnterRoom={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }} />
             </Suspense>
-            <div className="md:col-start-2 md:row-start-1 md:row-span-4">
-            <p className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-clay mb-2">{t("contents_title")}</p>
-            <div className="border-t border-line">
-              {MENU_ITEMS.map(([key, screen]) => (
-                <button
-                  key={key}
-                  onClick={() => { setMenuOpen(false); onGoTo(screen); }}
-                  className="group w-full flex items-baseline gap-4 md:gap-6 py-3.5 md:py-[1.1rem] border-b border-line text-left"
-                >
-                  <span className="font-sans text-[10px] md:text-[11px] tracking-[0.2em] text-clay w-5 md:w-7">{String(screen).padStart(2, "0")}</span>
-                  <span className="font-display italic text-[1.5rem] md:text-[2.15rem] leading-tight text-ink transition-transform duration-300 md:group-hover:translate-x-1.5">{t(key)}</span>
-                </button>
-              ))}
             </div>
-            </div>
-            <div className="mt-8 md:col-start-1 flex items-center gap-3 font-sans text-[10px] uppercase tracking-[0.28em] text-clay" role="group" aria-label={t("tool_language")}>
+            <div className="order-4 mt-8 flex items-center gap-3 font-sans text-[10px] uppercase tracking-[0.28em] text-clay" role="group" aria-label={t("tool_language")}>
               {(["en", "fr", "pt"] as const).map((l, k) => (
                 <span key={l} className="flex items-center gap-3">
                   {k > 0 && <span aria-hidden>·</span>}
@@ -214,7 +202,7 @@ export default function PassportTopBar({
               ))}
             </div>
             {onOpenLegal && (
-              <div className="mt-8 pb-8 md:col-start-1">
+              <div className="order-5 mt-8 pb-8">
                 <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-clay mb-2">{t("menu_legal")}</p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {LEGAL_LINKS.map(([key, page]) => (
@@ -229,6 +217,22 @@ export default function PassportTopBar({
                 </div>
               </div>
             )}
+            </div>
+            <div className="order-3 md:col-start-2 md:row-start-1">
+            <p className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-clay mb-2">{t("contents_title")}</p>
+            <div className="border-t border-line">
+              {MENU_ITEMS.map(([key, screen]) => (
+                <button
+                  key={key}
+                  onClick={() => { setMenuOpen(false); onGoTo(screen); }}
+                  className="group w-full flex items-baseline gap-4 md:gap-6 py-3.5 md:py-[1.1rem] border-b border-line text-left"
+                >
+                  <span className="font-sans text-[10px] md:text-[11px] tracking-[0.2em] text-clay w-5 md:w-7">{String(screen).padStart(2, "0")}</span>
+                  <span className="font-display italic text-[1.5rem] md:text-[2.15rem] leading-tight text-ink transition-transform duration-300 md:group-hover:translate-x-1.5">{t(key)}</span>
+                </button>
+              ))}
+            </div>
+            </div>
           </nav>
         </div>
       )}
