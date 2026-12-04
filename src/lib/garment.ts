@@ -18,8 +18,8 @@ export const GARMENT = {
   madeIn: "Italy & Portugal",
   certified: "RWS · GRS",
   lifespan: "8–10 years",
-  ownedSince: "1 April 2026",
-  ownedSinceDate: new Date(2026, 3, 1), // real date, used to compute est. lifespan automatically
+  ownedSince: "2 April 2026",
+  ownedSinceDate: new Date(2026, 3, 2), // real date, used to compute est. lifespan automatically
   lifespanYearsMin: 8,
   lifespanYearsMax: 10,
   timesWorn: "~18",

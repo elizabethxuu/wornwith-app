@@ -306,7 +306,7 @@ export const dict = {
   place_full_paris: { en: "Paris, France", fr: "Paris, France", pt: "Paris, França" },
   your_garment: { en: "Your Garment", fr: "Votre Vêtement", pt: "Sua Peça" },
   owned_since: { en: "Owned since", fr: "Possédé depuis", pt: "Adquirido em" },
-  owned_since_date: { en: "1 April 2026", fr: "1er avril 2026", pt: "1 de abril de 2026" },
+  owned_since_date: { en: "2 April 2026", fr: "2 avril 2026", pt: "2 de abril de 2026" },
   times_worn: { en: "Times worn", fr: "Fois porté", pt: "Vezes usado" },
   condition: { en: "Condition", fr: "État", pt: "Condição" },
   excellent: { en: "Excellent", fr: "Excellent", pt: "Excelente" },
