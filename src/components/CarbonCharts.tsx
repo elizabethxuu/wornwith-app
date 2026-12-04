@@ -96,13 +96,37 @@ export default function CarbonCharts() {
   // come into view; with reduced motion they simply appear.
   const rootRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
+  const [still] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  // The slice under the pointer (or finger) lifts out of the ring.
+  const [active, setActive] = useState<string | null>(null);
+  // The total counts up with the ring.
+  const [count, setCount] = useState(0);
   useEffect(() => {
     const el = rootRef.current;
-    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShown(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.2 });
+    if (!el || typeof IntersectionObserver === "undefined" || still) { setShown(true); return; }
+    let timer = 0;
+    // Plays each time the cards come back into view, just after they settle.
+    const io = new IntersectionObserver(([e]) => {
+      window.clearTimeout(timer);
+      if (e.isIntersecting) timer = window.setTimeout(() => setShown(true), 450);
+      else setShown(false);
+    }, { threshold: 0.15 });
     io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    return () => { io.disconnect(); window.clearTimeout(timer); };
+  }, [still]);
+
+  useEffect(() => {
+    if (!shown) { setCount(0); return; }
+    if (still) { setCount(total); return; }
+    let raf = 0; const t0 = performance.now(); const dur = 1400;
+    const tick = (t: number) => {
+      const k = Math.min((t - t0) / dur, 1);
+      setCount(total * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [shown, still, total]);
 
   // Ring geometry: a thick ring with hairline gaps between slices.
   const R = 70, W = 26, C = 2 * Math.PI * R, GAP = 1.6;
@@ -126,28 +150,43 @@ export default function CarbonCharts() {
 
         <div className="mt-5 flex flex-col md:flex-row md:items-center gap-6">
           <div className="relative mx-auto md:mx-0 w-[210px] h-[210px] shrink-0">
-            <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img" aria-label={summary}>
+            <svg
+              viewBox="0 0 200 200"
+              className="w-full h-full overflow-visible"
+              style={{ transform: `rotate(${shown ? -90 : -200}deg)`, transition: still ? "none" : "transform 1600ms cubic-bezier(0.22,0.61,0.36,1)" }}
+              role="img"
+              aria-label={summary}
+            >
               {arcs.map((a, i) => (
                 <circle
                   key={a.key}
-                  cx="100" cy="100" r={R} fill="none" stroke={a.color} strokeWidth={W}
+                  cx="100" cy="100" r={R} fill="none" stroke={a.color}
+                  strokeWidth={active === a.key ? W + 8 : W}
                   strokeDasharray={shown ? a.dash : `0 ${C}`}
                   strokeDashoffset={a.off}
-                  style={{ transition: `stroke-dasharray 700ms cubic-bezier(0.22,0.61,0.36,1) ${150 + i * 160}ms` }}
-                  className="motion-reduce:!transition-none"
+                  opacity={active && active !== a.key ? 0.3 : 1}
+                  onPointerEnter={() => setActive(a.key)}
+                  onPointerLeave={() => setActive(null)}
+                  style={{ transition: still ? "none" : `stroke-dasharray 750ms cubic-bezier(0.22,0.61,0.36,1) ${shown ? 150 + i * 150 : 0}ms, stroke-width 250ms ease, opacity 250ms ease` }}
                 />
               ))}
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-clay">{c.totalLabel}</p>
-              <p className="font-display italic text-[34px] leading-none text-ink mt-1">{fmt(total, lang)}</p>
+              <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-clay max-w-[7.5rem] truncate">{active ? c.names[active as keyof typeof c.names] : c.totalLabel}</p>
+              <p className="font-display italic text-[34px] leading-none text-ink mt-1 tabular-nums">{fmt(active ? slices.find((x) => x.key === active)!.kg : Math.round(count * 10) / 10, lang)}</p>
               <p className="font-sans text-[11px] text-clay mt-1">{c.total}</p>
             </div>
           </div>
 
           <ul className="flex-1 grid grid-cols-1 gap-y-2" aria-hidden="true">
-            {slices.map((s) => (
-              <li key={s.key} className="flex items-center gap-3 font-sans text-[13px]">
+            {slices.map((s, i) => (
+              <li
+                key={s.key}
+                onPointerEnter={() => setActive(s.key)}
+                onPointerLeave={() => setActive(null)}
+                className={`flex items-center gap-3 font-sans text-[13px] transition-[opacity,transform] duration-500 ${active && active !== s.key ? "opacity-40" : ""}`}
+                style={still ? undefined : { opacity: shown ? undefined : 0, transform: shown ? "none" : "translateX(10px)", transitionDelay: shown ? `${250 + i * 110}ms` : "0ms" }}
+              >
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
                 <span className="flex-1 text-ink">{c.names[s.key]} <span className="text-clay text-[11px]">· {c.cat} {s.cat}</span></span>
                 <span className="tabular-nums text-ink">{fmt(s.kg, lang)}</span>
@@ -166,12 +205,12 @@ export default function CarbonCharts() {
           <div>
             <div className="flex items-end justify-center gap-8 h-[200px] border-b border-ink/70 px-4">
               {[
-                { label: c.typical, kg: typical, color: "#D19A63" },
+                { label: c.typical, kg: typical, color: "#B4909A" },
                 { label: c.thisCoat, kg: total, color: "rgb(var(--c-ink))" },
               ].map((b) => (
                 <div key={b.label} className="flex flex-col items-center w-[84px] h-full justify-end">
                   <p className="font-sans text-[13px] tabular-nums text-ink mb-1.5">{fmt(b.kg, lang)} kg</p>
-                  <div className="w-full rounded-t-[3px]" style={{ height: shown ? `${(b.kg / typical) * 82}%` : "0%", background: b.color, transition: `height 900ms cubic-bezier(0.22,0.61,0.36,1) ${b.kg === typical ? 200 : 450}ms` }} role="img" aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`} />
+                  <div className="w-full rounded-t-[3px]" style={{ height: shown ? `${(b.kg / typical) * 82}%` : "0%", background: b.color, transition: still ? "none" : `height 1100ms cubic-bezier(0.22,0.61,0.36,1) ${shown ? (b.kg === typical ? 200 : 500) : 0}ms` }} role="img" aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`} />
                 </div>
               ))}
             </div>

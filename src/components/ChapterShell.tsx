@@ -27,8 +27,6 @@ export const hasChapterHero = (index: number) => index in CHAPTERS;
 // Chapters that open on film instead of the photograph: a silent loop,
 // muted and inline so it plays on phones, with a still frame first.
 const FILMS: Record<number, { src: string; poster: string }> = {
-  2: { src: "/videos/journey-coast.mp4", poster: "/videos/journey-coast-poster.webp" },
-  3: { src: "/videos/materials-loom.mp4", poster: "/videos/materials-loom-poster.webp" },
   4: { src: "/videos/care-farm.mp4", poster: "/videos/care-farm-poster.webp" },
 };
 
@@ -74,6 +72,16 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
   const accent = useChapterColor();
   const c = CHAPTERS[index];
   const frameRef = useRef<HTMLDivElement>(null);
+  const magnetRef = useRef<HTMLDivElement>(null);
+  const onMagnet = (e: React.PointerEvent<HTMLDivElement>) => {
+    const m = magnetRef.current;
+    if (!m || e.pointerType !== "mouse" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - r.left) / r.width - 0.5;
+    const dy = (e.clientY - r.top) / r.height - 0.5;
+    m.style.transform = `translate(${dx * 22}px, ${dy * 16}px) scale(1.06)`;
+  };
+  const offMagnet = () => { if (magnetRef.current) magnetRef.current.style.transform = "scale(1.04)"; };
   const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
   // A chapter's film plays once, then dissolves into her portrait beneath it.
   const [filmDone, setFilmDone] = useState<number | null>(null);
@@ -92,15 +100,19 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
   const n = String(index).padStart(2, "0");
   return (
     <div data-testid="chapter-shell">
-      <div ref={frameRef} className="relative h-[clamp(210px,34dvh,320px)] md:h-[clamp(300px,46dvh,520px)] overflow-hidden bg-[#2B2622]">
-        <img
-          key={index}
-          src={wide ? "/images/overview-hero-wide.webp" : "/images/overview-hero.webp"}
-          alt=""
-          aria-hidden="true"
-          className="chapter-photo absolute max-w-none"
-          style={frame ? framePhoto(c, frame.w, frame.h, wide ? WIDE_EXTEND : 0) : { opacity: 0 }}
-        />
+      <div ref={frameRef} onPointerMove={onMagnet} onPointerLeave={offMagnet} className="relative h-[clamp(210px,34dvh,320px)] md:h-[clamp(300px,46dvh,520px)] overflow-hidden bg-[#2B2622]">
+        {/* Magnetic: the photo leans gently toward the pointer. */}
+        <div ref={magnetRef} className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.04)", transition: "transform 900ms cubic-bezier(0.22,0.61,0.36,1)" }}>
+          <img
+            key={index}
+            src={wide ? "/images/overview-hero-wide.webp" : "/images/overview-hero.webp"}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="chapter-photo absolute max-w-none"
+            style={frame ? framePhoto(c, frame.w, frame.h, wide ? WIDE_EXTEND : 0) : { opacity: 0 }}
+          />
+        </div>
         {FILMS[index] && (
           <video
             key={`film-${index}`}
