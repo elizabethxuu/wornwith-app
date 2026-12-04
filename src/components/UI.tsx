@@ -1244,7 +1244,9 @@ export function ProductHero({
   videoSrc,
   posterSrc,
   altText,
+  full = false,
 }: {
+  full?: boolean;
   videoSrc: string;
   posterSrc: string;
   altText: string;
@@ -1298,14 +1300,14 @@ export function ProductHero({
 
   if (reducedMotion || failed) {
     return (
-      <div aria-hidden="true" className="w-full h-64 overflow-hidden mb-4">
+      <div aria-hidden="true" className={full ? "w-full aspect-[720/406] max-h-[100svh] overflow-hidden" : "w-full h-64 overflow-hidden mb-4"}>
         <img src={posterSrc} alt={altText} className="w-full h-full object-cover" />
       </div>
     );
   }
 
   return (
-    <div aria-hidden="true" className="relative w-full h-64 overflow-hidden mb-4 bg-[#EFE7DC]">
+    <div aria-hidden="true" className={`relative w-full overflow-hidden bg-[#EFE7DC] ${full ? "aspect-[720/406] max-h-[100svh]" : "h-64 mb-4"}`}>
       <video
         ref={videoRef}
         src={videoSrc}

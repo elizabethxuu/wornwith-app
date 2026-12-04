@@ -241,14 +241,22 @@ export function ProductOverview({
 
       <DiscoverWorld />
 
-      <div ref={detailsRef} className="relative bg-paper px-5 py-6 max-w-[520px] mx-auto">
-      <Eyebrow>{t("section_product")}</Eyebrow>
-      <div className="mt-2" />
-      <ProductHero
-        videoSrc="/videos/product-hero-2.mp4"
-        posterSrc="/videos/product-hero-2-poster.webp"
-        altText={t("product_hero_alt")}
-      />
+      {/* The product film runs edge to edge, so the four frames read as
+          one wide picture; the details below keep their narrow column. */}
+      <div ref={detailsRef} className="bg-paper pt-6">
+        <div className="px-5 max-w-[520px] mx-auto">
+          <Eyebrow>{t("section_product")}</Eyebrow>
+        </div>
+        <div className="mt-3">
+          <ProductHero
+            full
+            videoSrc="/videos/product-hero-2.mp4"
+            posterSrc="/videos/product-hero-2-poster.webp"
+            altText={t("product_hero_alt")}
+          />
+        </div>
+      </div>
+      <div className="relative bg-paper px-5 pt-5 pb-6 max-w-[520px] mx-auto">
       <div className="flex items-start justify-between gap-4">
         <h1 className="font-display italic text-2xl text-ink leading-tight">
           {t("product_name_l1")}
