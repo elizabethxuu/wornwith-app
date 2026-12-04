@@ -225,8 +225,8 @@ export default function DiscoverWorld() {
 
       {/* Two rows of three, like a show's collection and savoir-faire pages. */}
       <div className="mt-10 md:mt-14 mx-auto max-w-[1280px] md:px-6">
-        <div className="flex justify-center mb-7">
-        <div role="tablist" aria-label={c.title} className="inline-flex items-center gap-1 rounded-full p-1 bg-ink/[0.05] shadow-[inset_0_0_0_1px_rgba(43,38,34,0.06)]">
+        <div className="flex justify-center mb-6">
+        <div role="tablist" aria-label={c.title} className="inline-flex items-center gap-8">
           {c.tabs.map((name, i) => (
             <button
               key={name}
@@ -234,7 +234,7 @@ export default function DiscoverWorld() {
               type="button"
               aria-selected={tab === i}
               onClick={(e) => { e.stopPropagation(); setTab(i); setOpen(null); }}
-              className={`min-h-[44px] px-5 md:px-6 rounded-full font-display italic text-[17px] md:text-[19px] leading-none transition-colors duration-300 ${tab === i ? "bg-ink text-paper shadow-[0_6px_16px_-8px_rgba(43,38,34,0.6)]" : "text-clay hover:text-ink"}`}
+              className={`min-h-[44px] font-display italic text-[19px] md:text-[21px] leading-none underline-offset-[8px] decoration-1 transition-colors duration-300 ${tab === i ? "text-ink underline" : "text-clay hover:text-ink"}`}
             >
               {name}
             </button>
