@@ -101,14 +101,14 @@ export default function PassportDataSheet() {
   const counts = s.list.flatMap((x) => x.rows).reduce<Record<Status, number>>((m, r) => ({ ...m, [r[2]]: m[r[2]] + 1 }), { on: 0, est: 0, brand: 0, later: 0 });
 
   return (
-    <section className="mt-8" aria-labelledby="dpp-data-heading">
+    <section className="mt-8 md:mt-14" aria-labelledby="dpp-data-heading">
       <p id="dpp-data-heading" className="font-sans text-[10px] uppercase tracking-[0.22em] text-ink">{s.heading}</p>
-      <p className="font-sans text-[12px] text-clay leading-relaxed mt-1.5">{s.intro}</p>
+      <p className="font-sans text-[12px] md:text-[16px] text-clay leading-relaxed mt-1.5 md:mt-2">{s.intro}</p>
 
       {/* The legend doubles as the summary. */}
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+      <ul className="mt-3 md:mt-4 flex flex-wrap gap-x-4 md:gap-x-6 gap-y-1.5">
         {(Object.keys(DOT) as Status[]).map((k) => (
-          <li key={k} className="flex items-center gap-1.5 font-sans text-[11px] text-ink">
+          <li key={k} className="flex items-center gap-1.5 md:gap-2 font-sans text-[11px] md:text-[15px] text-ink">
             <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ background: DOT[k] }} />
             {counts[k]} {st[k].toLowerCase()}
           </li>
@@ -119,7 +119,7 @@ export default function PassportDataSheet() {
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
         aria-expanded={open}
-        className="mt-3 inline-flex items-center gap-1.5 font-sans text-[10.5px] uppercase tracking-[0.16em] text-ink underline underline-offset-4 decoration-line"
+        className="mt-3 md:mt-5 inline-flex items-center gap-1.5 font-sans text-[10.5px] md:text-[12px] uppercase tracking-[0.16em] text-ink underline underline-offset-4 decoration-line"
       >
         {open ? s.hide : s.show}
         <ChevronDown size={13} strokeWidth={1.6} className={`transition-transform ${open ? "rotate-180" : ""}`} />
@@ -129,17 +129,17 @@ export default function PassportDataSheet() {
         <div className="mt-4 fade-up">
           {s.list.map((sec, i) => (
             <div key={sec.title} className="border-t border-line py-3">
-              <p className="font-display italic text-[16px] text-ink">
+              <p className="font-display italic text-[16px] md:text-[20px] text-ink">
                 <span className="font-sans not-italic text-[10px] text-clay mr-2 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 {sec.title}
               </p>
               <dl className="mt-1.5 space-y-1.5">
                 {sec.rows.map(([label, value, status]) => (
-                  <div key={label} className="grid grid-cols-[1fr_auto] gap-x-3 items-baseline font-sans text-[12px]">
+                  <div key={label} className="grid grid-cols-[1fr_auto] gap-x-3 items-baseline font-sans text-[12px] md:text-[15px]">
                     <dt className="text-clay">{label}</dt>
                     <dd className="text-ink text-right">
                       {value}
-                      <span className="flex items-center justify-end gap-1 text-[9.5px] uppercase tracking-[0.12em]" style={{ color: DOT[status] }}>
+                      <span className="flex items-center justify-end gap-1 text-[9.5px] md:text-[11px] uppercase tracking-[0.12em]" style={{ color: DOT[status] }}>
                         <span aria-hidden="true" className="w-1 h-1 rounded-full" style={{ background: DOT[status] }} />
                         {st[status]}
                       </span>
@@ -149,7 +149,7 @@ export default function PassportDataSheet() {
               </dl>
             </div>
           ))}
-          <p className="border-t border-line pt-3 font-sans text-[10px] text-clay leading-relaxed">{s.sources}</p>
+          <p className="border-t border-line pt-3 font-sans text-[10px] md:text-[12px] text-clay leading-relaxed">{s.sources}</p>
         </div>
       )}
     </section>
