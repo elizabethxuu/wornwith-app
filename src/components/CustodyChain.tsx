@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sprout, Factory, Ship, Store } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
-import { STOP_ACCENTS } from "../lib/mapFocus";
 import { SUPPLY_CHAIN, ATTESTATION, shortHex } from "../lib/passportRecord";
 import { checkChain, STAGE_UIDS, type ChainCheck } from "../lib/custodyChain";
 
@@ -94,7 +93,7 @@ export default function CustodyChain() {
 
   return (
     <div className="mt-2 mb-4">
-      <p className="flex items-center gap-1.5 mb-3 font-sans text-[10px] uppercase tracking-[0.16em] text-clay">
+      <p className="flex items-center gap-1.5 mb-4 font-sans text-[12px] text-clay">
         <span
           aria-hidden="true"
           className={`w-1.5 h-1.5 rounded-full ${!check ? "animate-pulse bg-clay/50" : ""}`}
@@ -124,8 +123,7 @@ export default function CustodyChain() {
               className="pop-in relative text-center"
             >
               <span
-                className={`chain-glow relative w-11 h-11 mx-auto rounded-full flex items-center justify-center transition-transform ${sel === i ? "scale-110" : ""}`}
-                style={{ ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
+                className={`relative w-11 h-11 mx-auto rounded-full flex items-center justify-center transition-colors duration-300 ${sel === i ? "bg-ink text-cream" : "bg-cream text-ink"}`}
               >
                 <Icon size={18} strokeWidth={1.25} />
                 {ok && (
@@ -138,9 +136,8 @@ export default function CustodyChain() {
                   </span>
                 )}
               </span>
-              <span className="block text-[10px] font-sans font-semibold text-ink mt-1.5">{t(st.stage as TranslationKey)}</span>
-              <span className="block text-[10px] font-sans text-clay">{st.place}</span>
-              <span className="block text-[9px] font-sans text-clay tracking-wide">{st.code}</span>
+              <span className="block text-[12px] font-sans font-medium text-ink mt-2">{t(st.stage as TranslationKey)}</span>
+              <span className="block text-[11px] font-sans text-clay mt-0.5">{st.place}</span>
             </button>
           );
         })}
@@ -148,9 +145,9 @@ export default function CustodyChain() {
 
       {/* The record shows only when a stop is tapped. */}
       {s === null || sel === null ? (
-        <p className="mt-2 text-center font-sans text-[9.5px] text-clay">{c.hint}</p>
+        <p className="mt-3 text-center font-sans text-[11px] text-clay">{c.hint}</p>
       ) : (
-      <div key={sel} className="fade-up mt-3 rounded-2xl border border-line bg-cream px-3.5 py-3 font-sans text-[11px]">
+      <div key={sel} className="fade-up mt-3 rounded-2xl bg-cream px-4 py-3.5 font-sans text-[12px]">
         <p className="text-[12px] font-semibold text-ink">
           {t(s.stage as TranslationKey)} <span className="font-normal text-clay">· {s.place} · {s.code}</span>
         </p>
@@ -182,7 +179,7 @@ export default function CustodyChain() {
             {c.view} ↗
           </a>
         )}
-        <p className="mt-2.5 pt-2 border-t border-line text-[9.5px] text-clay leading-relaxed">{c.note}</p>
+        <p className="mt-3 text-[11px] text-clay leading-relaxed">{c.note}</p>
       </div>
       )}
     </div>

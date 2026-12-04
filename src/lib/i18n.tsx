@@ -378,8 +378,8 @@ export const dict = {
   status_manufacturer: { en: "Manufacturer-declared", fr: "Déclaré par le fabricant", pt: "Declarado pelo fabricante" },
   status_owner: { en: "Owner-provided", fr: "Fourni par le propriétaire", pt: "Fornecido pelo proprietário" },
   status_estimated: { en: "Estimated", fr: "Estimé", pt: "Estimado" },
-  status_pending: { en: "Pending verification", fr: "En attente de vérification", pt: "Aguardando verificação" },
-  status_unavailable: { en: "Not available", fr: "Non disponible", pt: "Não disponível" },
+  status_pending: { en: "Awaiting check", fr: "En attente", pt: "Em verificação" },
+  status_unavailable: { en: "Not yet shared", fr: "Pas encore partagé", pt: "Ainda não partilhado" },
   audit_source_note: {
     en: "Cited reference BV-2025-09871 (Bureau Veritas) has not been checked against a source document. Evidence needed: the audit report or a certificate that can be confirmed with the issuer.",
     fr: "La référence citée BV-2025-09871 (Bureau Veritas) n'a pas été vérifiée par rapport à un document source. Preuve nécessaire : le rapport d'audit ou un certificat confirmable auprès de l'émetteur.",
