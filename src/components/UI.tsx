@@ -210,9 +210,11 @@ export type ClaimStatus = "verified" | "manufacturer" | "owner" | "estimated" | 
 export function StatusChip({ status }: { status: ClaimStatus }) {
   const { t } = useLanguage();
   const label = t(`status_${status}` as TranslationKey);
-  const tone = status === "verified" ? "border-[#8E3D52] text-[#8E3D52]" : "border-line text-clay";
+  // A small dot and plain words, the same language as the Passport data list.
+  const ink = status === "verified" ? "--c-sage-ink" : status === "pending" ? "--c-tan-ink" : "--c-clay";
   return (
-    <span className={`inline-block border px-1.5 py-[1px] text-[9px] uppercase tracking-[0.14em] font-sans whitespace-nowrap ${tone}`}>
+    <span className="inline-flex items-center gap-1.5 font-sans text-[12px] whitespace-nowrap" style={{ color: `rgb(var(${ink}))` }}>
+      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ background: `rgb(var(${ink}))` }} />
       {label}
     </span>
   );
@@ -248,16 +250,18 @@ export function ExpandableCard({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="mt-4 border border-line rounded-card overflow-hidden">
+    <div className="mt-3 border border-line rounded-card bg-paper overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-4 py-3"
+        aria-expanded={open}
+        className="w-full min-h-[52px] flex items-center justify-between gap-3 px-4 py-3 text-left"
       >
-        <span className="font-sans text-[12px] font-semibold text-ink">{title}</span>
+        <span className="font-sans text-[14px] font-medium text-ink">{title}</span>
         <span className="flex items-center gap-2.5">
         {meta}
         <span
-          className="text-clay transition-transform inline-block"
+          aria-hidden="true"
+          className="text-clay text-[16px] leading-none transition-transform inline-block"
           style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)" }}
         >
           ›
@@ -271,17 +275,17 @@ export function ExpandableCard({
           )}
           {children}
           {rows.length > 0 && (
-            <div className="divide-y divide-line border-t border-line">
+            <dl className="grid grid-cols-2 gap-x-5 gap-y-3.5">
               {rows.map(([k, v]) => (
-                <div key={k} className="flex justify-between py-2 font-sans text-[11px]">
-                  <span className="text-clay">{k}</span>
-                  <span className="text-ink text-right">{v}</span>
+                <div key={k}>
+                  <dt className="font-sans text-[11px] text-clay">{k}</dt>
+                  <dd className="mt-0.5 font-sans text-[13px] leading-snug text-ink">{v}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           )}
           {footerText && (
-            <p className="text-[9px] text-clay font-sans mt-2 pt-2 border-t border-line leading-relaxed">
+            <p className="text-[11px] text-clay font-sans mt-4 leading-relaxed">
               {footerText}
             </p>
           )}

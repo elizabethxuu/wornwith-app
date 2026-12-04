@@ -30,16 +30,17 @@ export function SupplyChain() {
       <h2 className="font-display italic text-2xl text-ink mt-1">{t("who_made_it")}</h2>
       <p className="text-[12px] text-clay font-sans mt-1 mb-3">{t("supply_chain_supporting_line")}</p>
       <CustodyChain />
-      <div className="grid grid-cols-3 gap-2 mb-5">
-        {[[String(JOURNEY.countries), t("countries")], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l]) => (
-          <div key={l} className="border-y border-line py-3 text-center">
-            <p className="font-display italic text-[22px] leading-none text-ink">{v}</p>
-            <p className="text-[9px] font-sans text-clay uppercase tracking-[0.18em] mt-1.5">{l}</p>
+      <dl className="grid grid-cols-3 gap-4 mt-6 mb-8">
+        {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l]) => (
+          <div key={l} className="flex flex-col-reverse">
+            <dt className="mt-1.5 font-sans text-[11px] text-clay">{l}</dt>
+            <dd className="font-display italic text-[26px] leading-none text-ink">{v}</dd>
           </div>
         ))}
-      </div>
+      </dl>
+
       <ExpandableCard title={t("ethical_audit")} meta={<StatusChip status="pending" />} footerText={`${t("audit_source_note")} ${t("audit_disclosure")}`}>
-        <div className="grid grid-cols-[1fr,auto] gap-y-2 gap-x-4 font-sans text-[12px] items-center">
+        <div className="grid grid-cols-[1fr,auto] gap-y-2.5 gap-x-4 font-sans text-[13px] items-center">
           {ETHICAL_AUDIT.results.map((r) => (
             <Fragment key={r.criterion}>
               <span className="text-clay">{t(r.criterion)}</span>
@@ -50,11 +51,11 @@ export function SupplyChain() {
       </ExpandableCard>
 
       <ExpandableCard title={t("chemical_compliance")} meta={<StatusChip status="unavailable" />} footerText={`${t("chemical_source_note")} ${t("economic_operator_note")}`}>
-        <div className="grid grid-cols-[1fr,auto] gap-y-2 gap-x-4 font-sans text-[12px] items-start">
+        <div className="grid grid-cols-[1fr,auto] gap-y-2.5 gap-x-4 font-sans text-[13px] items-start">
           <span className="text-clay">{t("reach_info")}</span>
-          <span className="text-ink text-right text-[11px]">{t(RESULT_KEY[CHEMICAL_COMPLIANCE.reach.result])}</span>
+          <span className="text-ink text-right">{t(RESULT_KEY[CHEMICAL_COMPLIANCE.reach.result])}</span>
           <span className="text-clay">{t("economic_operator")}</span>
-          <span className="text-ink text-right text-[11px]">{t(RESULT_KEY[CHEMICAL_COMPLIANCE.economicOperator.result])}</span>
+          <span className="text-ink text-right">{t(RESULT_KEY[CHEMICAL_COMPLIANCE.economicOperator.result])}</span>
         </div>
       </ExpandableCard>
 
@@ -68,7 +69,7 @@ export function SupplyChain() {
         ]}
       />
 
-      <SignedRecordLink subKey="sr_sub_materials" />
+      <div className="mt-6"><SignedRecordLink subKey="sr_sub_materials" /></div>
     </div>
   );
 }
