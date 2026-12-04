@@ -614,3 +614,8 @@ main .text-\[9\.5px\] { font-size: 10px; }
   background-color: rgb(var(--c-paper));
   border-color: rgb(var(--c-line));
 }
+
+/* The W over the opening photo eases in after the photo settles. */
+.hero-mark img { animation: heroMarkIn 1.6s ease 0.9s both; }
+@keyframes heroMarkIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hero-mark img { animation: none; } }

@@ -17,6 +17,43 @@ const PassportDataSheet = loadable(() => import("../components/PassportDataSheet
 
 
 /* 4: PRODUCT OVERVIEW */
+
+// The W, in white, floating over the opening photo. As the page scrolls it
+// drifts up and dissolves, the way a maison's mark lifts off its campaign
+// image. Written straight to the element on scroll, so nothing re-renders.
+function HeroMark() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const scroller = el?.closest("main");
+    if (!el || !scroller) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = scroller.scrollTop;
+      const span = Math.max(scroller.clientHeight * 0.45, 1);
+      const p = Math.min(y / span, 1);
+      el.style.opacity = String(0.82 * (1 - p));
+      el.style.transform = still ? "translate(-50%, -50%)" : `translate(-50%, calc(-50% - ${y * 0.45}px)) scale(${1 - p * 0.12})`;
+      el.style.filter = still ? "" : `blur(${p * 6}px)`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => { scroller.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="hero-mark absolute left-1/2 top-[54%] md:top-[50%] z-[5] pointer-events-none will-change-transform"
+      style={{ transform: "translate(-50%, -50%)", opacity: 0.82 }}
+    >
+      <img src="/images/wornwith-mark-white.webp" alt="" width={600} height={465} className="w-[clamp(4.5rem,16vw,8rem)] h-auto drop-shadow-[0_2px_14px_rgba(20,16,12,0.25)]" />
+    </div>
+  );
+}
 export function ProductOverview({
   onExploreJourney,
   intro = false,
@@ -162,6 +199,8 @@ export function ProductOverview({
           />
           </picture>
         </div>
+
+        <HeroMark />
 
         {/* Sound on the left, next on the right: one row, same size and glass,
             so the two always line up and the photo stays clear. The row is
