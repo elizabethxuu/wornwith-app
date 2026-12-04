@@ -80,7 +80,7 @@ export default function PassportTopBar({
 
   const barStyle = safeArea ? { paddingTop: "max(env(safe-area-inset-top), 0.5rem)" } : { paddingTop: "0.25rem" };
   const brand = (
-    <p className="font-display italic font-semibold text-[clamp(1.25rem,5.4vw,1.95rem)] leading-none text-ink whitespace-nowrap">wornwith.care</p>
+    <p className="font-display italic font-semibold text-[clamp(1.1rem,4.8vw,1.7rem)] leading-none text-ink whitespace-nowrap">wornwith.care</p>
   );
 
   return (
