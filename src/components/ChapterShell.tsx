@@ -7,15 +7,18 @@ import { useChapterColor } from "../lib/chapterColor";
 // a slim progress line, and a rounded content sheet that overlaps the photo.
 // Screen numbers follow the live app: 2 Journey ... 10 End.
 type Crop = { key: TranslationKey; origin: string; zoom: number };
+// The crops tell one story: the first chapters stay on the coat and the
+// drape (no face), then the camera pulls back, chapter by chapter, to the
+// full portrait. A crop either shows the whole face or none of it.
 const CHAPTERS: Record<number, Crop> = {
-  2: { key: "contents_journey", origin: "0% 22%", zoom: 2.2 },
-  3: { key: "chapter_materials", origin: "50% 66%", zoom: 2.4 },
-  4: { key: "contents_care", origin: "100% 72%", zoom: 2.4 },
-  5: { key: "chapter_environment", origin: "100% 0%", zoom: 2.2 },
-  6: { key: "section_next_chapter", origin: "50% 30%", zoom: 2.6 },
-  7: { key: "contents_story", origin: "0% 88%", zoom: 2.2 },
-  8: { key: "contents_ownership", origin: "0% 42%", zoom: 2.2 },
-  9: { key: "section_wardrobe", origin: "50% 44%", zoom: 1.15 },
+  2: { key: "contents_journey", origin: "0% 30%", zoom: 2.6 },       // the drape: where it came from
+  3: { key: "chapter_materials", origin: "50% 82%", zoom: 2.6 },     // the wool itself, close
+  4: { key: "contents_care", origin: "100% 72%", zoom: 2.4 },        // film plays here
+  5: { key: "chapter_environment", origin: "100% 30%", zoom: 2.4 },  // the drape, other side
+  6: { key: "section_next_chapter", origin: "50% 34%", zoom: 2.2 },  // first look at her face
+  7: { key: "contents_story", origin: "0% 88%", zoom: 2.2 },         // the coat in motion
+  8: { key: "contents_ownership", origin: "50% 26%", zoom: 1.7 },    // head and shoulders
+  9: { key: "section_wardrobe", origin: "50% 44%", zoom: 1.15 },     // the full portrait
   10: { key: "section_end", origin: "50% 100%", zoom: 1.5 },
 };
 
