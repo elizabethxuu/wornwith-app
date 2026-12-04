@@ -566,7 +566,7 @@ main .text-\[9\.5px\] { font-size: 10px; }
 
 /* Chapter film: fades in over the photograph once it can play. People who
    ask for less motion keep the still frame. */
-.chapter-film { animation: filmIn 1.2s ease both; }
+.chapter-film { animation: filmIn 1.2s ease; }
 @keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chapter-film { display: none; } }
 
