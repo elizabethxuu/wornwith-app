@@ -10,6 +10,8 @@ import { ATTESTATION } from "../lib/passportRecord";
 import { loadable } from "../lib/loadable";
 
 // Every EU passport category and where it stands, downloaded when shown.
+// "Discover the world" section after the opening photo, downloaded when shown.
+const DiscoverWorld = loadable(() => import("../components/DiscoverWorld").then((m) => m.default), { loading: <div className="h-[60vh] bg-paper" /> });
 const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
 
@@ -236,6 +238,8 @@ export function ProductOverview({
         </div>
 
       </section>
+
+      <DiscoverWorld />
 
       <div ref={detailsRef} className="relative bg-paper px-5 py-6 max-w-[520px] mx-auto">
       <Eyebrow>{t("section_product")}</Eyebrow>
