@@ -556,3 +556,28 @@ main .text-\[11\.5px\] { font-size: 12px; }
 .chapter-film { animation: filmIn 1.2s ease both; }
 @keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chapter-film { display: none; } }
+
+/* One button system across the app: the dark (primary) action always comes
+   first, on the left or on top; the outlined (secondary) one follows. */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  transition: opacity 0.2s;
+}
+.btn-primary { background: rgb(var(--c-ink)); color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-ink)); }
+.btn-secondary { background: transparent; color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-ink) / 0.25); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.4; }
+.btn-primary svg, .btn-secondary svg { flex-shrink: 0; }

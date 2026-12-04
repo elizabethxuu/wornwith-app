@@ -76,7 +76,7 @@ export default function StoryCardRow() {
             {canShare && (
               <button
                 onClick={share}
-                className="rounded-full bg-ink text-cream px-5 py-2.5 font-sans text-[12px]"
+                className="btn-primary"
               >
                 {t("sc_share")}
               </button>
@@ -84,7 +84,7 @@ export default function StoryCardRow() {
             <a
               href={card.url}
               download="wornwith-story-card.png"
-              className="rounded-full border border-line px-5 py-2.5 font-sans text-[12px] text-ink text-center"
+              className="btn-secondary"
             >
               {t("sc_save")}
             </a>

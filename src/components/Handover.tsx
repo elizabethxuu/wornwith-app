@@ -69,7 +69,7 @@ export function HandoverRow() {
             </label>
           )}
           <p className="font-sans text-[10px] text-clay leading-relaxed">{t("handover_privacy")}</p>
-          <button type="submit" className="rounded-full bg-ink text-cream px-5 py-2.5 font-sans text-[12px]">{t("handover_submit")}</button>
+          <button type="submit" className="btn-primary">{t("handover_submit")}</button>
           {link && (
             <p className="font-sans text-[11px] text-clay break-all">
               {copied ? `${t("link_copied_confirmation")} ` : ""}
@@ -124,7 +124,7 @@ export function HandoverWelcome({ ready }: { ready: boolean }) {
             {t(h.stamps.length === 1 ? "handover_stamps_one" : "handover_stamps").replace("{n}", String(h.stamps.length))}
           </p>
         )}
-        <button onClick={begin} className="mt-10 self-center rounded-full bg-ink text-cream px-7 py-3 font-sans text-[13px]">{t("handover_begin")}</button>
+        <button onClick={begin} className="btn-primary mt-10 self-center px-7">{t("handover_begin")}</button>
         <button onClick={later} className="mt-3 self-center font-sans text-[12px] text-clay py-2 px-4">{t("handover_later")}</button>
       </div>
     </div>,

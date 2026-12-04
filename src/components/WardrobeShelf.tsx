@@ -316,11 +316,11 @@ export default function WardrobeShelf({
       {/* Add: snap a piece with AI, or write a memory. */}
       {mode === "none" ? (
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} className="flex items-center justify-center gap-2 rounded-full bg-ink text-paper py-3 font-sans text-[11px] uppercase tracking-[0.12em]">
+          <button type="button" onClick={() => fileRef.current?.click()} className="btn-primary px-2">
             <Camera size={14} strokeWidth={1.6} /> {c.snap}
             <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-[1px] text-[8.5px]"><Sparkles size={8} strokeWidth={2} />AI</span>
           </button>
-          <button type="button" onClick={() => setMode("write")} className="flex items-center justify-center gap-2 rounded-full border border-ink/25 text-ink py-3 font-sans text-[11px] uppercase tracking-[0.12em]">
+          <button type="button" onClick={() => setMode("write")} className="btn-secondary px-2">
             <PenLine size={14} strokeWidth={1.6} /> {c.write}
           </button>
         </div>
@@ -342,7 +342,7 @@ export default function WardrobeShelf({
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.name} aria-label={c.name} className={field} />
               <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={c.brand} aria-label={c.brand} className={field} />
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={mode === "write" ? t("memory_placeholder") : c.details} aria-label={c.details} className={field} />
-              <button type="button" onClick={save} disabled={!name.trim()} className="w-full mt-4 rounded-full bg-ink text-paper py-3 font-sans text-[11px] uppercase tracking-[0.14em] disabled:opacity-40">
+              <button type="button" onClick={save} disabled={!name.trim()} className="btn-primary w-full mt-4">
                 {c.save}
               </button>
               <div className="flex items-center justify-center gap-6 mt-3">
