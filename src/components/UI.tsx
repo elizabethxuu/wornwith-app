@@ -250,7 +250,7 @@ export function ExpandableCard({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="mt-3 rounded-2xl bg-cream overflow-hidden">
+    <div className="mt-3 border border-line rounded-card bg-paper overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}

@@ -516,6 +516,18 @@ body {
   .ask-word, .ask-wave-bar, .ask-card, .ask-chip { animation: none; }
 }
 
+/* Supply chain stops: a bold ring in each country's colour from the Journey
+   page (NZ teal, Italy gold, Portugal stone, Paris wine). */
+.chain-glow {
+  color: color-mix(in srgb, var(--glow) 85%, #2B2420);
+  background: #FFFFFF;
+  border: 2px solid var(--glow);
+}
+:root[data-theme="dark"] .chain-glow {
+  color: color-mix(in srgb, var(--glow) 80%, #FFFFFF);
+  background: #1C1815;
+}
+
 /* Next Chapter options: white frosted glass, like the Story card. */
 .glass-card {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.95) 0%, rgb(248 246 243 / 0.7) 100%);

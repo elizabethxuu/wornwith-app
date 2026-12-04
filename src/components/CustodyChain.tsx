@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sprout, Factory, Ship, Store } from "lucide-react";
+import { STOP_ACCENTS } from "../lib/mapFocus";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { SUPPLY_CHAIN, ATTESTATION, shortHex } from "../lib/passportRecord";
 import { checkChain, STAGE_UIDS, type ChainCheck } from "../lib/custodyChain";
@@ -123,7 +124,8 @@ export default function CustodyChain() {
               className="pop-in relative text-center"
             >
               <span
-                className={`relative w-11 h-11 mx-auto rounded-full flex items-center justify-center transition-colors duration-300 ${sel === i ? "bg-ink text-cream" : "bg-cream text-ink"}`}
+                className={`chain-glow relative w-11 h-11 mx-auto rounded-full flex items-center justify-center transition-transform ${sel === i ? "scale-110" : ""}`}
+                style={{ ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
               >
                 <Icon size={18} strokeWidth={1.25} />
                 {ok && (
@@ -147,7 +149,7 @@ export default function CustodyChain() {
       {s === null || sel === null ? (
         <p className="mt-3 text-center font-sans text-[11px] text-clay">{c.hint}</p>
       ) : (
-      <div key={sel} className="fade-up mt-3 rounded-2xl bg-cream px-4 py-3.5 font-sans text-[12px]">
+      <div key={sel} className="fade-up mt-3 rounded-2xl border border-line bg-paper px-4 py-3.5 font-sans text-[12px]">
         <p className="text-[12px] font-semibold text-ink">
           {t(s.stage as TranslationKey)} <span className="font-normal text-clay">· {s.place} · {s.code}</span>
         </p>
