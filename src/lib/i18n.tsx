@@ -128,6 +128,16 @@ export const dict = {
   search_hint_overview: { en: "overview passport coat cos details", fr: "apercu passeport manteau cos details", pt: "visao geral passaporte casaco cos detalhes" },
   hero_next: { en: "Next: Journey", fr: "Suivant : Parcours", pt: "Próximo: Jornada" },
   welcome_to: { en: "Welcome to", fr: "Bienvenue sur", pt: "Bem-vindo ao" },
+  dpp_what_lead: {
+    en: "A Digital Product Passport is your garment's record:",
+    fr: "Un passeport numérique de produit est la fiche de votre vêtement :",
+    pt: "Um passaporte digital de produto é o registo da sua peça:",
+  },
+  dpp_what_body: {
+    en: "what it's made of, where it's been, and how to care for it, repair it or pass it on. The EU will require one for clothing in the coming years.",
+    fr: "sa composition, son parcours, et comment l'entretenir, le réparer ou lui offrir une nouvelle vie. L'UE l'exigera pour les vêtements dans les années à venir.",
+    pt: "do que é feita, por onde passou, e como cuidar dela, repará-la ou passá-la adiante. A UE vai exigi-lo para o vestuário nos próximos anos.",
+  },
   what_is_this: { en: "What is this?", fr: "Qu'est-ce que c'est ?", pt: "O que é isto?" },
   dpp_explainer_short: {
     en: "Every garment sold in the EU will soon carry a Digital Product Passport. This is one designer's take on how it could feel.",
