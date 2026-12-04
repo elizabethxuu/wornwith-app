@@ -138,10 +138,10 @@ export default function CareCheck() {
         <div className="px-5 pb-5">
           <p className="font-sans text-[12px] text-clay leading-relaxed mt-1.5">{c.intro}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => cameraRef.current?.click()} className="flex items-center justify-center gap-2 rounded-full bg-ink text-paper py-2.5 px-2 font-sans text-[10.5px] uppercase tracking-[0.1em] whitespace-nowrap">
+            <button type="button" onClick={() => cameraRef.current?.click()} className="btn-primary px-2">
               <Camera size={14} strokeWidth={1.6} /> {c.take}
             </button>
-            <button type="button" onClick={() => libraryRef.current?.click()} className="flex items-center justify-center gap-2 rounded-full border border-ink/25 text-ink py-2.5 px-2 font-sans text-[10.5px] uppercase tracking-[0.1em] whitespace-nowrap">
+            <button type="button" onClick={() => libraryRef.current?.click()} className="btn-secondary px-2">
               <ImagePlus size={14} strokeWidth={1.6} /> {c.choose}
             </button>
           </div>

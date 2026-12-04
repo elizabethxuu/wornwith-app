@@ -53,7 +53,7 @@ export function CareReminders() {
       </ul>
       <button
         onClick={() => { downloadCareCalendar(text); setNote("rem_calendar_note"); }}
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink text-cream px-5 py-2.5 font-sans text-[12px]"
+        className="btn-primary mt-4"
       >
         <CalendarPlus size={14} strokeWidth={1.6} />
         {t("rem_add_calendar")}

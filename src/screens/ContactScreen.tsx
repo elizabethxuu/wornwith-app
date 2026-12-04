@@ -37,8 +37,8 @@ export function ContactScreen({ onBack }: { onBack: () => void }) {
           {CONTACT_EMAIL}
         </a>
         <div className="flex gap-2 mt-4">
-          <a href={`mailto:${CONTACT_EMAIL}`} className="rounded-full bg-ink text-cream px-5 py-2.5 font-sans text-[12px]">{t("contact_write")}</a>
-          <button onClick={copy} className="rounded-full border border-line px-5 py-2.5 font-sans text-[12px] text-ink">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="btn-primary">{t("contact_write")}</a>
+          <button onClick={copy} className="btn-secondary">
             {copied ? t("contact_copied") : t("contact_copy")}
           </button>
         </div>

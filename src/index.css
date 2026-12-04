@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  /* Accent inks that pass WCAG AA (4.5:1) on paper and cream. */
+  --c-sage-ink: 95 122 92;
+  --c-berry-ink: 142 61 82;
+  --c-tan-ink: 134 104 76;
   --c-cream: 251 249 246;
   --c-paper: 255 255 255;
   --c-ink: 43 38 34;
@@ -19,6 +23,10 @@
   --c-map2: 250 247 241;
 }
 :root[data-theme="dark"] {
+  /* The same accents, lifted so they read on the dark ground. */
+  --c-sage-ink: 157 181 150;
+  --c-berry-ink: 213 138 156;
+  --c-tan-ink: 201 169 138;
   --c-cream: 20 17 15;
   --c-paper: 28 25 23;
   --c-ink: 242 235 228;
@@ -550,9 +558,52 @@ body {
 main .text-\[10\.5px\],
 main .text-\[11px\],
 main .text-\[11\.5px\] { font-size: 12px; }
+/* No label anywhere in the content is smaller than 10px. */
+main .text-\[8px\],
+main .text-\[8\.5px\],
+main .text-\[9px\],
+main .text-\[9\.5px\] { font-size: 10px; }
 
 /* Chapter film: fades in over the photograph once it can play. People who
    ask for less motion keep the still frame. */
 .chapter-film { animation: filmIn 1.2s ease both; }
 @keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chapter-film { display: none; } }
+
+/* One button system across the app: the dark (primary) action always comes
+   first, on the left or on top; the outlined (secondary) one follows. */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  transition: opacity 0.2s;
+}
+.btn-primary { background: rgb(var(--c-ink)); color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-ink)); }
+.btn-secondary { background: transparent; color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-ink) / 0.25); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.4; }
+.btn-primary svg, .btn-secondary svg { flex-shrink: 0; }
+
+/* Accents hard-coded for the light page get a readable lift in dark mode. */
+:root[data-theme="dark"] .text-\[\#5F7A5C\],
+:root[data-theme="dark"] [style*="color: rgb(95, 122, 92)"] { color: rgb(var(--c-sage-ink)) !important; }
+:root[data-theme="dark"] .border-\[\#5F7A5C\]\/40 { border-color: rgb(var(--c-sage-ink) / 0.4); }
+:root[data-theme="dark"] .text-\[\#A94C63\],
+:root[data-theme="dark"] [style*="color: rgb(169, 76, 99)"] { color: rgb(var(--c-berry-ink)) !important; }
+:root[data-theme="dark"] .light-island .text-\[\#5F7A5C\],
+:root[data-theme="dark"] .light-island [style*="color: rgb(95, 122, 92)"] { color: #5F7A5C !important; }
+
+/* One visible focus ring for keyboard users, everywhere. */
+:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 2px; }
+.btn-primary:focus-visible { outline-offset: 3px; }

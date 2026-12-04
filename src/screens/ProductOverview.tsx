@@ -217,10 +217,10 @@ export function ProductOverview({
         altText={t("product_hero_alt")}
       />
       <div className="flex items-start justify-between gap-4">
-        <h2 className="font-display italic text-2xl text-ink leading-tight">
+        <h1 className="font-display italic text-2xl text-ink leading-tight">
           {t("product_name_l1")}
           <br />{t("product_name_l2")}
-        </h2>
+        </h1>
         {/* The ESPR signal, filling the space beside the name: a black
             pill that opens the signed record. "Ready", never "verified":
             ESPR is the regulation, not a verifier. */}

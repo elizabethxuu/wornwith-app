@@ -362,7 +362,7 @@ function OwnerStamps({ owned }: { owned: OwnerStamp[] }) {
           </div>
           <div className="flex items-center justify-end gap-3 pt-1">
             <button type="button" onClick={() => setAdding(false)} className="font-sans text-[12px] text-clay px-3 py-2">{t("cancel")}</button>
-            <button type="submit" disabled={!place.trim()} className="rounded-full bg-ink text-cream px-5 py-2.5 font-sans text-[12px] disabled:opacity-40">{t("owner_stamp_submit")}</button>
+            <button type="submit" disabled={!place.trim()} className="btn-primary">{t("owner_stamp_submit")}</button>
           </div>
         </form>
       )}

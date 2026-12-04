@@ -34,7 +34,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { faile
         <p className="font-sans text-[14px] text-clay max-w-xs leading-relaxed">{c.body}</p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-2 rounded-full bg-ink text-cream px-6 py-3 font-sans text-[13px] font-medium"
+          className="btn-primary mt-2"
         >
           {c.action}
         </button>
