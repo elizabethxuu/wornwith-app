@@ -198,7 +198,7 @@ export const dict = {
   // textile passport rules aren't in force yet: say ready, not verified.
   espr_verification_label: { en: "EU DPP Pilot", fr: "Pilote DPP UE", pt: "Piloto DPP UE" },
   espr_row_label: { en: "Regulation", fr: "Réglementation", pt: "Regulamentação" },
-  espr_row_value: { en: "EU ESPR (2024/1781) · textile rules pending", fr: "ESPR UE (2024/1781) · règles textiles à venir", pt: "ESPR UE (2024/1781) · regras têxteis pendentes" },
+  espr_row_value: { en: "EU ESPR (2024/1781)", fr: "ESPR UE (2024/1781)", pt: "ESPR UE (2024/1781)" },
   stored_ledger: { en: "Stored on secure digital ledger", fr: "Stocké sur un registre numérique sécurisé", pt: "Armazenado em registro digital seguro" },
   passport_id_label: { en: "Passport ID", fr: "ID du Passeport", pt: "ID do Passaporte" },
   display_code_label: { en: "Display code", fr: "Code d'affichage", pt: "Código de exibição" },
