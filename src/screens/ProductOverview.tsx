@@ -132,18 +132,15 @@ export function ProductOverview({
         <div className="relative flex-1 min-h-0 overflow-hidden bg-[#E9E0D5]">
           <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-stretch gap-2">
           <p
-            className="light-island lux-rise mx-auto max-w-md w-full px-5 py-[clamp(0.6rem,2dvh,1rem)] text-center font-display italic text-[clamp(0.95rem,2.4dvh,1.15rem)] leading-snug text-ink text-balance border border-white/60 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_30px_-12px_rgba(43,38,34,0.25)]"
+            className="light-island lux-rise mx-auto max-w-md w-full [@media(min-width:768px)_and_(max-aspect-ratio:17/9)]:ml-[2%] [@media(min-width:768px)_and_(max-aspect-ratio:17/9)]:max-w-[22rem] px-5 py-[clamp(0.6rem,2dvh,1rem)] text-center font-display italic text-[clamp(0.95rem,2.4dvh,1.15rem)] leading-snug text-ink text-balance border border-white/60 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_30px_-12px_rgba(43,38,34,0.25)]"
             style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.28) 55%, rgba(255,255,255,0.46) 100%)", "--lux-s": "0.1s" } as React.CSSProperties}
           >
             {t("hero_caption")}
           </p>
           </div>
         {/* Lead with the full-length shot, so the opening shows the coat
-            itself. On wide screens the whole figure stays in frame, set
-            over a soft, blurred wash of the same photo. */}
-        <div aria-hidden="true" className="absolute inset-0 hidden md:block">
-          <img src="/images/product-hero-2.webp" alt="" className="w-full h-full object-cover scale-110 blur-2xl opacity-80" />
-        </div>
+            itself. Wide screens use a version with the satin extended,
+            crisp, out to both edges. */}
         <div aria-hidden="true" className="absolute inset-0 lux-kenburns">
           {/* Wide screens get a version with the studio backdrop extended to
               the sides and above her, so the photo fills the screen and her
