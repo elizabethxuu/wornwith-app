@@ -256,6 +256,11 @@ export function ProductOverview({
         {t("tagline_coat")}
       </p>
 
+      {/* What a Digital Product Passport is, in one line, before the details. */}
+      <p className="font-sans text-[13px] text-ink/80 leading-relaxed border-l-2 border-[#8E3D52]/30 pl-3 mb-6">
+        <span className="font-medium text-ink">{t("dpp_what_lead")}</span> {t("dpp_what_body")}
+      </p>
+
       {/* Static editorial heading, never animates, always visible */}
       <p
         className="font-sans text-[13px] uppercase font-medium mb-2"
