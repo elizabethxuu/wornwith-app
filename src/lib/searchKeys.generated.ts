@@ -10,8 +10,6 @@ export const SEARCH_KEYS: Record<number, TranslationKey[]> = {
     "dpp_explainer_short",
     "dpp_record_pending",
     "dpp_verified",
-    "dpp_what_body",
-    "dpp_what_lead",
     "espr_badge_caption",
     "espr_verification_label",
     "excellent",

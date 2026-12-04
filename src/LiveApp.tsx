@@ -15,6 +15,8 @@ import { useNowPlaying } from "./lib/nowPlaying";
 import { loadable } from "./lib/loadable";
 
 // The soundtrack pill, downloaded the first time something plays.
+// The EU DPP Pilot page, downloaded when opened.
+const DppPilotScreen = loadable(() => import("./screens/DppPilotScreen").then((m) => m.default));
 const NowPlaying = loadable(() => import("./components/NowPlaying").then((m) => m.default));
 import {
   SkeletonLoader,
@@ -130,6 +132,12 @@ export default function LiveApp() {
   const fromHistory = useRef(false);
   const indexRef = useRef(index);
   indexRef.current = index;
+  // Any screen can open an info page (the Overview badge opens the pilot page).
+  useEffect(() => {
+    const open = (e: Event) => setLegalPage((e as CustomEvent<LegalPage>).detail);
+    window.addEventListener("wwc:open-page", open);
+    return () => window.removeEventListener("wwc:open-page", open);
+  }, []);
   const legalRef = useRef(legalPage);
   legalRef.current = legalPage;
   const firstPlace = useRef(true);
@@ -327,6 +335,8 @@ export default function LiveApp() {
             <ReleaseNotesScreen onBack={() => setLegalPage("none")} />
           ) : legalPage === "about-passport" ? (
             <AboutPassportScreen onBack={() => setLegalPage("none")} />
+          ) : legalPage === "dpp-pilot" ? (
+            <DppPilotScreen onBack={() => setLegalPage("none")} />
           ) : legalPage === "contact" ? (
             <ContactScreen onBack={() => setLegalPage("none")} />
           ) : (
