@@ -251,11 +251,11 @@ export function ProductOverview({
           <br />{t("product_name_l2")}
         </h1>
         {/* The ESPR signal, filling the space beside the name: a black
-            pill that opens the signed record. "Ready", never "verified":
+            pill that opens the EU DPP Pilot page. "Pilot", never "verified":
             ESPR is the regulation, not a verifier. */}
         <button
-          onClick={(e) => { e.stopPropagation(); setShowVerificationInfo(true); }}
-          aria-label={t("espr_verification_label")}
+          onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("wwc:open-page", { detail: "dpp-pilot" })); }}
+          aria-label={`${t("espr_verification_label")}, ${t("espr_badge_caption")}`}
           className="shrink-0 mt-1 flex flex-col items-center gap-1.5"
         >
           <span className="flex items-center gap-1.5 bg-ink text-cream rounded-full pl-2.5 pr-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] transition-opacity duration-200 hover:opacity-85">
@@ -268,10 +268,6 @@ export function ProductOverview({
         {t("tagline_coat")}
       </p>
 
-      {/* What a Digital Product Passport is, in one line, before the details. */}
-      <p className="font-sans text-[13px] text-ink/80 leading-relaxed border-l-2 border-[#8E3D52]/30 pl-3 mb-6">
-        <span className="font-medium text-ink">{t("dpp_what_lead")}</span> {t("dpp_what_body")}
-      </p>
 
       {/* Static editorial heading, never animates, always visible */}
       <p

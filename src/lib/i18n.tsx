@@ -203,7 +203,7 @@ export const dict = {
   },
   verified_passport: { en: "Digital Passport", fr: "Passeport numérique", pt: "Passaporte digital" },
   show_on_map: { en: "show on map", fr: "voir sur la carte", pt: "ver no mapa" },
-  espr_badge_caption: { en: "View record", fr: "Voir le dossier", pt: "Ver registro" },
+  espr_badge_caption: { en: "About the pilot", fr: "Le pilote", pt: "Sobre o piloto" },
   // ESPR is the EU regulation, not a body that verifies anything, and the
   // textile passport rules aren't in force yet: say ready, not verified.
   espr_verification_label: { en: "EU DPP Pilot", fr: "Pilote DPP UE", pt: "Piloto DPP UE" },
@@ -1194,6 +1194,7 @@ export const dict = {
 
   footer_accessibility: { en: "Accessibility", fr: "Accessibilité", pt: "Acessibilidade" },
   footer_release_notes: { en: "Release Notes", fr: "Notes de Version", pt: "Notas de Versão" },
+  footer_dpp_pilot: { en: "EU DPP Pilot", fr: "Pilote PNP de l'UE", pt: "Piloto PDP da UE" },
   footer_about_passport: { en: "About this Passport", fr: "À propos de ce Passeport", pt: "Sobre este Passaporte" },
 
   about_passport_eyebrow: { en: "About this Passport", fr: "À propos de ce Passeport", pt: "Sobre este Passaporte" },
