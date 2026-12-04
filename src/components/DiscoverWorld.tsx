@@ -15,10 +15,24 @@ const COPY = {
     title: "Discover the world of Worn With Care",
     sub: "Where the wool begins, the hands that shape it, and the life it goes on to live.",
     wool: { label: "The wool", line: "70% recycled wool, first grown on the Canterbury Plains.", cta: "Its journey", to: 2 },
-    cards: [
-      { alt: "Mother-of-pearl buttons being set by hand on black wool", label: "The details", line: "Small things, done slowly, so it outlasts the season.", cta: "How to care for it", to: 4 },
-      { alt: "A tailor's hands stitching the collar of the black wool coat", label: "The atelier", line: "Cut and sewn by hand in Porto, Portugal.", cta: "Who made it", to: 3 },
-      { alt: "A model walking in the black wool coat through a grand stone hall", label: "The walk", line: "Made to move, and to be worn again and again.", cta: "Your wardrobe", to: 9 },
+    tabs: ["The collection", "Savoir-faire"],
+    rows: [
+      {
+        caption: "The coat, imagined on the runway.",
+        cards: [
+          { src: "/images/world/bloom.webp", alt: "A model in the black wool coat with mint fabric flowers on the collar and a petal bonnet, on a palazzo runway", label: "The bloom", line: "Flowers cut from the coat's own offcuts, so nothing goes to waste.", cta: "Its next chapter", to: 6 },
+          { src: "/images/world/runway.webp", alt: "A model walking in the black wool coat through a grand stone hall", label: "The walk", line: "Made to move, and to be worn again and again.", cta: "Your wardrobe", to: 9 },
+          { src: "/images/world/pearl.webp", alt: "Mother-of-pearl buttons being set by hand on black wool", label: "The details", line: "Small things, done slowly, so it outlasts the season.", cta: "How to care for it", to: 4 },
+        ],
+      },
+      {
+        caption: "The making of a flower, from the coat's own offcuts.",
+        cards: [
+          { src: "/images/world/petal.webp", alt: "Hands shaping a blush silk petal with a warm ball tool", label: "The petal", line: "Each petal curled by hand with a warm iron.", cta: "Who made it", to: 3 },
+          { src: "/images/world/atelier.webp", alt: "A tailor's hands stitching the collar of the black wool coat", label: "The atelier", line: "Cut and sewn by hand in Porto, Portugal.", cta: "Who made it", to: 3 },
+          { src: "/images/world/offcuts.webp", alt: "Petals cut from black wool offcuts and silk, sorted into wooden trays beside petal presses", label: "The offcuts", line: "Leftover wool, cut into flowers instead of thrown away.", cta: "Its footprint", to: 5 },
+        ],
+      },
     ],
     open: "Show details",
     close: "Hide details",
@@ -28,10 +42,24 @@ const COPY = {
     title: "Découvrez l'univers de Worn With Care",
     sub: "Là où naît la laine, les mains qui la façonnent, et la vie qu'elle mène ensuite.",
     wool: { label: "La laine", line: "70 % de laine recyclée, née dans les plaines de Canterbury.", cta: "Son parcours", to: 2 },
-    cards: [
-      { alt: "Des boutons en nacre posés à la main sur de la laine noire", label: "Les détails", line: "Les petites choses, faites lentement, pour durer au-delà d'une saison.", cta: "En prendre soin", to: 4 },
-      { alt: "Les mains d'un tailleur cousant le col du manteau en laine noire", label: "L'atelier", line: "Coupé et cousu à la main à Porto, au Portugal.", cta: "Qui l'a fait", to: 3 },
-      { alt: "Un mannequin marchant dans le manteau en laine noire dans une grande salle en pierre", label: "La marche", line: "Fait pour bouger, et pour être porté encore et encore.", cta: "Votre garde-robe", to: 9 },
+    tabs: ["La collection", "Savoir-faire"],
+    rows: [
+      {
+        caption: "Le manteau, imaginé sur le défilé.",
+        cards: [
+          { src: "/images/world/bloom.webp", alt: "Un mannequin dans le manteau en laine noire, fleurs de tissu menthe au col et bonnet de pétales, sur un défilé dans un palais", label: "La floraison", line: "Des fleurs taillées dans les chutes du manteau : rien ne se perd.", cta: "Sa prochaine vie", to: 6 },
+          { src: "/images/world/runway.webp", alt: "Un mannequin marchant dans le manteau en laine noire dans une grande salle en pierre", label: "La marche", line: "Fait pour bouger, et pour être porté encore et encore.", cta: "Votre garde-robe", to: 9 },
+          { src: "/images/world/pearl.webp", alt: "Des boutons en nacre posés à la main sur de la laine noire", label: "Les détails", line: "Les petites choses, faites lentement, pour durer au-delà d'une saison.", cta: "En prendre soin", to: 4 },
+        ],
+      },
+      {
+        caption: "La fabrication d'une fleur, à partir des chutes du manteau.",
+        cards: [
+          { src: "/images/world/petal.webp", alt: "Des mains façonnant un pétale de soie rose poudré avec un outil boule chauffé", label: "Le pétale", line: "Chaque pétale bombé à la main avec un fer chaud.", cta: "Qui l'a fait", to: 3 },
+          { src: "/images/world/atelier.webp", alt: "Les mains d'un tailleur cousant le col du manteau en laine noire", label: "L'atelier", line: "Coupé et cousu à la main à Porto, au Portugal.", cta: "Qui l'a fait", to: 3 },
+          { src: "/images/world/offcuts.webp", alt: "Des pétales taillés dans des chutes de laine noire et de soie, rangés dans des plateaux en bois près de presses", label: "Les chutes", line: "La laine restante, taillée en fleurs plutôt que jetée.", cta: "Son empreinte", to: 5 },
+        ],
+      },
     ],
     open: "Voir les détails",
     close: "Masquer les détails",
@@ -41,10 +69,24 @@ const COPY = {
     title: "Descubra o mundo da Worn With Care",
     sub: "Onde a lã começa, as mãos que lhe dão forma e a vida que vai viver.",
     wool: { label: "A lã", line: "70% de lã reciclada, nascida nas planícies de Canterbury.", cta: "O percurso", to: 2 },
-    cards: [
-      { alt: "Botões de madrepérola a serem colocados à mão em lã preta", label: "Os detalhes", line: "As pequenas coisas, feitas devagar, para durar além da estação.", cta: "Como cuidar", to: 4 },
-      { alt: "As mãos de um alfaiate a coser a gola do casaco de lã preta", label: "O ateliê", line: "Cortado e cosido à mão no Porto, Portugal.", cta: "Quem o fez", to: 3 },
-      { alt: "Uma modelo a caminhar com o casaco de lã preta num grande salão de pedra", label: "O andar", line: "Feito para se mover, e para ser usado vezes sem conta.", cta: "O seu guarda-roupa", to: 9 },
+    tabs: ["A coleção", "Savoir-faire"],
+    rows: [
+      {
+        caption: "O casaco, imaginado na passerelle.",
+        cards: [
+          { src: "/images/world/bloom.webp", alt: "Uma modelo com o casaco de lã preta, flores de tecido menta na gola e um gorro de pétalas, numa passerelle num palácio", label: "A flor", line: "Flores cortadas dos retalhos do próprio casaco: nada se perde.", cta: "O próximo capítulo", to: 6 },
+          { src: "/images/world/runway.webp", alt: "Uma modelo a caminhar com o casaco de lã preta num grande salão de pedra", label: "O andar", line: "Feito para se mover, e para ser usado vezes sem conta.", cta: "O seu guarda-roupa", to: 9 },
+          { src: "/images/world/pearl.webp", alt: "Botões de madrepérola a serem colocados à mão em lã preta", label: "Os detalhes", line: "As pequenas coisas, feitas devagar, para durar além da estação.", cta: "Como cuidar", to: 4 },
+        ],
+      },
+      {
+        caption: "A criação de uma flor, a partir dos retalhos do casaco.",
+        cards: [
+          { src: "/images/world/petal.webp", alt: "Mãos a moldar uma pétala de seda rosa com uma ferramenta de bola aquecida", label: "A pétala", line: "Cada pétala curvada à mão com um ferro quente.", cta: "Quem o fez", to: 3 },
+          { src: "/images/world/atelier.webp", alt: "As mãos de um alfaiate a coser a gola do casaco de lã preta", label: "O ateliê", line: "Cortado e cosido à mão no Porto, Portugal.", cta: "Quem o fez", to: 3 },
+          { src: "/images/world/offcuts.webp", alt: "Pétalas cortadas de retalhos de lã preta e seda, em tabuleiros de madeira junto a prensas", label: "Os retalhos", line: "A lã que sobra, cortada em flores em vez de deitada fora.", cta: "A pegada", to: 5 },
+        ],
+      },
     ],
     open: "Ver detalhes",
     close: "Ocultar detalhes",
@@ -52,12 +94,13 @@ const COPY = {
   },
 } as const;
 
-const CARD_SRC = ["/images/world/pearl.webp", "/images/world/atelier.webp", "/images/world/runway.webp"];
 
 export default function DiscoverWorld() {
   const { lang } = useLanguage();
   const c = COPY[lang];
   const [open, setOpen] = useState<number | null>(null);
+  const [tab, setTab] = useState(0);
+  const row = c.rows[tab];
 
   const plus = (i: number, label: string) => (
     <button
@@ -104,13 +147,28 @@ export default function DiscoverWorld() {
         </div>
       </div>
 
-      {/* Three pictures from the show, side by side on wide screens, a swipeable row on phones. */}
-      <div className="mt-3 md:mt-6 mx-auto max-w-[1280px] md:px-6">
+      {/* Two rows of three, like a show's collection and savoir-faire pages. */}
+      <div className="mt-10 md:mt-14 mx-auto max-w-[1280px] md:px-6">
+        <div role="tablist" aria-label={c.title} className="flex justify-center gap-7 mb-6">
+          {c.tabs.map((name, i) => (
+            <button
+              key={name}
+              role="tab"
+              type="button"
+              aria-selected={tab === i}
+              onClick={(e) => { e.stopPropagation(); setTab(i); setOpen(null); }}
+              className={`min-h-[44px] font-sans text-[12px] uppercase tracking-[0.16em] underline-offset-[6px] transition-colors ${tab === i ? "text-ink underline decoration-1" : "text-clay hover:text-ink"}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div key={tab} role="tabpanel" aria-label={c.tabs[tab]} className="fade-up">
         <ul className="flex md:grid md:grid-cols-3 gap-3 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-5 md:px-0 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {c.cards.map((card, i) => (
+          {row.cards.map((card, i) => (
             <li key={card.label} className="snap-center shrink-0 w-[78%] md:w-auto">
               <div className="relative overflow-hidden aspect-[3/4] bg-[#2B2622]">
-                <img src={CARD_SRC[i]} alt={card.alt} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+                <img src={card.src} alt={card.alt} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
                 {plus(i + 1, card.label)}
                 {detail(i + 1, card.line, card.cta, card.to)}
               </div>
@@ -118,7 +176,9 @@ export default function DiscoverWorld() {
             </li>
           ))}
         </ul>
-        <p className="px-5 md:px-0 mt-4 font-sans text-[11px] text-clay">{c.note}</p>
+        </div>
+        <p className="px-5 md:px-0 mt-3 font-display italic text-[16px] text-ink">{row.caption}</p>
+        <p className="px-5 md:px-0 mt-2 font-sans text-[11px] text-clay">{c.note}</p>
       </div>
     </section>
   );
