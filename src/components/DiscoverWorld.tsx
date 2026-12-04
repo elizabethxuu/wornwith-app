@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, Play, Pause } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
-// "Discover the world of Worn With Care": the section right after the opening
+// "Discover Worn With Care": the section right after the opening
 // photograph. One wide still life (the wool, where it begins), then three
 // editorial pictures in the spirit of a métiers d'art show. Each picture has a
 // + that reveals a short line and a way into the right chapter. Loaded with
@@ -84,9 +84,9 @@ const go = (chapter: number) => window.dispatchEvent(new CustomEvent("wwc:go", {
 
 const COPY = {
   en: {
-    title: "Discover the world of Worn With Care",
+    title: "Discover Worn With Care",
     sub: "Where the wool begins, the hands that shape it, and the life it goes on to live.",
-    wool: { label: "The wool", line: "70% recycled wool, first grown on the Canterbury Plains.", cta: "Its journey", to: 2 },
+    wool: { label: "The story", line: "From a Canterbury fleece to your wardrobe: the people and places behind the coat.", cta: "Read its story", to: 7 },
     film: ["Play the film", "Pause the film"],
     tabs: ["How it's worn", "How it's made"],
     rows: [
@@ -112,9 +112,9 @@ const COPY = {
     note: "Pictures imagined for this prototype.",
   },
   fr: {
-    title: "Découvrez l'univers de Worn With Care",
+    title: "Découvrez Worn With Care",
     sub: "Là où naît la laine, les mains qui la façonnent, et la vie qu'elle mène ensuite.",
-    wool: { label: "La laine", line: "70 % de laine recyclée, née dans les plaines de Canterbury.", cta: "Son parcours", to: 2 },
+    wool: { label: "L'histoire", line: "D'une toison de Canterbury à votre garde-robe : les personnes et les lieux derrière le manteau.", cta: "Lire son histoire", to: 7 },
     film: ["Lire le film", "Mettre le film en pause"],
     tabs: ["Comment il se porte", "Comment il est fait"],
     rows: [
@@ -140,9 +140,9 @@ const COPY = {
     note: "Images imaginées pour ce prototype.",
   },
   pt: {
-    title: "Descubra o mundo da Worn With Care",
+    title: "Descubra a Worn With Care",
     sub: "Onde a lã começa, as mãos que lhe dão forma e a vida que vai viver.",
-    wool: { label: "A lã", line: "70% de lã reciclada, nascida nas planícies de Canterbury.", cta: "O percurso", to: 2 },
+    wool: { label: "A história", line: "De um velo de Canterbury ao seu guarda-roupa: as pessoas e os lugares por trás do casaco.", cta: "Ler a história", to: 7 },
     film: ["Reproduzir o filme", "Pausar o filme"],
     tabs: ["Como se usa", "Como é feito"],
     rows: [
