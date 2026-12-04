@@ -84,26 +84,41 @@ export function ProductOverview({
   const euLang = lang === "fr" ? "fra" : lang === "pt" ? "por" : "eng";
   const ext = (href: string, label: string, title: string) => (
     <a key={label} href={href} target="_blank" rel="noopener noreferrer" title={title}
-       className="underline decoration-ink/25 underline-offset-[3px] hover:decoration-ink">
-      {label}<span className="sr-only"> ({t("opens_new_tab")})</span>
+       className="inline-flex items-center gap-1 min-h-[24px] hover:opacity-70 transition-opacity">
+      {label}
+      <span aria-hidden="true" className="text-[11px] text-clay">↗</span>
+      <span className="sr-only">, {t("opens_new_tab")}</span>
     </a>
   );
-  const certs = (
-    <>
-      {ext("https://textileexchange.org/responsible-wool-standard/", "RWS", "Responsible Wool Standard")}
-      {" · "}
-      {ext("https://textileexchange.org/recycled-claim-global-recycled-standard/", "GRS", "Global Recycled Standard")}
-    </>
-  );
-  const regulation = ext(`https://eur-lex.europa.eu/eli/reg/2024/1781/oj/${euLang}`, t("espr_row_value"), "Regulation (EU) 2024/1781, EUR-Lex");
-  const rows: [string, ReactNode][] = [
-    [t("material"), t("material_value")],
+  const specs: [string, ReactNode][] = [
+    [t("spec_made_of"), t("material_value")],
     [t("made_in"), t("made_in_value")],
-    [t("certified"), certs],
-    [t("espr_row_label"), regulation],
-    [t("lifespan"), t("lifespan_value")],
-    [t("repairability"), "8.5 / 10"],
+    [t("spec_lasts"), t("lifespan_value")],
+    [t("spec_repair"), t("spec_repair_value")],
+    [t("spec_certified"), (
+      <span className="flex flex-col">
+        {ext("https://textileexchange.org/responsible-wool-standard/", t("spec_cert_rws"), "Responsible Wool Standard (RWS)")}
+        {ext("https://textileexchange.org/recycled-claim-global-recycled-standard/", t("spec_cert_grs"), "Global Recycled Standard (GRS)")}
+      </span>
+    )],
+    [t("spec_follows"), ext(`https://eur-lex.europa.eu/eli/reg/2024/1781/oj/${euLang}`, t("spec_espr_value"), "Regulation (EU) 2024/1781 on ecodesign, EUR-Lex")],
   ];
+  const own = loadOwnershipRecord();
+  const mine: [string, ReactNode][] = [
+    [t("spec_yours_since"), t("owned_since_date")],
+    [t("spec_worn"), t("spec_worn_value").replace("{n}", String(own.wearCount || GARMENT.timesWorn).replace("~", ""))],
+    [t("condition"), own.condition || t("excellent")],
+  ];
+  const factGrid = (items: [string, ReactNode][], cols: string) => (
+    <dl className={`grid ${cols} gap-x-6 gap-y-5`}>
+      {items.map(([k, v]) => (
+        <div key={k}>
+          <dt className="font-sans text-[11px] text-clay">{k}</dt>
+          <dd className="mt-0.5 font-sans text-[15px] leading-snug text-ink">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <ChapterColorProvider color="#2B2622">
     <div className="h-full fade-up">
@@ -330,21 +345,10 @@ export function ProductOverview({
         </button>
       </div>
 
-      <div className="divide-y divide-line border-y border-line">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between py-2 font-sans text-[12px]">
-            <span className="text-clay">{k}</span>
-            <span className="text-ink font-medium text-right">{v}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4">
+      <div className="pt-2">{factGrid(specs, "grid-cols-2")}</div>
+      <div className="mt-9">
         <Eyebrow>{t("your_garment")}</Eyebrow>
-        <div className="mt-2 space-y-1.5 font-sans text-[12px]">
-          <div className="flex justify-between"><span className="text-clay">{t("owned_since")}</span><span className="text-ink">{t("owned_since_date")}</span></div>
-          <div className="flex justify-between"><span className="text-clay">{t("times_worn")}</span><span className="text-ink">{loadOwnershipRecord().wearCount || GARMENT.timesWorn}</span></div>
-          <div className="flex justify-between"><span className="text-clay">{t("condition")}</span><span className="text-ink font-medium">{loadOwnershipRecord().condition || t("excellent")}</span></div>
-        </div>
+        <div className="mt-3">{factGrid(mine, "grid-cols-3")}</div>
       </div>
 
       <PassportDataSheet />
