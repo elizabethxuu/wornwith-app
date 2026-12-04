@@ -27,6 +27,7 @@ export const SEARCH_KEYS: Record<number, TranslationKey[]> = {
     "made_in_value",
     "material",
     "material_value",
+    "opens_new_tab",
     "owned_since",
     "owned_since_date",
     "pdf_error_label",

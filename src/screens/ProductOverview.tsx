@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import * as ambient from "../lib/ambient";
 import { Eyebrow, VerificationInfoPanel, ShareSheet, ProductHero } from "../components/UI";
 import { ChapterColorProvider } from "../lib/chapterColor";
@@ -19,7 +19,7 @@ export function ProductOverview({
   onExploreJourney,
   intro = false,
 }: { onExploreJourney?: () => void; intro?: boolean } = {}) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [ctaFading, setCtaFading] = useState(false);
   const [showVerificationInfo, setShowVerificationInfo] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -79,11 +79,28 @@ export function ProductOverview({
   // than looping.
   const craftedWashActive = craftedMounted && !craftedReducedMotion;
 
-  const rows = [
+  // Certifications and the regulation link to their official sources:
+  // Textile Exchange owns RWS and GRS; the regulation is on EUR-Lex.
+  const euLang = lang === "fr" ? "fra" : lang === "pt" ? "por" : "eng";
+  const ext = (href: string, label: string, title: string) => (
+    <a key={label} href={href} target="_blank" rel="noopener noreferrer" title={title}
+       className="underline decoration-ink/25 underline-offset-[3px] hover:decoration-ink">
+      {label}<span className="sr-only"> ({t("opens_new_tab")})</span>
+    </a>
+  );
+  const certs = (
+    <>
+      {ext("https://textileexchange.org/responsible-wool-standard/", "RWS", "Responsible Wool Standard")}
+      {" · "}
+      {ext("https://textileexchange.org/recycled-claim-global-recycled-standard/", "GRS", "Global Recycled Standard")}
+    </>
+  );
+  const regulation = ext(`https://eur-lex.europa.eu/eli/reg/2024/1781/oj/${euLang}`, t("espr_row_value"), "Regulation (EU) 2024/1781, EUR-Lex");
+  const rows: [string, ReactNode][] = [
     [t("material"), t("material_value")],
     [t("made_in"), t("made_in_value")],
-    [t("certified"), GARMENT.certified],
-    [t("espr_row_label"), t("espr_row_value")],
+    [t("certified"), certs],
+    [t("espr_row_label"), regulation],
     [t("lifespan"), t("lifespan_value")],
     [t("repairability"), "8.5 / 10"],
   ];
