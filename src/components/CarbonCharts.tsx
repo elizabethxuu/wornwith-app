@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 import { loadOwnershipRecord } from "../lib/persistence";
@@ -91,6 +92,18 @@ export default function CarbonCharts() {
   const wears = Number(String(loadOwnershipRecord().wearCount || GARMENT.timesWorn).replace(/[^\d]/g, "")) || 18;
   const perWear = Math.round((total / wears) * 100) / 100;
 
+  // The ring draws itself slice by slice and the bars rise when the cards
+  // come into view; with reduced motion they simply appear.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShown(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // Ring geometry: a thick ring with hairline gaps between slices.
   const R = 70, W = 26, C = 2 * Math.PI * R, GAP = 1.6;
   let offset = 0;
@@ -104,7 +117,7 @@ export default function CarbonCharts() {
   const summary = `${c.ringTitle}: ${slices.map((s) => `${c.names[s.key]} ${fmt(s.kg, lang)} kg`).join(", ")}. ${c.totalLabel} ${fmt(total, lang)} ${c.total}.`;
 
   return (
-    <div className="mt-8 space-y-4">
+    <div ref={rootRef} className="mt-5 mb-8 space-y-4">
       {/* Widget 1: the ring */}
       <section className="glass-card rounded-[26px] p-5 md:p-7" aria-labelledby="carbon-ring-title" style={{ transform: "none" }}>
         <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-clay">{c.ringEyebrow}</p>
@@ -114,8 +127,15 @@ export default function CarbonCharts() {
         <div className="mt-5 flex flex-col md:flex-row md:items-center gap-6">
           <div className="relative mx-auto md:mx-0 w-[210px] h-[210px] shrink-0">
             <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img" aria-label={summary}>
-              {arcs.map((a) => (
-                <circle key={a.key} cx="100" cy="100" r={R} fill="none" stroke={a.color} strokeWidth={W} strokeDasharray={a.dash} strokeDashoffset={a.off} />
+              {arcs.map((a, i) => (
+                <circle
+                  key={a.key}
+                  cx="100" cy="100" r={R} fill="none" stroke={a.color} strokeWidth={W}
+                  strokeDasharray={shown ? a.dash : `0 ${C}`}
+                  strokeDashoffset={a.off}
+                  style={{ transition: `stroke-dasharray 700ms cubic-bezier(0.22,0.61,0.36,1) ${150 + i * 160}ms` }}
+                  className="motion-reduce:!transition-none"
+                />
               ))}
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -151,7 +171,7 @@ export default function CarbonCharts() {
               ].map((b) => (
                 <div key={b.label} className="flex flex-col items-center w-[84px] h-full justify-end">
                   <p className="font-sans text-[13px] tabular-nums text-ink mb-1.5">{fmt(b.kg, lang)} kg</p>
-                  <div className="w-full rounded-t-[3px]" style={{ height: `${(b.kg / typical) * 82}%`, background: b.color }} role="img" aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`} />
+                  <div className="w-full rounded-t-[3px]" style={{ height: shown ? `${(b.kg / typical) * 82}%` : "0%", background: b.color, transition: `height 900ms cubic-bezier(0.22,0.61,0.36,1) ${b.kg === typical ? 200 : 450}ms` }} role="img" aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`} />
                 </div>
               ))}
             </div>
