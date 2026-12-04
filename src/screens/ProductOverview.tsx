@@ -12,6 +12,8 @@ import { loadable } from "../lib/loadable";
 // Every EU passport category and where it stands, downloaded when shown.
 // "Discover the world" section after the opening photo, downloaded when shown.
 const DiscoverWorld = loadable(() => import("../components/DiscoverWorld").then((m) => m.default), { loading: <div className="h-[60vh] bg-paper" /> });
+// The standards behind the coat, drawn as quiet badges (loaded with the page's lower half).
+const Standards = loadable(() => import("../components/Standards").then((m) => m.default), { loading: <div className="h-[520px]" /> });
 const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
 
@@ -401,6 +403,7 @@ export function ProductOverview({
       <p className="font-sans text-[9px] uppercase tracking-[0.2em] text-clay mt-3 mb-2">{t("welcome_by")}</p>
       <VerificationInfoPanel open={showVerificationInfo} onClose={() => setShowVerificationInfo(false)} />
       </div>
+      <Standards />
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
     </ChapterColorProvider>
