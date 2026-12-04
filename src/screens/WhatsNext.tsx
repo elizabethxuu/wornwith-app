@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Eyebrow, Card, EmptyState } from "../components/UI";
 import { useLanguage } from "../lib/i18n";
+import { loadable } from "../lib/loadable";
 import { ChevronLeft, ShoppingBag, Recycle, Wrench, Repeat, MapPinOff } from "lucide-react";
 
+
+// One coat, many lives: the thread and the per-wear slider, loaded with the chapter.
+const LifeThread = loadable(() => import("../components/LifeThread").then((m) => m.default), { loading: <div className="h-[420px] mb-5" /> });
 
 /* 9: WHAT'S NEXT */
 export function WhatsNext() {
@@ -110,6 +114,7 @@ export function WhatsNext() {
         {t("ready_pass_on")}
       </h2>
       <p className="font-sans text-[11px] text-clay mt-1 mb-5">{t("choose_next")}</p>
+      <LifeThread />
       <div className="space-y-2.5">
         {options.map((o) =>
           o.searchTerm ? (

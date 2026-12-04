@@ -619,3 +619,17 @@ main .text-\[9\.5px\] { font-size: 10px; }
 .hero-mark img { animation: heroMarkIn 1.6s ease 0.9s both; }
 @keyframes heroMarkIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hero-mark img { animation: none; } }
+
+/* Next Chapter: the future thread drifts along, the next owner's knot breathes. */
+.thread-flow { animation: threadFlow 2.4s linear infinite; }
+@keyframes threadFlow { to { stroke-dashoffset: -16; } }
+.thread-pulse { animation: threadPulse 2.6s ease-in-out infinite; }
+@keyframes threadPulse { 0%, 100% { transform: scale(0.8); opacity: 0.1; } 50% { transform: scale(1.25); opacity: 0.28; } }
+@media (prefers-reduced-motion: reduce) { .thread-flow, .thread-pulse { animation: none; } }
+
+/* A quiet slider: hairline track, ink fill, a pearl thumb. */
+.life-range { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; cursor: pointer; }
+.life-range::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, rgb(var(--c-ink)) var(--fill), rgb(var(--c-line)) var(--fill)); }
+.life-range::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, rgb(var(--c-ink)) var(--fill), rgb(var(--c-line)) var(--fill)); }
+.life-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #EFE7E9 60%, #D9C8CC); box-shadow: 0 0 0 1px rgba(43,38,34,0.18), 0 3px 8px -2px rgba(43,38,34,0.35); }
+.life-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #EFE7E9 60%, #D9C8CC); box-shadow: 0 0 0 1px rgba(43,38,34,0.18), 0 3px 8px -2px rgba(43,38,34,0.35); }
