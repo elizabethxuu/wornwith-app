@@ -196,13 +196,13 @@ export const dict = {
   espr_badge_caption: { en: "View record", fr: "Voir le dossier", pt: "Ver registro" },
   // ESPR is the EU regulation, not a body that verifies anything, and the
   // textile passport rules aren't in force yet: say ready, not verified.
-  espr_verification_label: { en: "ESPR-ready", fr: "Prêt pour l'ESPR", pt: "Pronto para o ESPR" },
+  espr_verification_label: { en: "EU DPP Pilot", fr: "Pilote DPP UE", pt: "Piloto DPP UE" },
   espr_row_label: { en: "Regulation", fr: "Réglementation", pt: "Regulamentação" },
-  espr_row_value: { en: "ESPR-ready · DPP aligned", fr: "Prêt pour l'ESPR · aligné DPP", pt: "Pronto para o ESPR · alinhado ao DPP" },
+  espr_row_value: { en: "EU ESPR (2024/1781) · textile rules pending", fr: "ESPR UE (2024/1781) · règles textiles à venir", pt: "ESPR UE (2024/1781) · regras têxteis pendentes" },
   stored_ledger: { en: "Stored on secure digital ledger", fr: "Stocké sur un registre numérique sécurisé", pt: "Armazenado em registro digital seguro" },
   passport_id_label: { en: "Passport ID", fr: "ID du Passeport", pt: "ID do Passaporte" },
   display_code_label: { en: "Display code", fr: "Code d'affichage", pt: "Código de exibição" },
-  eu_regulated: { en: "ESPR-ready · DPPs expected 2028–2030", fr: "Prêt pour l'ESPR · DPP attendus 2028–2030", pt: "Pronto para o ESPR · DPPs previstos 2028–2030" },
+  eu_regulated: { en: "Under EU ESPR (2024/1781) · textile rules expected 2027", fr: "Relève de l'ESPR UE (2024/1781) · règles textiles attendues en 2027", pt: "Abrangido pelo ESPR UE (2024/1781) · regras têxteis previstas para 2027" },
   tap_pin_hint: {
     en: "Tap a stop to learn more · pinch to zoom",
     fr: "Touchez une étape pour en savoir plus · pincez pour zoomer",
