@@ -151,11 +151,11 @@ export function ProductOverview({
     [t("condition"), own.condition || t("excellent")],
   ];
   const factGrid = (items: [string, ReactNode][], cols: string) => (
-    <dl className={`grid ${cols} gap-x-6 gap-y-5`}>
+    <dl className={`grid ${cols} gap-x-6 md:gap-x-10 gap-y-5 md:gap-y-8`}>
       {items.map(([k, v]) => (
         <div key={k}>
-          <dt className="font-sans text-[11px] text-clay">{k}</dt>
-          <dd className="mt-0.5 font-sans text-[15px] leading-snug text-ink">{v}</dd>
+          <dt className="font-sans text-[11px] md:text-[13px] text-clay">{k}</dt>
+          <dd className="mt-0.5 md:mt-1 font-sans text-[15px] md:text-[19px] leading-snug text-ink">{v}</dd>
         </div>
       ))}
     </dl>
@@ -285,7 +285,7 @@ export function ProductOverview({
       {/* The product film runs edge to edge, so the four frames read as
           one wide picture; the details below keep their narrow column. */}
       <div ref={detailsRef} className="bg-paper pt-6 scroll-mt-16">
-        <div className="px-5 max-w-[520px] mx-auto">
+        <div className="px-5 max-w-[520px] mx-auto md:max-w-[960px] md:px-0">
           <Eyebrow>{t("section_product")}</Eyebrow>
         </div>
         <div className="mt-3">
@@ -297,9 +297,9 @@ export function ProductOverview({
           />
         </div>
       </div>
-      <div className="relative bg-paper px-5 pt-5 pb-6 max-w-[520px] mx-auto">
+      <div className="relative bg-paper px-5 pt-5 pb-6 max-w-[520px] mx-auto md:max-w-[960px] md:px-0 md:pt-10 md:pb-12">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-display italic text-2xl text-ink leading-tight">
+        <h1 className="font-display italic text-2xl md:text-[2.75rem] text-ink leading-tight">
           {t("product_name_l1")}
           <br />{t("product_name_l2")}
         </h1>
@@ -311,20 +311,20 @@ export function ProductOverview({
           aria-label={`${t("espr_verification_label")}, ${t("espr_badge_caption")}`}
           className="shrink-0 mt-1 flex flex-col items-center gap-1.5"
         >
-          <span className="flex items-center gap-1.5 bg-ink text-cream rounded-full pl-2.5 pr-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] transition-opacity duration-200 hover:opacity-85">
+          <span className="flex items-center gap-1.5 bg-ink text-cream rounded-full pl-2.5 pr-3.5 py-2 font-sans text-[10px] md:text-[12px] md:px-5 md:py-2.5 font-medium uppercase tracking-[0.18em] transition-opacity duration-200 hover:opacity-85">
             {t("espr_verification_label")}
           </span>
-          <span className="font-sans text-[9px] uppercase tracking-[0.18em] text-clay">{t("espr_badge_caption")}</span>
+          <span className="font-sans text-[9px] md:text-[11px] uppercase tracking-[0.18em] text-clay">{t("espr_badge_caption")}</span>
         </button>
       </div>
-      <p className="font-sans text-[11px] text-clay mt-1 mb-4">
+      <p className="font-sans text-[11px] md:text-[17px] text-clay mt-1 md:mt-2 mb-4 md:mb-8">
         {t("tagline_coat")}
       </p>
 
 
       {/* Static editorial heading, never animates, always visible */}
       <p
-        className="font-sans text-[13px] uppercase font-medium mb-2"
+        className="font-sans text-[13px] md:text-[15px] uppercase font-medium mb-2 md:mb-3"
         style={{ color: "#8E3D52", letterSpacing: "0.20em" }}
       >
         {t("product_editorial_label")}
@@ -336,7 +336,7 @@ export function ProductOverview({
           sentence, and finally the CTA fade in in sequence. Same
           two-column layout as before; only the appearance is new. */}
       <div
-        className="relative flex items-center gap-4 px-4 py-2.5 mb-4 overflow-hidden border border-[#F0DDE1]"
+        className="relative flex items-center gap-4 md:gap-10 px-4 md:px-8 py-2.5 md:py-6 mb-4 md:mb-10 overflow-hidden border border-[#F0DDE1]"
         style={{ backgroundColor: "rgb(var(--c-card2))", ...craftedReveal("translateY(18px)", 350, 600, ".22,.61,.36,1") }}
       >
         {craftedWashActive && (
@@ -348,14 +348,14 @@ export function ProductOverview({
         )}
         <div className="relative flex-[3] min-w-0">
           <p
-            className="font-display italic text-[15px] leading-snug"
+            className="font-display italic text-[15px] md:text-[21px] leading-snug"
             style={{ color: "#8E3D52", ...craftedReveal("translateY(8px)", 950, 450) }}
           >
             {t("product_editorial_headline")}
           </p>
           {/* One paragraph that wraps naturally (the clauses used to be
               separate blocks, which stranded words like "fibres," alone). */}
-          <p className="mt-2 font-sans text-[13px] text-clay leading-[1.6] text-pretty" style={craftedReveal("translateY(6px)", 1400, 450)}>
+          <p className="mt-2 md:mt-3 font-sans text-[13px] md:text-[16px] text-clay leading-[1.6] text-pretty" style={craftedReveal("translateY(6px)", 1400, 450)}>
             {t("product_editorial_copy_1")} {t("product_editorial_copy_2")} {t("product_editorial_copy_3")}
           </p>
         </div>
@@ -373,7 +373,7 @@ export function ProductOverview({
             setCtaFading(true);
             setTimeout(() => onExploreJourney?.(), 180);
           }}
-          className="relative flex-[1] group flex items-center justify-center gap-1 font-sans text-[10px] font-medium cursor-pointer transition-opacity duration-200"
+          className="relative flex-[1] group flex items-center justify-center gap-1 font-sans text-[10px] md:text-[13px] font-medium cursor-pointer transition-opacity duration-200"
           style={{
             color: "#8E3D52",
             opacity: ctaFading ? 0.7 : 1,
@@ -391,15 +391,15 @@ export function ProductOverview({
         </button>
       </div>
 
-      <div className="pt-2">{factGrid(specs, "grid-cols-2")}</div>
-      <div className="mt-9">
+      <div className="pt-2">{factGrid(specs, "grid-cols-2 md:grid-cols-3")}</div>
+      <div className="mt-9 md:mt-14">
         <Eyebrow>{t("your_garment")}</Eyebrow>
         <div className="mt-3">{factGrid(mine, "grid-cols-3")}</div>
       </div>
 
       <PassportDataSheet />
 
-      <p className="font-display italic text-[15px] text-ink/80 leading-snug mt-10">{t("dpp_explainer_short")}</p>
+      <p className="font-display italic text-[15px] md:text-[21px] text-ink/80 leading-snug mt-10 md:mt-14 md:max-w-[44rem]">{t("dpp_explainer_short")}</p>
       <p className="font-sans text-[9px] uppercase tracking-[0.2em] text-clay mt-3 mb-2">{t("welcome_by")}</p>
       <VerificationInfoPanel open={showVerificationInfo} onClose={() => setShowVerificationInfo(false)} />
       </div>

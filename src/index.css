@@ -555,14 +555,20 @@ body {
 /* Legibility: reading text in the page content is at least 12px. The tiny
    uppercase labels (10px and under) stay small; they are part of the house
    style and set with wide tracking. */
-main .text-\[10\.5px\],
-main .text-\[11px\],
-main .text-\[11\.5px\] { font-size: 12px; }
-/* No label anywhere in the content is smaller than 10px. */
-main .text-\[8px\],
-main .text-\[8\.5px\],
-main .text-\[9px\],
-main .text-\[9\.5px\] { font-size: 10px; }
+/* An element with its own desktop size (md:text-…) keeps it on desktop. */
+@media (max-width: 767px) {
+  main .text-\[10\.5px\], main .text-\[11px\], main .text-\[11\.5px\] { font-size: 12px; }
+  main .text-\[8px\], main .text-\[8\.5px\], main .text-\[9px\], main .text-\[9\.5px\] { font-size: 10px; }
+}
+@media (min-width: 768px) {
+  main .text-\[10\.5px\]:not([class*="md:text-["]),
+  main .text-\[11px\]:not([class*="md:text-["]),
+  main .text-\[11\.5px\]:not([class*="md:text-["]) { font-size: 12px; }
+  main .text-\[8px\]:not([class*="md:text-["]),
+  main .text-\[8\.5px\]:not([class*="md:text-["]),
+  main .text-\[9px\]:not([class*="md:text-["]),
+  main .text-\[9\.5px\]:not([class*="md:text-["]) { font-size: 10px; }
+}
 
 /* Chapter film: fades in over the photograph once it can play. People who
    ask for less motion keep the still frame. */
