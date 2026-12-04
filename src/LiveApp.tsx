@@ -135,8 +135,11 @@ export default function LiveApp() {
   // Any screen can open an info page (the Overview badge opens the pilot page).
   useEffect(() => {
     const open = (e: Event) => setLegalPage((e as CustomEvent<LegalPage>).detail);
+    // ...and jump to a chapter (the homepage's "Discover the world" pictures).
+    const goTo = (e: Event) => { setLegalPage("none"); setIndex((e as CustomEvent<number>).detail); };
     window.addEventListener("wwc:open-page", open);
-    return () => window.removeEventListener("wwc:open-page", open);
+    window.addEventListener("wwc:go", goTo);
+    return () => { window.removeEventListener("wwc:open-page", open); window.removeEventListener("wwc:go", goTo); };
   }, []);
   const legalRef = useRef(legalPage);
   legalRef.current = legalPage;
