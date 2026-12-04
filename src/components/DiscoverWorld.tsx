@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
@@ -7,6 +7,45 @@ import { useLanguage } from "../lib/i18n";
 // editorial pictures in the spirit of a métiers d'art show. Each picture has a
 // + that reveals a short line and a way into the right chapter. Loaded with
 // the section, so the first visit stays light.
+
+// The wool still dissolves into the spinning close-up, then the spool on the
+// workshop floor, and back to the still, so the loop has no seam. The film
+// loads only once the picture is near the screen, plays only while it is in
+// view, and never plays for anyone who has asked for reduced motion: they
+// keep the still.
+function WoolFilm() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState<string | undefined>();
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        setSrc("/videos/wool-film.mp4");
+        const p = v.play();
+        if (p && typeof p.catch === "function") p.catch(() => undefined);
+      } else v.pause();
+    }, { rootMargin: "200px 0px", threshold: 0.01 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      muted
+      playsInline
+      loop
+      autoPlay
+      preload="none"
+      aria-hidden="true"
+      onPlaying={() => setPlaying(true)}
+      className={`absolute inset-0 w-full h-full object-cover object-[50%_60%] transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
+    />
+  );
+}
 
 const go = (chapter: number) => window.dispatchEvent(new CustomEvent("wwc:go", { detail: chapter }));
 
@@ -135,6 +174,7 @@ export default function DiscoverWorld() {
       <div className="relative mt-9 md:mt-12 mx-auto max-w-[1280px] md:px-6">
         <div className="relative overflow-hidden aspect-[4/5] md:aspect-[16/8]">
           <img src="/images/world/wool-sm.webp" srcSet="/images/world/wool-sm.webp 1100w, /images/world/wool.webp 2000w" sizes="(min-width: 768px) 1280px, 100vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
+          <WoolFilm />
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); go(c.wool.to); }}

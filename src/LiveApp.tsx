@@ -118,6 +118,9 @@ export default function LiveApp() {
       FIRST_SCREEN,
   );
   const scrollRef = useRef<HTMLElement>(null);
+  // On the overview the header floats over the opening photo, clear while
+  // the photo fills the screen and white again as soon as the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
   // Built inside the component (not as a module-level constant) so
   // screens like ProductOverview can be given a real "jump to a specific
   // screen" callback, not just the generic forward-tap gesture.
@@ -311,6 +314,7 @@ export default function LiveApp() {
   // no progress bar, section label or arrow bar. Both carry their own
   // controls, and all the usual chrome returns from the Journey onward.
   const isFront = index <= FIRST_SCREEN && legalPage === "none";
+  const blendHeader = index === FIRST_SCREEN && legalPage === "none";
 
   return (
     <div
@@ -323,10 +327,21 @@ export default function LiveApp() {
       <LazyStampPages onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} ready={!revealing} />
 
       {/* The brand header stays on every screen: menu, logo, share. */}
-      <PassportTopBar showTools onGoTo={(i) => { setLegalPage("none"); setIndex(i); }} onOpenLegal={setLegalPage} />
+      <PassportTopBar
+        showTools
+        onGoTo={(i) => { setLegalPage("none"); setIndex(i); }}
+        onOpenLegal={setLegalPage}
+        floating={blendHeader}
+        clear={blendHeader && !scrolled}
+      />
 
       {nowPlaying.track && <NowPlaying />}
-      <main ref={scrollRef} className="flex-1 overflow-y-auto visible-scrollbar relative" onClick={handleTap}>
+      <main
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto visible-scrollbar relative"
+        onClick={handleTap}
+        onScroll={(e) => { const next = e.currentTarget.scrollTop > 8; if (next !== scrolled) setScrolled(next); }}
+      >
         <ChapterColorProvider color={CHAPTER_COLORS[index]}>
           {legalPage === "privacy" ? (
             <PrivacyPolicyScreen onBack={() => setLegalPage("none")} />

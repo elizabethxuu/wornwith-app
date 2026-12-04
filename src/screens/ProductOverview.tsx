@@ -132,7 +132,7 @@ export function ProductOverview({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative flex-1 min-h-0 overflow-hidden bg-[#E9E0D5]">
-          <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-stretch gap-2">
+          <div className="absolute inset-x-3 top-[calc(max(env(safe-area-inset-top),0.5rem)+3.75rem)] z-10 flex flex-col items-stretch gap-2">
           <p
             className="light-island lux-rise mx-auto max-w-md w-full [@media(min-width:768px)_and_(max-aspect-ratio:17/9)]:ml-[2%] [@media(min-width:768px)_and_(max-aspect-ratio:17/9)]:max-w-[22rem] px-5 py-[clamp(0.6rem,2dvh,1rem)] text-center font-display italic text-[clamp(0.95rem,2.4dvh,1.15rem)] leading-snug text-ink text-balance border border-white/60 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_30px_-12px_rgba(43,38,34,0.25)]"
             style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.28) 55%, rgba(255,255,255,0.46) 100%)", "--lux-s": "0.1s" } as React.CSSProperties}
@@ -243,7 +243,7 @@ export function ProductOverview({
 
       {/* The product film runs edge to edge, so the four frames read as
           one wide picture; the details below keep their narrow column. */}
-      <div ref={detailsRef} className="bg-paper pt-6">
+      <div ref={detailsRef} className="bg-paper pt-6 scroll-mt-16">
         <div className="px-5 max-w-[520px] mx-auto">
           <Eyebrow>{t("section_product")}</Eyebrow>
         </div>
