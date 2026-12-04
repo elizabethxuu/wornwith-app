@@ -27,6 +27,8 @@ export const hasChapterHero = (index: number) => index in CHAPTERS;
 // Chapters that open on film instead of the photograph: a silent loop,
 // muted and inline so it plays on phones, with a still frame first.
 const FILMS: Record<number, { src: string; poster: string }> = {
+  2: { src: "/videos/journey-coast.mp4", poster: "/videos/journey-coast-poster.webp" },
+  3: { src: "/videos/materials-loom.mp4", poster: "/videos/materials-loom-poster.webp" },
   4: { src: "/videos/care-farm.mp4", poster: "/videos/care-farm-poster.webp" },
 };
 
@@ -73,6 +75,8 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
   const c = CHAPTERS[index];
   const frameRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  // A chapter's film plays once, then dissolves into her portrait beneath it.
+  const [filmDone, setFilmDone] = useState<number | null>(null);
   // Measure the photo frame (and keep measuring as the window changes).
   useLayoutEffect(() => {
     const el = frameRef.current;
@@ -100,12 +104,13 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
         {FILMS[index] && (
           <video
             key={`film-${index}`}
-            className="chapter-film absolute inset-0 w-full h-full object-cover"
+            className="chapter-film absolute inset-0 w-full h-full object-cover transition-opacity duration-[1600ms] ease-in-out"
+            style={filmDone === index ? { opacity: 0 } : undefined}
+            onEnded={() => setFilmDone(index)}
             src={FILMS[index].src}
             poster={FILMS[index].poster}
             autoPlay
             muted
-            loop
             playsInline
             preload="auto"
             aria-hidden="true"
