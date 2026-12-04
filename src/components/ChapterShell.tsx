@@ -27,8 +27,12 @@ export const hasChapterHero = (index: number) => index in CHAPTERS;
 // Chapters that open on film instead of the photograph: a silent loop,
 // muted and inline so it plays on phones, with a still frame first.
 const FILMS: Record<number, { src: string; poster: string }> = {
+  2: { src: "/videos/journey-sea.mp4", poster: "/videos/journey-sea-poster.webp" },
   4: { src: "/videos/care-farm.mp4", poster: "/videos/care-farm-poster.webp" },
 };
+
+// Films that are light on purpose (white sky, turquoise sea) get a lighter shade.
+const LIGHT_FILMS = new Set([2]);
 
 // The photo's width over its height (1880 × 1396).
 const PHOTO_ASPECT = 1880 / 1396;
@@ -113,7 +117,10 @@ export default function ChapterShell({ index, total = 10, children }: { index: n
           />
         )}
         {/* darkens the top for the floating buttons and the bottom for the title */}
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,16,12,0.38) 0%, rgba(20,16,12,0) 34%, rgba(20,16,12,0.1) 55%, rgba(20,16,12,0.62) 100%)" }} />
+        <div className="absolute inset-0" style={{ background: LIGHT_FILMS.has(index)
+          // A bright film keeps its light: only enough shade for the title.
+          ? "linear-gradient(180deg, rgba(20,16,12,0.12) 0%, rgba(20,16,12,0) 30%, rgba(20,16,12,0) 58%, rgba(20,16,12,0.42) 100%)"
+          : "linear-gradient(180deg, rgba(20,16,12,0.38) 0%, rgba(20,16,12,0) 34%, rgba(20,16,12,0.1) 55%, rgba(20,16,12,0.62) 100%)" }} />
         {/* progress: one slim segment per screen */}
         <div className="absolute inset-x-0 top-[max(env(safe-area-inset-top),0.75rem)] flex justify-center pt-[1.35rem] px-16" aria-hidden="true">
           <div className="flex gap-1 w-full max-w-[220px]">
