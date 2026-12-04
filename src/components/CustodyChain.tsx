@@ -148,7 +148,7 @@ export default function CustodyChain() {
 
       {/* The record shows only when a stop is tapped. */}
       {s === null || sel === null ? (
-        <p className="mt-2 text-center font-sans text-[9.5px] text-clay/80">{c.hint}</p>
+        <p className="mt-2 text-center font-sans text-[9.5px] text-clay">{c.hint}</p>
       ) : (
       <div key={sel} className="fade-up mt-3 rounded-2xl border border-line bg-cream px-3.5 py-3 font-sans text-[11px]">
         <p className="text-[12px] font-semibold text-ink">

@@ -91,7 +91,7 @@ function sections(lang: "en" | "fr" | "pt"): { heading: string; intro: string; s
   };
 }
 
-const DOT: Record<Status, string> = { on: "#5F7A5C", est: "#A9876A", brand: "#8E3D52", later: "#9A918A" };
+const DOT: Record<Status, string> = { on: "rgb(var(--c-sage-ink))", est: "rgb(var(--c-tan-ink))", brand: "rgb(var(--c-berry-ink))", later: "rgb(var(--c-clay))" };
 
 export default function PassportDataSheet() {
   const { lang } = useLanguage();
