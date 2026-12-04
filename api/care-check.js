@@ -106,7 +106,7 @@ export function parseAnswer(text) {
   return answer.title && answer.what ? answer : null;
 }
 
-async function askGemini(prompt, data, mimeType) {
+export async function askGemini(prompt, data, mimeType) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw Object.assign(new Error("no gemini"), { status: 501 });
   const model = process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || "gemini-flash-latest";
@@ -119,12 +119,12 @@ async function askGemini(prompt, data, mimeType) {
     }),
     signal: AbortSignal.timeout(25000),
   });
-  if (!res.ok) throw Object.assign(new Error("gemini"), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error("gemini"), { status: res.status, detail: (await res.text().catch(() => "")).slice(0, 300) });
   const json = await res.json();
   return (json.candidates?.[0]?.content?.parts ?? []).filter((p) => typeof p.text === "string" && !p.thought).map((p) => p.text).join("");
 }
 
-async function askClaude(prompt, data, mimeType) {
+export async function askClaude(prompt, data, mimeType) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("no anthropic"), { status: 501 });
   const res = await fetch("https://api.anthropic.com/v1/messages", {
