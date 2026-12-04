@@ -55,17 +55,33 @@ Answer ONLY with JSON, no markdown, in this exact shape:
 - Write name, color, fabric and note in ${LANGS[lang] || "English"}.`;
 }
 
-export function parseTag(text) {
-  const raw = String(text || "");
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  let j;
+// Finds the answer object in a reply, whether the model sent an object,
+// an array holding one, or text around it.
+function firstObject(text) {
+  const raw = String(text || "").trim();
   try {
-    j = JSON.parse(raw.slice(start, end + 1));
-  } catch {
-    return null;
+    const j = JSON.parse(raw);
+    const o = Array.isArray(j) ? j[0] : j;
+    if (o && typeof o === "object") return o;
+  } catch { /* fall through */ }
+  const start = raw.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < raw.length; i++) {
+    const ch = raw[i];
+    if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) {
+      try { return JSON.parse(raw.slice(start, i + 1)); } catch { return null; }
+    }
   }
+  return null;
+}
+
+export function parseTag(text) {
+  const j = firstObject(text);
+  if (!j) return null;
   const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const tag = {
     garment: j.garment !== false,
@@ -82,16 +98,8 @@ export function parseTag(text) {
 
 // Pulls the JSON out of a reply and keeps only well-formed fields.
 export function parseAnswer(text) {
-  const raw = String(text || "");
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  let j;
-  try {
-    j = JSON.parse(raw.slice(start, end + 1));
-  } catch {
-    return null;
-  }
+  const j = firstObject(text);
+  if (!j) return null;
   const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const list = (v, n) => (Array.isArray(v) ? v.map((s) => str(s, 140)).filter(Boolean).slice(0, n) : []);
   const answer = {
@@ -106,25 +114,48 @@ export function parseAnswer(text) {
   return answer.title && answer.what ? answer : null;
 }
 
-async function askGemini(prompt, data, mimeType) {
+// Reading a photo with the full Flash model can take longer than a visitor
+// will wait (it reasons at length first), so the light model answers first:
+// about two seconds. The full model is the backup if the light one fails.
+// Google sometimes answers "busy" (503); a second try a moment later
+// usually gets through, so the light model gets two tries.
+const LITE = process.env.GEMINI_VISION_MODEL || "gemini-flash-lite-latest";
+const VISION_MODELS = [
+  [LITE, {}, 14000],
+  [LITE, {}, 14000],
+  ["gemini-flash-latest", { thinkingConfig: { thinkingLevel: "low" } }, 22000],
+];
+
+export async function askGemini(prompt, data, mimeType) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw Object.assign(new Error("no gemini"), { status: 501 });
-  const model = process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || "gemini-flash-latest";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: mimeType, data } }, { text: prompt }] }],
-      generationConfig: { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" },
-    }),
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!res.ok) throw Object.assign(new Error("gemini"), { status: res.status });
-  const json = await res.json();
-  return (json.candidates?.[0]?.content?.parts ?? []).filter((p) => typeof p.text === "string" && !p.thought).map((p) => p.text).join("");
+  let lastErr;
+  for (const [i, [model, extra, ms]] of VISION_MODELS.entries()) {
+    if (i > 0 && lastErr?.status === 503) await new Promise((r) => setTimeout(r, 700));
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ inline_data: { mime_type: mimeType, data } }, { text: prompt }] }],
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.3, responseMimeType: "application/json", ...extra },
+        }),
+        signal: AbortSignal.timeout(ms),
+      });
+      if (!res.ok) throw Object.assign(new Error("gemini"), { status: res.status });
+      const json = await res.json();
+      const text = (json.candidates?.[0]?.content?.parts ?? []).filter((p) => typeof p.text === "string" && !p.thought).map((p) => p.text).join("");
+      if (text) return text;
+      lastErr = Object.assign(new Error("gemini empty"), { status: 502 });
+    } catch (err) {
+      lastErr = err;
+      console.warn("[care-check] gemini model failed", { model, status: err.status ?? err.name });
+    }
+  }
+  throw lastErr;
 }
 
-async function askClaude(prompt, data, mimeType) {
+export async function askClaude(prompt, data, mimeType) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("no anthropic"), { status: 501 });
   const res = await fetch("https://api.anthropic.com/v1/messages", {
