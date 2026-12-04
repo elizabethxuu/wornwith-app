@@ -88,7 +88,7 @@ const COPY = {
     sub: "Where the wool begins, the hands that shape it, and the life it goes on to live.",
     wool: { label: "The wool", line: "70% recycled wool, first grown on the Canterbury Plains.", cta: "Its journey", to: 2 },
     film: ["Play the film", "Pause the film"],
-    tabs: ["The collection", "Savoir-faire"],
+    tabs: ["How it's worn", "How it's made"],
     rows: [
       {
         caption: "The coat, imagined on the runway.",
@@ -116,7 +116,7 @@ const COPY = {
     sub: "Là où naît la laine, les mains qui la façonnent, et la vie qu'elle mène ensuite.",
     wool: { label: "La laine", line: "70 % de laine recyclée, née dans les plaines de Canterbury.", cta: "Son parcours", to: 2 },
     film: ["Lire le film", "Mettre le film en pause"],
-    tabs: ["La collection", "Savoir-faire"],
+    tabs: ["Comment il se porte", "Comment il est fait"],
     rows: [
       {
         caption: "Le manteau, imaginé sur le défilé.",
@@ -144,7 +144,7 @@ const COPY = {
     sub: "Onde a lã começa, as mãos que lhe dão forma e a vida que vai viver.",
     wool: { label: "A lã", line: "70% de lã reciclada, nascida nas planícies de Canterbury.", cta: "O percurso", to: 2 },
     film: ["Reproduzir o filme", "Pausar o filme"],
-    tabs: ["A coleção", "Savoir-faire"],
+    tabs: ["Como se usa", "Como é feito"],
     rows: [
       {
         caption: "O casaco, imaginado na passerelle.",
@@ -185,7 +185,7 @@ export default function DiscoverWorld() {
       aria-label={`${open === i ? c.close : c.open}: ${label}`}
       className="absolute bottom-3 right-3 z-10 w-11 h-11 flex items-center justify-center"
     >
-      <span className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm text-ink flex items-center justify-center shadow-sm transition-transform duration-300" style={{ transform: open === i ? "rotate(45deg)" : "none" }}>
+      <span className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm text-[#2B2622] flex items-center justify-center shadow-sm transition-transform duration-300" style={{ transform: open === i ? "rotate(45deg)" : "none" }}>
         <Plus size={16} strokeWidth={1.5} />
       </span>
     </button>
@@ -214,7 +214,7 @@ export default function DiscoverWorld() {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); go(c.wool.to); }}
-            className="absolute left-1/2 -translate-x-1/2 bottom-[9%] z-10 bg-white text-ink px-7 py-3.5 min-h-[44px] font-sans text-[12px] uppercase tracking-[0.16em] font-medium hover:bg-cream transition-colors"
+            className="absolute left-1/2 -translate-x-1/2 bottom-[9%] z-10 bg-white text-[#2B2622] px-7 py-3.5 min-h-[44px] font-sans text-[12px] uppercase tracking-[0.16em] font-medium hover:bg-[#F4EFEA] transition-colors"
           >
             {c.wool.label}
           </button>
@@ -225,7 +225,8 @@ export default function DiscoverWorld() {
 
       {/* Two rows of three, like a show's collection and savoir-faire pages. */}
       <div className="mt-10 md:mt-14 mx-auto max-w-[1280px] md:px-6">
-        <div role="tablist" aria-label={c.title} className="flex justify-center gap-7 mb-6">
+        <div className="flex justify-center mb-7">
+        <div role="tablist" aria-label={c.title} className="inline-flex items-center gap-1 rounded-full p-1 bg-ink/[0.05] shadow-[inset_0_0_0_1px_rgba(43,38,34,0.06)]">
           {c.tabs.map((name, i) => (
             <button
               key={name}
@@ -233,11 +234,12 @@ export default function DiscoverWorld() {
               type="button"
               aria-selected={tab === i}
               onClick={(e) => { e.stopPropagation(); setTab(i); setOpen(null); }}
-              className={`min-h-[44px] font-sans text-[12px] uppercase tracking-[0.16em] underline-offset-[6px] transition-colors ${tab === i ? "text-ink underline decoration-1" : "text-clay hover:text-ink"}`}
+              className={`min-h-[44px] px-5 md:px-6 rounded-full font-display italic text-[17px] md:text-[19px] leading-none transition-colors duration-300 ${tab === i ? "bg-ink text-paper shadow-[0_6px_16px_-8px_rgba(43,38,34,0.6)]" : "text-clay hover:text-ink"}`}
             >
               {name}
             </button>
           ))}
+        </div>
         </div>
         <div key={tab} role="tabpanel" aria-label={c.tabs[tab]} className="fade-up">
         <ul className="flex md:grid md:grid-cols-3 gap-3 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-5 md:px-0 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
