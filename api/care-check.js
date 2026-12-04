@@ -117,16 +117,21 @@ export function parseAnswer(text) {
 // Reading a photo with the full Flash model can take longer than a visitor
 // will wait (it reasons at length first), so the light model answers first:
 // about two seconds. The full model is the backup if the light one fails.
+// Google sometimes answers "busy" (503); a second try a moment later
+// usually gets through, so the light model gets two tries.
+const LITE = process.env.GEMINI_VISION_MODEL || "gemini-flash-lite-latest";
 const VISION_MODELS = [
-  [process.env.GEMINI_VISION_MODEL || "gemini-flash-lite-latest", {}, 20000],
-  ["gemini-flash-latest", { thinkingConfig: { thinkingLevel: "low" } }, 25000],
+  [LITE, {}, 14000],
+  [LITE, {}, 14000],
+  ["gemini-flash-latest", { thinkingConfig: { thinkingLevel: "low" } }, 22000],
 ];
 
 export async function askGemini(prompt, data, mimeType) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw Object.assign(new Error("no gemini"), { status: 501 });
   let lastErr;
-  for (const [model, extra, ms] of VISION_MODELS) {
+  for (const [i, [model, extra, ms]] of VISION_MODELS.entries()) {
+    if (i > 0 && lastErr?.status === 503) await new Promise((r) => setTimeout(r, 700));
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
