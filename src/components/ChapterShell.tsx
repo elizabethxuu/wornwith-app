@@ -27,6 +27,7 @@ export const hasChapterHero = (index: number) => index in CHAPTERS;
 // Chapters that open on film instead of the photograph: a silent loop,
 // muted and inline so it plays on phones, with a still frame first.
 const FILMS: Record<number, { src: string; poster: string }> = {
+  2: { src: "/videos/journey-coast.mp4", poster: "/videos/journey-coast-poster.webp" },
   4: { src: "/videos/care-farm.mp4", poster: "/videos/care-farm-poster.webp" },
 };
 
