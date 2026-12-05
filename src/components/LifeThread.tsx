@@ -5,15 +5,14 @@ import { GARMENT } from "../lib/garment";
 import { loadOwnershipRecord } from "../lib/persistence";
 
 // "One coat, many lives", laid out like a floating review panel: a status
-// chip, a title, small meta chips, a short story, and a segmented slider that
+// chip, a title, small meta chips and a segmented slider that
 // spreads the footprint across lifetime wears.
 
 type Lang = "en" | "fr" | "pt";
 const COPY = {
   en: {
-    status: "In circulation", storyTitle: "Its story",
+    status: "In circulation",
     title: "One coat, many lives",
-    story: (wears: number) => `Cut and sewn in Porto, worn ${wears} times since April. When you're ready, resell, repair or pass it on, and its record goes with it.`,
     wears: "wears", saved: "saved",
     slider: "Wears over its whole life",
     perWear: "kg CO₂e per wear",
@@ -21,9 +20,8 @@ const COPY = {
     note: "Estimate: the coat's 8.5 kg footprint shared across every wear.",
   },
   fr: {
-    status: "En circulation", storyTitle: "Son histoire",
+    status: "En circulation",
     title: "Un manteau, plusieurs vies",
-    story: (wears: number) => `Coupé et cousu à Porto, porté ${wears} fois depuis avril. Le moment venu, revendez-le, réparez-le ou transmettez-le : son dossier le suit.`,
     wears: "ports", saved: "économisés",
     slider: "Ports sur toute sa vie",
     perWear: "kg CO₂e par port",
@@ -31,9 +29,8 @@ const COPY = {
     note: "Estimation : l'empreinte de 8,5 kg du manteau répartie sur chaque port.",
   },
   pt: {
-    status: "Em circulação", storyTitle: "A sua história",
+    status: "Em circulação",
     title: "Um casaco, muitas vidas",
-    story: (wears: number) => `Cortado e cosido no Porto, usado ${wears} vezes desde abril. Quando quiser, revenda, repare ou passe-o adiante: o registo vai com ele.`,
     wears: "usos", saved: "poupados",
     slider: "Usos ao longo de toda a vida",
     perWear: "kg CO₂e por uso",
@@ -83,10 +80,6 @@ export default function LifeThread() {
         <span className="rounded-md bg-ink/[0.05] px-2 py-0.5 text-ink">{total.toLocaleString(locale(lang))} kg CO₂e</span>
         <span className="tabular-nums"><span className="mauve-text">−{IMPACT.co2SavedKg.toLocaleString(locale(lang))} kg</span> {c.saved}</span>
       </div>
-
-      {/* story */}
-      <p className="mt-4 font-sans text-[11px] uppercase tracking-[0.16em] text-clay">{c.storyTitle}</p>
-      <p className="mt-1.5 font-sans text-[14px] leading-relaxed text-ink">{c.story(wornNow)}</p>
 
       {/* segmented slider */}
       <div className="mt-4">

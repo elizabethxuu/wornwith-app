@@ -1,10 +1,11 @@
 import { Eyebrow, CareRitualRow, type CareRitual } from "../components/UI";
-import { CareReminders } from "../components/CareReminders";
 import { getCareRecommendation } from "../lib/careRecommendation";
 import { useLanguage } from "../lib/i18n";
 import { loadable } from "../lib/loadable";
 
 // The AI photo care check, downloaded with this chapter.
+// The care reminders card, loaded with the chapter.
+const CareReminders = loadable(() => import("../components/CareReminders").then((m) => m.CareReminders), { loading: <div className="h-[300px] mb-6" /> });
 const CareCheck = loadable(() => import("../components/CareCheck").then((m) => m.default));
 import { Scissors, Droplets, Brush, Heart, Package, Flame } from "lucide-react";
 
@@ -40,6 +41,8 @@ export function CareGuide() {
         {t("designed_years")}
       </h2>
       <p className="text-[12px] text-clay font-sans mt-1 mb-5">{t("care_supporting_line")}</p>
+
+      <CareReminders />
 
       <CareCheck />
 
@@ -89,8 +92,6 @@ export function CareGuide() {
           "{t("care_philosophy_quote")}"
         </p>
       </div>
-
-      <CareReminders />
     </div>
   );
 }
