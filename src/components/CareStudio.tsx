@@ -14,6 +14,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
   en: {
+    wearIntro: "The more it’s worn, the lighter each wear.",
     impact: ["Heavier per wear", "Settling", "Lightest per wear"],
     tools: ["Wash", "Steam", "Brush", "Hang", "Store", "Mend"],
     rituals: [
@@ -46,6 +47,7 @@ const COPY = {
     philosophy: "Designed to be repaired. Designed to be worn. Designed to stay with you.",
   },
   fr: {
+    wearIntro: "Plus il est porté, plus chaque port est léger.",
     impact: ["Plus lourd par port", "Plus léger", "Le plus léger par port"],
     tools: ["Laver", "Vapeur", "Brosser", "Suspendre", "Ranger", "Réparer"],
     rituals: [
@@ -78,6 +80,7 @@ const COPY = {
     philosophy: "Conçu pour être réparé. Conçu pour être porté. Conçu pour rester avec vous.",
   },
   pt: {
+    wearIntro: "Quanto mais é usado, mais leve cada uso.",
     impact: ["Mais pesado por uso", "A assentar", "O mais leve por uso"],
     tools: ["Lavar", "Vapor", "Escovar", "Pendurar", "Guardar", "Reparar"],
     rituals: [
@@ -129,7 +132,7 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
   const c = COPY[lang as Lang] ?? COPY.en;
   const [at, setAt] = useState(2);
   const [more, setMore] = useState(false);
-  const [wear, setWear] = useState(1);
+  const [wear, setWear] = useState(-1);
   const card = useRef<HTMLElement>(null);
   const n = c.rituals.length;
   const pick = (i: number, scroll = false) => {
@@ -192,33 +195,38 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         </div>
       </div>
 
-      {/* What wear does: three folding panels. */}
-      <section aria-labelledby="wear-title" className="mt-12">
-        <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-4">{c.wearTitle}</h3>
-        <div className="flex gap-2 h-[220px] md:h-[240px]">
+      {/* What wear does: three gradient panels, a + to read each. */}
+      <section aria-labelledby="wear-title" className="mt-14">
+        <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-5">{c.wearTitle}</h3>
+        <ul className="-mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {WEAR.map((w, i) => {
             const on = i === wear;
-            const bg = `radial-gradient(120% 80% at 15% 20%, ${w.glow} 0%, transparent 55%), linear-gradient(160deg, ${w.base}, #141110)`;
+            const bg = `radial-gradient(110% 70% at 20% 15%, ${w.glow} 0%, transparent 60%), linear-gradient(165deg, ${w.base}, #141110)`;
             return (
-              <div key={w.n} className={`relative overflow-hidden rounded-[4px] text-white transition-[flex-grow,flex-basis] duration-500 ease-out ${on ? "grow basis-0" : "grow-0 basis-[64px] md:basis-[96px] shrink-0"}`} style={{ background: bg }}>
-                {on ? (
-                  <div className="fade-up absolute inset-0 p-5 md:p-6 flex flex-col">
-                    <p className="font-sans text-[12px] uppercase tracking-[0.18em] text-white/85">{c.impact[i]}</p>
-                    <div className="mt-auto">
-                      <p className="font-display italic text-[40px] md:text-[48px] leading-none">{wearLabels[i]}</p>
-                      <p className="mt-2 font-sans text-[13px] md:text-[14px] text-white/90 max-w-[22rem]">{c.wearLines[i]}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <button type="button" onClick={() => setWear(i)} aria-label={wearLabels[i]} className="absolute inset-0 flex items-end justify-center pb-5">
-                    <span className="font-display italic text-[18px] md:text-[20px] leading-none whitespace-nowrap" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>{wearLabels[i]}</span>
+              <li key={w.n} className="snap-start shrink-0 w-[78%] md:w-auto">
+                <div className="relative aspect-[3/4] overflow-hidden text-white" style={{ background: bg }}>
+                  <span className="absolute left-5 top-5 font-sans text-[11px] uppercase tracking-[0.3em] text-white/85">{c.impact[i]}</span>
+                  <span className={`absolute left-5 bottom-6 font-display italic text-[88px] md:text-[104px] leading-none text-white/95 transition-opacity duration-300 ${on ? "opacity-0" : "opacity-100"}`}>{w.n}</span>
+                  {on && (
+                    <p className="fade-up absolute inset-x-0 bottom-0 px-5 pt-16 pb-20 pr-16 font-display italic text-[19px] md:text-[21px] leading-snug bg-[linear-gradient(to_top,rgba(14,11,10,0.9),rgba(14,11,10,0.65)_60%,transparent)]">{c.wearLines[i]}</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setWear(on ? -1 : i)}
+                    aria-expanded={on}
+                    aria-label={wearLabels[i]}
+                    className="absolute right-4 bottom-4 w-10 h-10 rounded-full bg-white/90 text-[#2B2622] flex items-center justify-center text-[20px] leading-none transition-transform duration-300 hover:scale-105"
+                  >
+                    <span aria-hidden="true" className={`transition-transform duration-300 ${on ? "rotate-45" : ""}`}>+</span>
                   </button>
-                )}
-              </div>
+                </div>
+                <p className="mt-3 font-display italic text-[17px] md:text-[18px] text-ink">{wearLabels[i]}</p>
+              </li>
             );
           })}
-        </div>
-        <p className="mt-3 font-sans text-[12px] text-clay">{c.wearNote}</p>
+        </ul>
+        <p className="mt-6 font-display italic text-[18px] md:text-[20px] text-ink">{c.wearIntro}</p>
+        <p className="mt-1 font-sans text-[12px] text-clay">{c.wearNote}</p>
       </section>
 
       {/* Picked for you: four pictured stories. */}
