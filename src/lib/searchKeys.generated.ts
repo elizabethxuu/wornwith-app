@@ -17,6 +17,7 @@ export const SEARCH_KEYS: Record<number, TranslationKey[]> = {
     "hero_details",
     "hero_explore",
     "hero_next",
+    "hero_what",
     "lifespan_value",
     "link_copied_confirmation",
     "made_in",

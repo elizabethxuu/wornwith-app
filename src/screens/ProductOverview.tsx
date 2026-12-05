@@ -20,6 +20,7 @@ const PassportDataSheet = loadable(() => import("../components/PassportDataSheet
 
 
 const PILL = { en: "Digital Product Passport", fr: "Passeport numérique", pt: "Passaporte digital" };
+const PILL_NOTE = { en: "signed record on Base", fr: "dossier signé sur Base", pt: "registo assinado na Base" };
 
 /* 4: PRODUCT OVERVIEW */
 
@@ -249,6 +250,7 @@ export function ProductOverview({
           <p className="font-display italic text-[clamp(1.05rem,3dvh,1.5rem)] leading-tight text-ink text-balance">
             {t("product_name_l1")} {t("product_name_l2")}
           </p>
+          <p className="mt-1 mx-auto max-w-[22rem] font-sans text-[12px] md:text-[13px] leading-snug text-ink/75 text-balance">{t("hero_what")}</p>
           <button
             onClick={() => setShowVerificationInfo(true)}
             className="mt-1.5 font-sans text-[9px] font-medium uppercase tracking-[0.2em] text-clay"
@@ -297,6 +299,8 @@ export function ProductOverview({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setShowVerificationInfo(true); }}
+            aria-label={`${PILL[lang as keyof typeof PILL] ?? PILL.en}, ${PILL_NOTE[lang as keyof typeof PILL_NOTE] ?? PILL_NOTE.en}`}
+            title={PILL_NOTE[lang as keyof typeof PILL_NOTE] ?? PILL_NOTE.en}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#2B2622]/90 backdrop-blur-sm pl-2.5 pr-1.5 py-1 text-white shadow-[0_4px_14px_-6px_rgba(43,38,34,0.5)] transition-opacity hover:opacity-90"
           >
             <Star size={12} strokeWidth={1.6} aria-hidden="true" />

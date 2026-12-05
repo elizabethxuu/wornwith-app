@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 
@@ -45,6 +46,19 @@ export default function Footprint() {
   const kg = (IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg).toLocaleString(LOCALE[l], { maximumFractionDigits: 1 });
   const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const water = IMPACT.waterSavedLitres.toLocaleString(LOCALE[l]);
+  // Load the stream only as it nears the screen; on data-saver or slow
+  // connections keep just the still.
+  const vid = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  const conn = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection : undefined;
+  const lite = !!conn && (conn.saveData === true || /2g/.test(conn.effectiveType ?? ""));
+  useEffect(() => {
+    const v = vid.current;
+    if (!v || typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "300px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section aria-labelledby="footprint-title" className="bg-paper px-5 pt-20 pb-16 md:pt-28 md:pb-24 text-center">
@@ -55,9 +69,10 @@ export default function Footprint() {
       {/* An alpine stream, looping quietly; still for reduced motion. */}
       <div className="relative mx-auto mt-10 md:mt-12 max-w-[880px] aspect-[16/9] overflow-hidden rounded-[4px] bg-ink/[0.06]">
         <video
-          src="/videos/footprint-stream.mp4"
-          poster="/videos/footprint-stream-poster.webp"
-          autoPlay={!still}
+          ref={vid}
+          src={near && !lite ? "/videos/footprint-stream.mp4" : undefined}
+          poster={near ? "/videos/footprint-stream-poster.webp" : undefined}
+          autoPlay={!still && !lite}
           muted
           loop
           playsInline

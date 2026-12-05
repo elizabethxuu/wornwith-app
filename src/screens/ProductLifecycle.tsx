@@ -12,7 +12,6 @@ import TrenchCoatIcon from "../components/TrenchCoatIcon";
 // The palette of swatches that opens the chapter, loaded with it.
 const JourneySwatches = loadable(() => import("../components/JourneySwatches").then((m) => m.default), { loading: <div className="h-[520px]" /> });
 
-const MAUVE = "#8E6B72";
 const SINCE = { en: "since", fr: "depuis le", pt: "desde" } as const;
 
 /* 5: PRODUCT LIFECYCLE */
@@ -106,7 +105,7 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
         <h3 className="mt-2 font-display italic text-[26px] md:text-[32px] leading-tight text-ink">
           {stops[selected].title}
         </h3>
-        {isLast && <p className="mt-1 font-sans text-[13px] md:text-[15px]" style={{ color: MAUVE }}>{t("chapter_status_value")} {since} {t("owned_since_date")}</p>}
+        {isLast && <p className="mt-1 font-sans text-[13px] md:text-[15px] mauve-text">{t("chapter_status_value")} {since} {t("owned_since_date")}</p>}
         <p className="mt-3 font-sans text-[14px] md:text-[16px] leading-relaxed text-ink/80 text-balance">{blurbs[selected]}</p>
         <dl className="mt-6 mx-auto max-w-[26rem] grid grid-cols-2 gap-x-6 gap-y-4 text-left">
           {d.rows.filter(([k]) => !isLast || k !== t("chapter_status_label")).map(([k, v]) => (

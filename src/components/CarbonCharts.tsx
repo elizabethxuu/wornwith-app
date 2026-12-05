@@ -171,7 +171,7 @@ export default function CarbonCharts() {
   return (
     <div ref={rootRef} className="mt-5 mb-8 space-y-4">
       {/* Widget 1: the ring */}
-      <section className="glass-card rounded-[26px] p-5 md:p-7" aria-labelledby="carbon-ring-title" style={{ transform: "none" }}>
+      <section className="bg-paper border border-line rounded-card p-5 md:p-7" aria-labelledby="carbon-ring-title" style={{ transform: "none" }}>
         <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-clay">{c.ringEyebrow}</p>
         <h3 id="carbon-ring-title" className="font-display italic text-[22px] leading-snug text-ink mt-1">{c.ringTitle}</h3>
         <p className="font-sans text-[12px] text-clay leading-relaxed mt-1">{c.ringSub}</p>
@@ -260,7 +260,7 @@ export default function CarbonCharts() {
       </section>
 
       {/* Widget 2: against a typical wool coat */}
-      <section className="glass-card rounded-[26px] p-5 md:p-7" aria-labelledby="carbon-bars-title" style={{ transform: "none" }}>
+      <section className="bg-paper border border-line rounded-card p-5 md:p-7" aria-labelledby="carbon-bars-title" style={{ transform: "none" }}>
         <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-clay">{c.barsEyebrow}</p>
         <h3 id="carbon-bars-title" className="font-display italic text-[22px] leading-snug text-ink mt-1">{c.barsTitle}</h3>
 

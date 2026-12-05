@@ -9,14 +9,14 @@ const LANGS = {
   fr: {
     locale: "fr_FR",
     title: "Worn With Care | Passeport Numérique Produit",
-    description: "Un Passeport Numérique Produit : d'où vient le vêtement, comment en prendre soin, où il ira ensuite.",
-    alt: "Une femme portant un manteau noir en laine à col cheminée, à côté du logo wornwith.care.",
+    description: "Un Passeport Numérique Produit pour les vêtements : de quoi il est fait, son parcours, et comment le faire durer.",
+    alt: "Une femme en long manteau de laine noire, à côté du logo wornwith.care.",
   },
   pt: {
     locale: "pt_PT",
     title: "Worn With Care | Passaporte Digital do Produto",
-    description: "Um Passaporte Digital do Produto: de onde veio a peça, como cuidar dela e para onde vai a seguir.",
-    alt: "Uma mulher com um casaco preto de lã de gola alta, ao lado do logótipo wornwith.care.",
+    description: "Um Passaporte Digital do Produto para roupa: do que é feito, por onde passou e como o fazer durar.",
+    alt: "Uma mulher com um casaco comprido de lã preta, ao lado do logótipo wornwith.care.",
   },
 };
 
