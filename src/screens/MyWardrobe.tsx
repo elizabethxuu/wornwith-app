@@ -14,7 +14,7 @@ import { ChevronLeft, Shirt, Camera, BookOpen } from "lucide-react";
 
 /* 12: MY WARDROBE */
 export function MyWardrobe() {
-  const { t, locale } = useLanguage();
+  const { t, locale, lang } = useLanguage();
   const [items, setItems] = useState<WardrobeItem[]>(() => loadWardrobe());
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -299,6 +299,20 @@ export function MyWardrobe() {
     <div className="h-full px-5 py-6 fade-up">
       <AskAnythingBar wardrobe={items} />
       <TodaysEdit wardrobe={items} />
+      <figure className="relative mt-2 mb-7 overflow-hidden rounded-[22px] bg-[#5f6b66]">
+        <img
+          src="/images/wardrobe/mood.webp"
+          srcSet="/images/wardrobe/mood-sm.webp 800w, /images/wardrobe/mood.webp 1360w"
+          sizes="(min-width: 768px) 960px, 100vw"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="block w-full aspect-[4/3] md:aspect-[21/9] object-cover object-[72%_50%]"
+        />
+        <figcaption className="absolute left-5 bottom-5 md:left-9 md:bottom-8 font-display italic text-white text-[22px] md:text-[34px] leading-[1.1] drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
+          {MOOD[lang as "en" | "fr" | "pt"] ?? MOOD.en}
+        </figcaption>
+      </figure>
       <Eyebrow>{t("my_wardrobe")}</Eyebrow>
       <WardrobeShelf
         items={items}
@@ -312,6 +326,8 @@ export function MyWardrobe() {
     </div>
   );
 }
+
+const MOOD = { en: "Kept, mended, passed on.", fr: "Gardé, réparé, transmis.", pt: "Guardado, consertado, passado adiante." };
 
 /* PRIVACY POLICY, reached only via the footer link, keeps the same
    application shell (progress bar, nav arrows, margins, typography); this
