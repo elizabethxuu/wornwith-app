@@ -212,13 +212,13 @@ export default function DiscoverWorld() {
         <div className="relative overflow-hidden aspect-[4/5] md:aspect-[16/8]">
           <img src="/images/world/wool-sm.webp" srcSet="/images/world/wool-sm.webp 1100w, /images/world/wool.webp 2000w" sizes="(min-width: 768px) 1280px, 90vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
           <WoolFilm labels={c.film} />
-          <button
+          {open !== 0 && <button
             type="button"
             onClick={(e) => { e.stopPropagation(); go(c.wool.to); }}
             className="absolute left-1/2 -translate-x-1/2 bottom-[9%] z-10 bg-white text-[#2B2622] px-7 py-3.5 min-h-[44px] font-sans text-[12px] uppercase tracking-[0.16em] font-medium hover:bg-[#F4EFEA] transition-colors"
           >
             {c.wool.label}
-          </button>
+          </button>}
           {plus(0, c.wool.label, "top-3 right-3 md:top-5 md:right-5")}
           {detail(0, c.wool.line, c.wool.cta, c.wool.to)}
         </div>
