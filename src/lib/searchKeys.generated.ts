@@ -140,7 +140,6 @@ export const SEARCH_KEYS: Record<number, TranslationKey[]> = {
     "stop_blurb_paris",
     "stop_blurb_portugal",
     "view_this_chapter",
-    "where_from",
     "with_you_now",
     "wool_farming",
     "wool_farming_card_title",
