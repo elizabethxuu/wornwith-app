@@ -7,35 +7,43 @@ import { useLanguage } from "../lib/i18n";
 
 export type NextOption = { title: string; sub: string; href?: string; searchTerm?: string };
 
-const IMAGES = ["/images/next/resell.webp", "/images/next/thrift.webp", "/images/next/repair.webp", "/images/next/recycle.webp"];
+const IMAGES = ["/images/next/resell.webp", "/images/next/gift.webp", "/images/next/thrift.webp", "/images/next/repair.webp", "/images/next/recycle.webp"];
 
 type Lang = "en" | "fr" | "pt";
 const COPY = {
   en: {
+    gift: { title: "Gift", sub: "Pass it to someone you love", subject: "A coat for you", body: "I'd love for you to have my black wool coat. Its whole story travels with it:" },
     ask: "I'd like this coat to…",
-    picks: ["find a new owner", "help someone nearby", "be mended", "become new wool"],
-    go: ["Open Vestiaire Collective", "Find a donation spot", "Find a tailor nearby", "Return it to COS"],
+    picks: ["find a new owner", "be a gift", "help someone nearby", "be mended", "become new wool"],
+    go: ["Open Vestiaire Collective", "Write a gift note", "Find a donation spot", "Find a tailor nearby", "Return it to COS"],
   },
   fr: {
+    gift: { title: "Offrir", sub: "Le transmettre à quelqu'un que vous aimez", subject: "Un manteau pour toi", body: "J'aimerais que tu aies mon manteau en laine noire. Toute son histoire voyage avec lui :" },
     ask: "J'aimerais que ce manteau…",
-    picks: ["trouve un nouveau propriétaire", "aide quelqu'un près de chez moi", "soit réparé", "redevienne de la laine"],
-    go: ["Ouvrir Vestiaire Collective", "Trouver un point de don", "Trouver un tailleur", "Le rapporter chez COS"],
+    picks: ["trouve un nouveau propriétaire", "soit offert", "aide quelqu'un près de chez moi", "soit réparé", "redevienne de la laine"],
+    go: ["Ouvrir Vestiaire Collective", "Écrire un mot", "Trouver un point de don", "Trouver un tailleur", "Le rapporter chez COS"],
   },
   pt: {
+    gift: { title: "Presentear", sub: "Passá-lo a alguém que ama", subject: "Um casaco para ti", body: "Gostava que ficasses com o meu casaco de lã preta. Toda a sua história vai com ele:" },
     ask: "Gostaria que este casaco…",
-    picks: ["encontrasse um novo dono", "ajudasse alguém por perto", "fosse consertado", "voltasse a ser lã"],
-    go: ["Abrir a Vestiaire Collective", "Encontrar um ponto de doação", "Encontrar um costureiro", "Devolver à COS"],
+    picks: ["encontrasse um novo dono", "fosse um presente", "ajudasse alguém por perto", "fosse consertado", "voltasse a ser lã"],
+    go: ["Abrir a Vestiaire Collective", "Escrever uma nota", "Encontrar um ponto de doação", "Encontrar um costureiro", "Devolver à COS"],
   },
 } as const;
 
-export default function NextChooser({ options, onLocation, note }: { options: NextOption[]; onLocation: (term: string) => void; note: string }) {
+export default function NextChooser({ options: given, onLocation, note }: { options: NextOption[]; onLocation: (term: string) => void; note: string }) {
   const { lang } = useLanguage();
   const c = COPY[lang as Lang] ?? COPY.en;
+  // A gift opens a short note in the person's own mail app, with the passport link.
+  const passport = typeof window !== "undefined" ? window.location.origin : "https://wornwith.care";
+  const gift: NextOption = { title: c.gift.title, sub: c.gift.sub, href: `mailto:?subject=${encodeURIComponent(c.gift.subject)}&body=${encodeURIComponent(`${c.gift.body} ${passport}`)}` };
+  const options = [given[0], gift, ...given.slice(1)];
   const [sel, setSel] = useState(0);
   const o = options[sel];
 
   const go = () => {
     if (o.searchTerm) onLocation(o.searchTerm);
+    else if (o.href?.startsWith("mailto:")) window.location.href = o.href;
     else if (o.href) window.open(o.href, "_blank", "noopener,noreferrer");
   };
 
@@ -79,7 +87,7 @@ export default function NextChooser({ options, onLocation, note }: { options: Ne
           onClick={go}
           className="mt-6 w-full rounded-[6px] bg-white text-[#2B2622] font-sans text-[14px] md:text-[15px] py-3.5 transition-opacity hover:opacity-90"
         >
-          {c.go[sel]}{o.href ? " ↗" : ""}
+          {c.go[sel]}{o.href && !o.href.startsWith("mailto:") ? " ↗" : ""}
         </button>
         {o.searchTerm && <p className="mt-3 font-sans text-[12px] leading-snug opacity-80">{note}</p>}
       </div>
