@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Droplets, Wind, Brush, Shirt, Package, Scissors, ChevronLeft, ChevronRight } from "lucide-react";
+import { Droplets, Wind, Brush, Shirt, Package, Scissors } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 
@@ -207,18 +207,6 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
           </div>
         </div>
       </section>
-      <div className="mt-6 flex justify-center">
-        <div className="inline-flex items-center gap-1 rounded-full bg-paper px-1.5 py-1 shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_8px_-4px_rgba(43,38,34,0.2)]">
-          <button type="button" onClick={() => pick(at - 1)} aria-label={c.prev} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronLeft size={16} strokeWidth={1.8} /></button>
-          {c.rituals.map((_, i) => (
-            <button key={i} type="button" onClick={() => pick(i)} aria-label={c.go(i + 1)} aria-current={i === at} className="w-6 h-8 flex items-center justify-center">
-              <span className={`block rounded-full transition-all ${i === at ? "w-2 h-2 bg-ink" : "w-1.5 h-1.5 bg-ink/25"}`} />
-            </button>
-          ))}
-          <button type="button" onClick={() => pick(at + 1)} aria-label={c.next} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronRight size={16} strokeWidth={1.8} /></button>
-        </div>
-      </div>
-
       {/* What wear does: the footprint per wear falling as the wears add up. */}
       <section aria-labelledby="wear-title" className="mt-14">
         <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-5">{c.wearTitle}</h3>
