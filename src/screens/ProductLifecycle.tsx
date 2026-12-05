@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "../components/UI";
 import { loadable } from "../lib/loadable";
 import { useLanguage } from "../lib/i18n";
 import { collectStamp } from "../lib/stamps";
@@ -11,6 +10,9 @@ import TrenchCoatIcon from "../components/TrenchCoatIcon";
 
 // The route sketch beside the timeline, loaded with the chapter.
 const JourneyRoute = loadable(() => import("../components/JourneyRoute").then((m) => m.default), { loading: <div className="aspect-[4/3] rounded-[26px] bg-ink/[0.03]" /> });
+
+// The palette of swatches that opens the chapter, loaded with it.
+const JourneySwatches = loadable(() => import("../components/JourneySwatches").then((m) => m.default), { loading: <div className="h-[520px]" /> });
 
 const MAUVE = "#8E6B72";
 const SINCE = { en: "since", fr: "depuis le", pt: "desde" } as const;
@@ -92,13 +94,17 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
   const last = stops.length - 1;
 
   return (
-    <div ref={rootRef} className="h-full px-6 pt-8 pb-10 md:pt-12 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14 md:items-start">
+    <div ref={rootRef} className="h-full px-6 pt-8 pb-10">
+      <JourneySwatches
+        selected={selected}
+        onPick={(i) => {
+          setSelected(i);
+          setTimeout(() => document.getElementById(`journey-stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+        }}
+      />
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14 md:items-start">
       <div>
-      <div className="reveal-soft" style={at(0)}>
-        <Eyebrow>{t("lifecycle_eyebrow")}</Eyebrow>
-      </div>
-      <h2 className="reveal-soft font-display italic text-[28px] md:text-[2.6rem] leading-tight text-ink mt-3" style={at(120)}>{t("where_from")}</h2>
-      <p className="reveal-soft font-sans text-[13px] md:text-[16px] text-clay mt-2 mb-7 md:mb-10" style={at(240)}>{t("km_traveled")}</p>
+      <h3 className="sr-only">{t("where_from")}</h3>
 
       {/* On phones the route sits under the heading; on desktop it is the right column. */}
       <div className="md:hidden mb-9 reveal-soft" style={at(320)}>
@@ -113,7 +119,7 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
             const on = selected === i;
             const d = stopDetails[i];
             return (
-              <li key={s.title}>
+              <li key={s.title} id={`journey-stop-${i}`}>
                 <button
                   onClick={() => setSelected(i)}
                   aria-expanded={on}
@@ -182,6 +188,7 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
       {/* Desktop: the route, kept in view while the timeline scrolls. */}
       <div className="hidden md:block md:sticky md:top-6">
         <JourneyRoute onOpenMapStop={onOpenMapStop} watch={rootRef} />
+      </div>
       </div>
     </div>
   );
