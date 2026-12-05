@@ -13,6 +13,7 @@ import { loadable } from "../lib/loadable";
 // "Discover the world" section after the opening photo, downloaded when shown.
 const DiscoverWorld = loadable(() => import("../components/DiscoverWorld").then((m) => m.default), { loading: <div className="h-[60vh] bg-paper" /> });
 // The standards behind the coat, drawn as quiet badges (loaded with the page's lower half).
+const Footprint = loadable(() => import("../components/Footprint").then((m) => m.default), { loading: <div className="h-[640px] bg-paper" /> });
 const Standards = loadable(() => import("../components/Standards").then((m) => m.default), { loading: <div className="h-[260px]" /> });
 const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
@@ -281,6 +282,9 @@ export function ProductOverview({
       </section>
 
       <DiscoverWorld />
+
+      {/* A sustainability interlude before the product details. */}
+      <Footprint />
 
       {/* The product film runs edge to edge, so the four frames read as
           one wide picture; the details below keep their narrow column. */}

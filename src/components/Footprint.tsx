@@ -1,0 +1,82 @@
+import { useLanguage } from "../lib/i18n";
+import { IMPACT } from "../lib/passportRecord";
+
+// A quiet interlude before the product details: the coat's footprint, one
+// number under a slow alpine stream.
+// Figures are the passport's illustrative estimates, and labelled as such.
+
+type Lang = "en" | "fr" | "pt";
+const COPY = {
+  en: {
+    eyebrow: "Its footprint",
+    title: "One coat, measured",
+    intro: "The carbon of making, packing and shipping this coat, shared before you read a single detail.",
+    gwp: "Global warming potential",
+    unit: "kg CO₂e",
+    facts: (pct: number, water: string) => [`${pct}% below a typical wool coat`, "70% recycled wool", `${water} L of water saved`],
+    note: "Illustrative estimates for this prototype.",
+  },
+  fr: {
+    eyebrow: "Son empreinte",
+    title: "Un manteau, mesuré",
+    intro: "Le carbone de la fabrication, de l'emballage et du transport de ce manteau, partagé avant le moindre détail.",
+    gwp: "Potentiel de réchauffement global",
+    unit: "kg CO₂e",
+    facts: (pct: number, water: string) => [`${pct} % de moins qu'un manteau en laine type`, "70 % de laine recyclée", `${water} L d'eau économisés`],
+    note: "Estimations indicatives pour ce prototype.",
+  },
+  pt: {
+    eyebrow: "A sua pegada",
+    title: "Um casaco, medido",
+    intro: "O carbono de fazer, embalar e enviar este casaco, partilhado antes de qualquer detalhe.",
+    gwp: "Potencial de aquecimento global",
+    unit: "kg CO₂e",
+    facts: (pct: number, water: string) => [`${pct}% abaixo de um casaco de lã típico`, "70% de lã reciclada", `${water} L de água poupados`],
+    note: "Estimativas ilustrativas para este protótipo.",
+  },
+} as const;
+
+const LOCALE = { en: "en-US", fr: "fr-FR", pt: "pt-PT" } as const;
+
+export default function Footprint() {
+  const { lang } = useLanguage();
+  const l = (lang as Lang) in COPY ? (lang as Lang) : "en";
+  const c = COPY[l];
+  const kg = (IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg).toLocaleString(LOCALE[l], { maximumFractionDigits: 1 });
+  const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const water = IMPACT.waterSavedLitres.toLocaleString(LOCALE[l]);
+
+  return (
+    <section aria-labelledby="footprint-title" className="bg-paper px-5 pt-20 pb-16 md:pt-28 md:pb-24 text-center">
+      <p className="font-sans text-[12px] uppercase tracking-[0.3em] sage-ink">{c.eyebrow}</p>
+      <h2 id="footprint-title" className="mt-4 font-display text-[36px] md:text-[52px] leading-[1.05] text-ink">{c.title}</h2>
+      <p className="mt-4 mx-auto max-w-[30rem] font-display italic text-[17px] md:text-[20px] leading-snug text-ink/75">{c.intro}</p>
+
+      {/* An alpine stream, looping quietly; still for reduced motion. */}
+      <div className="relative mx-auto mt-10 md:mt-12 max-w-[880px] aspect-[16/9] overflow-hidden rounded-[4px] bg-ink/[0.06]">
+        <video
+          src="/videos/footprint-stream.mp4"
+          poster="/videos/footprint-stream-poster.webp"
+          autoPlay={!still}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      </div>
+
+      <p className="mt-8 font-sans text-[12px] md:text-[13px] uppercase tracking-[0.24em] text-ink">{c.gwp}</p>
+      <p className="mt-2 font-display text-[84px] md:text-[112px] leading-none text-ink">{kg}</p>
+      <p className="mt-2 font-sans text-[15px] md:text-[17px] text-ink/80">{c.unit}</p>
+
+      <ul className="mt-10 mx-auto max-w-[760px] flex flex-wrap justify-center gap-x-10 gap-y-3">
+        {c.facts(IMPACT.co2VsCategoryPercent, water).map((f) => (
+          <li key={f} className="font-display italic text-[17px] md:text-[19px] text-ink">{f}</li>
+        ))}
+      </ul>
+      <p className="mt-4 font-sans text-[12px] text-clay">{c.note}</p>
+    </section>
+  );
+}
