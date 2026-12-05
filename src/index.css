@@ -661,6 +661,10 @@ body {
 @media (prefers-reduced-motion: reduce) { .thread-flow-sm { animation: none; } }
 .mauve-text { color: #8E6B72; }
 :root[data-theme="dark"] .mauve-text { color: #CDAEB5; }
+.navy-text { color: #1B2951; }
+:root[data-theme="dark"] .navy-text { color: #AEB9D6; }
+.sage-ink { color: #4E6A4B; }
+:root[data-theme="dark"] .sage-ink { color: #A9C2A4; }
 
 /* The Paris boutique settles slowly, like the chapter portraits. */
 .paris-drift { animation: chapterDrift 14s ease-out both; }

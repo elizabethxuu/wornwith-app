@@ -1094,7 +1094,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Why this piece */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold navy-text mb-2">
           {t("why_this_piece_title")}
         </p>
         <ul className="space-y-1">
@@ -1117,7 +1117,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Morning Brief, reusable voice player, premium-ready */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold navy-text mb-2">
           {t("morning_brief_title")}
         </p>
         <VoiceNoteRecorder />
@@ -1126,7 +1126,7 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
       {/* Also Consider */}
       {alternatives.length > 0 && (
         <div className="mt-5">
-          <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
+          <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold navy-text mb-2">
             {t("alternatives_title")}
           </p>
           <ul className="space-y-1">
@@ -1142,12 +1142,12 @@ export function TodaysEdit({ wardrobe }: { wardrobe: WardrobeItem[] }) {
 
       {/* Garment Readiness */}
       <div className="mt-5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1B2951] mb-2">
+        <p className="font-sans text-[10px] uppercase tracking-[0.14em] font-semibold navy-text mb-2">
           {t("readiness_title")}
         </p>
-        <p className="font-sans text-[11px] text-sage mb-0.5">{t("reason_condition")}</p>
-        <p className="font-sans text-[11px] text-sage mb-0.5">{t("ready_to_wear")}</p>
-        <p className="font-sans text-[11px] text-sage mb-2">{t("recently_maintained")}</p>
+        <p className="font-sans text-[11px] sage-ink mb-0.5">{t("reason_condition")}</p>
+        <p className="font-sans text-[11px] sage-ink mb-0.5">{t("ready_to_wear")}</p>
+        <p className="font-sans text-[11px] sage-ink mb-2">{t("recently_maintained")}</p>
         <p className="font-sans text-[10px] text-clay">
           {t("estimated_maintenance")}{lang === "fr" ? "\u00a0:" : ":"} {t("estimated_after_wears").replace("{n}", String(nextMaintenanceIn))}
         </p>
