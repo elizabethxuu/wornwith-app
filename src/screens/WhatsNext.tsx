@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Eyebrow, Card, EmptyState } from "../components/UI";
 import { useLanguage } from "../lib/i18n";
 import { loadable } from "../lib/loadable";
-import { ChevronLeft, ShoppingBag, Recycle, Wrench, Repeat, MapPinOff } from "lucide-react";
+import { MapPinOff } from "lucide-react";
 
 
 // One coat, many lives: the thread and the per-wear slider, loaded with the chapter.
+const NextChooser = loadable(() => import("../components/NextChooser").then((m) => m.default), { loading: <div className="min-h-[560px] md:min-h-[520px] rounded-[22px] bg-ink/[0.05]" /> });
 const LifeThread = loadable(() => import("../components/LifeThread").then((m) => m.default), { loading: <div className="h-[420px] mb-5" /> });
 
 /* 9: WHAT'S NEXT */
@@ -16,31 +17,23 @@ export function WhatsNext() {
 
   const options = [
     {
-      icon: Repeat,
       title: t("resell"),
       sub: "Vestiaire Collective",
-      color: "#3F5B46",
       href: "https://www.vestiairecollective.com",
     },
     {
-      icon: ShoppingBag,
       title: t("thrift"),
       sub: t("donate_locally"),
-      color: "#8FA688",
       searchTerm: "thrift store donation near me",
     },
     {
-      icon: Wrench,
       title: t("repair"),
       sub: t("find_tailor"),
-      color: "#8A7F76",
       searchTerm: "tailor clothing repair near me",
     },
     {
-      icon: Recycle,
       title: t("recycle"),
       sub: t("return_to_cos"),
-      color: "#3F5B46",
       href: "https://www.cos.com",
     },
   ];
@@ -115,46 +108,7 @@ export function WhatsNext() {
       </h2>
       <p className="font-sans text-[11px] text-clay mt-1 mb-5">{t("choose_next")}</p>
       <LifeThread />
-      <div className="space-y-2.5">
-        {options.map((o) =>
-          o.searchTerm ? (
-            <button
-              key={o.title}
-              onClick={() => handleLocationAction(o.searchTerm)}
-              className="glass-card w-full flex items-center gap-3 rounded-card px-4 py-3 text-left"
-            >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-white shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_2px_6px_-2px_rgba(43,38,34,0.15)]">
-                <o.icon size={16} style={{ color: o.color }} />
-              </div>
-              <div className="flex-1">
-                <p className="font-sans text-[13px] font-medium text-ink">{o.title}</p>
-                <p className="font-sans text-[11px] text-clay">{o.sub}</p>
-              </div>
-              <ChevronLeft size={14} className="rotate-180 text-clay" />
-            </button>
-          ) : (
-            <a
-              key={o.title}
-              href={o.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-card w-full flex items-center gap-3 rounded-card px-4 py-3 text-left"
-            >
-              <div className="w-9 h-9 rounded-full flex items-center justify-center bg-white shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_2px_6px_-2px_rgba(43,38,34,0.15)]">
-                <o.icon size={16} style={{ color: o.color }} />
-              </div>
-              <div className="flex-1">
-                <p className="font-sans text-[13px] font-medium text-ink">{o.title}</p>
-                <p className="font-sans text-[11px] text-clay">{o.sub}</p>
-              </div>
-              <ChevronLeft size={14} className="rotate-180 text-clay" />
-            </a>
-          )
-        )}
-      </div>
-      <p className="font-sans text-[10px] text-clay mt-4 text-center">
-        {t("location_note")}
-      </p>
+      <NextChooser options={options} onLocation={handleLocationAction} note={t("location_note")} />
 
       <Card className="mt-4">
         <Eyebrow>{t("why_brands_participate")}</Eyebrow>
