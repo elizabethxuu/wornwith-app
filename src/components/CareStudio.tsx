@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GARMENT } from "../lib/garment";
 import { Droplets, Wind, Brush, Shirt, Package, Scissors } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
@@ -39,12 +40,16 @@ const BARS = Array.from({ length: 90 }, (_, i) => {
   const c = t < 0.45 ? mix("#8E3D52", "#8A7056", t / 0.45) : mix("#8A7056", "#5F7A5C", (t - 0.45) / 0.55);
   return { x: +ptX(n).toFixed(1), y: +ptY(n).toFixed(1), c };
 });
+// This coat's wears so far, where the marker rests.
+const SO_FAR = parseInt(GARMENT.timesWorn.replace(/[^0-9]/g, ""), 10) || 18;
 const RITUAL_EVENT = "wwc:care-ritual";
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
   en: {
     perWearAt: (w: string) => `kg CO₂e per wear, at ${w}`,
+    scrub: (n: number) => `${n} ${n === 1 ? "wear" : "wears"}`,
+    scrubHint: "Drag along the curve",
     wearIntro: "The more it’s worn, the lighter each wear.",
     impact: ["Heavier per wear", "Settling", "Lightest per wear"],
     tools: ["Wash", "Steam", "Brush", "Hang", "Store", "Mend"],
@@ -79,6 +84,8 @@ const COPY = {
   },
   fr: {
     perWearAt: (w: string) => `kg CO₂e par port, à ${w}`,
+    scrub: (n: number) => `${n} port${n === 1 ? "" : "s"}`,
+    scrubHint: "Glissez le long de la courbe",
     wearIntro: "Plus il est porté, plus chaque port est léger.",
     impact: ["Plus lourd par port", "Plus léger", "Le plus léger par port"],
     tools: ["Laver", "Vapeur", "Brosser", "Suspendre", "Ranger", "Réparer"],
@@ -113,6 +120,8 @@ const COPY = {
   },
   pt: {
     perWearAt: (w: string) => `kg CO₂e por uso, aos ${w}`,
+    scrub: (n: number) => `${n} ${n === 1 ? "uso" : "usos"}`,
+    scrubHint: "Arraste ao longo da curva",
     wearIntro: "Quanto mais é usado, mais leve cada uso.",
     impact: ["Mais pesado por uso", "A assentar", "O mais leve por uso"],
     tools: ["Lavar", "Vapor", "Escovar", "Pendurar", "Guardar", "Reparar"],
@@ -171,6 +180,31 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
   const loc = lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-US";
   const perWear = (n: number) => (COAT_KG / n).toLocaleString(loc, { maximumFractionDigits: n >= 100 ? 3 : 2 });
   const r = c.rituals[at];
+  // The graph: drawn in once it is on screen, then readable by hover or drag.
+  const graph = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
+  const [rest, setRest] = useState<number | null>(null);
+  useEffect(() => {
+    const el = graph.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setSeen(true); setRest(SO_FAR); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setSeen(true);
+      io.disconnect();
+      // After the line draws, a marker settles on this coat's wears so far.
+      window.setTimeout(() => setRest(SO_FAR), 2100);
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const scrub = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    setHover(Math.max(1, Math.round(1 + f * (MAXN - 1))));
+  };
+  const mark = hover ?? rest;
 
   return (
     <div className="mt-2">
@@ -213,7 +247,7 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         <div className="relative overflow-hidden rounded-card bg-paper border border-line px-6 pt-8 md:px-12 md:py-12 md:min-h-[520px]">
           <dl className="relative z-10 space-y-6 md:space-y-8 md:max-w-[40%]">
             {MARKS.map((m, i) => (
-              <div key={m.n}>
+              <div key={m.n} className="transition-[opacity,transform] duration-700 ease-out" style={{ opacity: seen ? 1 : 0, transform: seen ? "none" : "translateY(10px)", transitionDelay: `${300 + i * 450}ms` }}>
                 <dt className="sr-only">{wearLabels[i]}</dt>
                 <dd>
                   <span className="block font-display italic leading-[0.95] text-[56px] md:text-[76px] bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${m.from}, ${m.to})` }}>
@@ -224,7 +258,18 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
               </div>
             ))}
           </dl>
-          <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" className="relative md:absolute md:right-0 md:bottom-0 mt-8 md:mt-0 w-full md:w-[58%] h-[200px] md:h-[86%]">
+          {/* The curve draws itself in when it reaches the screen; drag or
+              hover along it to read the footprint at any number of wears. */}
+          <div
+            ref={graph}
+            onPointerMove={scrub}
+            onPointerDown={scrub}
+            onPointerLeave={() => setHover(null)}
+            role="img"
+            aria-label={c.wearIntro}
+            className="relative md:absolute md:right-0 md:bottom-0 mt-8 md:mt-0 w-full md:w-[58%] h-[200px] md:h-[86%] touch-pan-y cursor-crosshair"
+          >
+          <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full">
             <defs>
               <linearGradient id="wear-line" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stopColor="#8E3D52" />
@@ -236,15 +281,27 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
                 <stop offset="1" stopColor="rgb(var(--c-paper))" stopOpacity="1" />
               </linearGradient>
             </defs>
-            {BARS.map((b) => (
-              <line key={b.x} x1={b.x} x2={b.x} y1={b.y + 6} y2={300} stroke={b.c} strokeOpacity="0.6" strokeWidth="3.2" />
+            {BARS.map((b, i) => (
+              <line key={b.x} x1={b.x} x2={b.x} y1={b.y + 6} y2={300} stroke={b.c} strokeOpacity={mark != null && Math.abs(ptX(mark) - b.x) < 4 ? 1 : 0.6} strokeWidth="3.2"
+                style={{ transformBox: "fill-box", transformOrigin: "bottom", transform: seen ? "scaleY(1)" : "scaleY(0)", transition: `transform 700ms cubic-bezier(0.16,1,0.3,1) ${200 + i * 14}ms` }} />
             ))}
             <rect width="600" height="300" fill="url(#wear-veil)" />
-            <path d={CURVE} fill="none" stroke="url(#wear-line)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            <path d={CURVE} fill="none" stroke="url(#wear-line)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" pathLength={1}
+              style={{ strokeDasharray: 1, strokeDashoffset: seen ? 0 : 1, transition: "stroke-dashoffset 1800ms cubic-bezier(0.65,0,0.35,1) 150ms" }} />
           </svg>
+          {mark != null && (
+            <>
+              <span aria-hidden="true" className="absolute top-0 bottom-0 w-px bg-ink/25 pointer-events-none transition-[left] duration-150 ease-out" style={{ left: `${(ptX(mark) / 600) * 100}%` }} />
+              <span aria-hidden="true" className="absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full bg-paper border-2 border-ink pointer-events-none transition-[left,top] duration-150 ease-out" style={{ left: `${(ptX(mark) / 600) * 100}%`, top: `${(ptY(mark) / 300) * 100}%` }} />
+              <span className="absolute -translate-y-full -mt-3 whitespace-nowrap rounded-full bg-ink text-paper font-sans text-[11px] px-2.5 py-1 pointer-events-none transition-[left,top] duration-150 ease-out" style={{ left: `clamp(0px, calc(${(ptX(mark) / 600) * 100}% - 48px), calc(100% - 140px))`, top: `${(ptY(mark) / 300) * 100}%` }}>
+                {c.scrub(mark)} · {perWear(mark)} kg
+              </span>
+            </>
+          )}
+          </div>
         </div>
         <p className="mt-6 font-display italic text-[18px] md:text-[20px] text-ink">{c.wearIntro}</p>
-        <p className="mt-1 font-sans text-[12px] text-clay">{c.wearNote}</p>
+        <p className="mt-1 font-sans text-[12px] text-clay">{c.wearNote} {c.scrubHint}.</p>
       </section>
 
       <p className="mt-12 font-display italic text-[20px] md:text-[24px] leading-snug text-ink text-center max-w-[30rem] mx-auto">{c.philosophy}</p>

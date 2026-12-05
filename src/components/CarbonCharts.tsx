@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 import { loadOwnershipRecord } from "../lib/persistence";
@@ -43,7 +42,7 @@ const COPY = {
     perWear: "kg per wear so far",
     perWearNote: (n: number) => `Across ${n} wears. The more it's worn, the lighter each wear.`,
     note: "Estimates from category averages, not a measured footprint.",
-    step: "View one by one", prev: "Previous stage", next: "Next stage", close: "Show all",
+    tapHint: "Tap a slice to see what it covers.", barHint: "Tap a bar to compare.",
     share: (p: number) => `${p}% of its footprint`,
     catName: { 1: "Purchased goods", 4: "Upstream transport", 11: "Use of the product", 12: "End-of-life treatment" } as Record<number, string>,
     about: { fibre: "Growing and preparing the recycled wool fibre.", spin: "Spinning the yarn and weaving the cloth in Italy, the largest share.", sew: "Cutting and sewing in Porto.", pack: "Tags, hanger and garment bag.", move: "Shipping between Italy, Portugal and Paris.", use: "Washing, steaming and brushing over its life.", end: "What happens when it is finally retired." } as Record<SliceKey, string>,
@@ -67,7 +66,7 @@ const COPY = {
     perWear: "kg par port à ce jour",
     perWearNote: (n: number) => `Sur ${n} ports. Plus il est porté, plus chaque port est léger.`,
     note: "Estimations à partir de moyennes de catégorie, pas une empreinte mesurée.",
-    step: "Voir une par une", prev: "Étape précédente", next: "Étape suivante", close: "Tout afficher",
+    tapHint: "Touchez une part pour voir ce qu'elle couvre.", barHint: "Touchez une barre pour comparer.",
     share: (p: number) => `${p} % de son empreinte`,
     catName: { 1: "Biens achetés", 4: "Transport amont", 11: "Utilisation du produit", 12: "Fin de vie" } as Record<number, string>,
     about: { fibre: "Produire et préparer la fibre de laine recyclée.", spin: "Filer le fil et tisser l'étoffe en Italie, la plus grande part.", sew: "Coupe et couture à Porto.", pack: "Étiquettes, cintre et housse.", move: "Transport entre l'Italie, le Portugal et Paris.", use: "Lavage, vapeur et brossage au fil de sa vie.", end: "Ce qu'il devient une fois retiré." } as Record<SliceKey, string>,
@@ -91,7 +90,7 @@ const COPY = {
     perWear: "kg por uso até agora",
     perWearNote: (n: number) => `Em ${n} usos. Quanto mais se usa, mais leve fica cada uso.`,
     note: "Estimativas a partir de médias da categoria, não uma pegada medida.",
-    step: "Ver uma a uma", prev: "Etapa anterior", next: "Etapa seguinte", close: "Ver tudo",
+    tapHint: "Toque numa fatia para ver o que inclui.", barHint: "Toque numa barra para comparar.",
     share: (p: number) => `${p}% da sua pegada`,
     catName: { 1: "Bens adquiridos", 4: "Transporte a montante", 11: "Utilização do produto", 12: "Fim de vida" } as Record<number, string>,
     about: { fibre: "Produzir e preparar a fibra de lã reciclada.", spin: "Fiar o fio e tecer o tecido em Itália, a maior parte.", sew: "Corte e costura no Porto.", pack: "Etiquetas, cabide e capa.", move: "Transporte entre Itália, Portugal e Paris.", use: "Lavagem, vapor e escovagem ao longo da vida.", end: "O que acontece quando é finalmente retirado." } as Record<SliceKey, string>,
@@ -122,7 +121,6 @@ export default function CarbonCharts() {
   const [sel, setSel] = useState<number | null>(null);
   const active: SliceKey | null = hover ?? (sel === null ? null : SLICES[sel].key);
   const pick = (i: number) => setSel((cur) => (cur === i ? null : i));
-  const step = (d: number) => setSel((cur) => (cur === null ? (d > 0 ? 0 : SLICES.length - 1) : (cur + d + SLICES.length) % SLICES.length));
   // Bars: the one under the pointer, or tapped, comes forward.
   const [barHover, setBarHover] = useState<0 | 1 | null>(null);
   const [barSel, setBarSel] = useState<0 | 1 | null>(null);
@@ -232,18 +230,7 @@ export default function CarbonCharts() {
           </ul>
         </div>
 
-        {/* One by one: a stepper, and the stage it lands on, explained. */}
-        <div className="mt-5 flex items-center justify-between gap-2 rounded-full bg-ink/[0.045] p-1">
-          <button type="button" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label={c.prev} className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-paper transition-colors">
-            <ChevronLeft size={18} strokeWidth={1.5} />
-          </button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); sel === null ? step(1) : setSel(null); }} className="flex-1 min-h-[40px] font-sans text-[12px] md:text-[13px] text-ink tabular-nums" aria-live="polite">
-            {sel === null ? c.step : <span className="inline-flex items-center gap-1.5">{c.names[SLICES[sel].key]} · {sel + 1} / {SLICES.length} <X size={13} strokeWidth={1.6} aria-label={c.close} /></span>}
-          </button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label={c.next} className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-paper transition-colors">
-            <ChevronRight size={18} strokeWidth={1.5} />
-          </button>
-        </div>
+        {sel === null && <p className="mt-4 font-sans text-[12px] text-clay text-center md:text-left">{c.tapHint}</p>}
         {sel !== null && (() => {
           const sl = slices[sel];
           return (
@@ -292,7 +279,7 @@ export default function CarbonCharts() {
               ))}
             </div>
             <p className="mt-3 min-h-[1.4em] text-center font-sans text-[12px] md:text-[14px] text-ink/85">
-              {barActive === 0 ? c.typicalTip : barActive === 1 ? c.thisTip(fmt(IMPACT.co2SavedKg, lang)) : ""}
+              {barActive === 0 ? c.typicalTip : barActive === 1 ? c.thisTip(fmt(IMPACT.co2SavedKg, lang)) : c.barHint}
             </p>
           </div>
 

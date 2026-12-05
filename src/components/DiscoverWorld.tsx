@@ -72,7 +72,7 @@ function WoolFilm({ labels }: { labels: readonly string[] }) {
         type="button"
         onClick={toggle}
         aria-label={playing ? labels[1] : labels[0]}
-        className="absolute left-3 bottom-3 md:left-5 md:bottom-5 z-10 w-11 h-11 flex items-center justify-center text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] hover:opacity-80 transition-opacity"
+        className="absolute right-3 bottom-3 md:right-5 md:bottom-5 z-10 w-11 h-11 flex items-center justify-center text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] hover:opacity-80 transition-opacity"
       >
         {playing ? <Pause size={22} strokeWidth={1.4} /> : <Play size={22} strokeWidth={1.4} />}
       </button>
@@ -177,13 +177,13 @@ export default function DiscoverWorld() {
   const [tab, setTab] = useState(0);
   const row = c.rows[tab];
 
-  const plus = (i: number, label: string) => (
+  const plus = (i: number, label: string, pos = "bottom-3 right-3") => (
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); setOpen(open === i ? null : i); }}
       aria-expanded={open === i}
       aria-label={`${open === i ? c.close : c.open}: ${label}`}
-      className="absolute bottom-3 right-3 z-10 w-11 h-11 flex items-center justify-center"
+      className={`absolute ${pos} z-10 w-11 h-11 flex items-center justify-center`}
     >
       <span className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm text-[#2B2622] flex items-center justify-center shadow-sm transition-transform duration-300" style={{ transform: open === i ? "rotate(45deg)" : "none" }}>
         <Plus size={16} strokeWidth={1.5} />
@@ -218,7 +218,7 @@ export default function DiscoverWorld() {
           >
             {c.wool.label}
           </button>
-          {plus(0, c.wool.label)}
+          {plus(0, c.wool.label, "top-3 right-3 md:top-5 md:right-5")}
           {detail(0, c.wool.line, c.wool.cta, c.wool.to)}
         </div>
       </div>

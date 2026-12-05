@@ -42,7 +42,7 @@ export function PrivacyPolicyScreen({ onBack }: { onBack: () => void }) {
       {section("privacy_s2_title", ["privacy_s2_a", "privacy_s2_b", "privacy_s2_c", "privacy_s2_e", "privacy_s2_f", "privacy_s2_g", "privacy_s2_h", "privacy_s2_d"])}
 
       <div className="border-t border-line mt-6" />
-      {section("privacy_s5_title", ["privacy_s5_a", "privacy_s5_b", "privacy_s5_c"])}
+      {section("privacy_s5_title", ["privacy_s5_a", "privacy_s5_b"])}
       <div className="border-t border-line mt-6" />
       {section("privacy_s3_title", ["privacy_s3_a", "privacy_s3_b", "privacy_s3_c"])}
 

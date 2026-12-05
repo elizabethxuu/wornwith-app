@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { loadable } from "../lib/loadable";
 import { HandoverRow } from "./Handover";
 import { createPortal } from "react-dom";
-import { Mic, Square, AudioLines, Trash2, Plus, ArrowUp, X, Camera, Shirt } from "lucide-react";
+import { Mic, Square, AudioLines, Trash2, Plus, ArrowUp, X, Camera, Shirt, Link2, QrCode, FileText } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ROOM_SCREEN, chapterPath, isRoomPath, roomPath } from "../lib/chapterUrl";
@@ -1902,87 +1902,62 @@ export function ShareSheet({ open, onClose }: { open: boolean; onClose: () => vo
         className="absolute bottom-0 inset-x-0 max-h-[85dvh] overflow-y-auto bg-paper rounded-t-[28px] border-t border-line px-6 pt-5 fade-up"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 32px)" }}
       >
-        <div className="flex items-center justify-between mb-1">
-          <h2 id="share-sheet-title" className="font-display italic text-xl text-ink">{t("share_sheet_title")}</h2>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="font-sans text-[11px] uppercase tracking-[0.24em] text-clay">{t("share_passport")}</p>
+            <h2 id="share-sheet-title" className="mt-2 font-display italic text-[28px] leading-tight text-ink">{t("share_sheet_title")}</h2>
+          </div>
           <button
             onClick={onClose}
             aria-label={t("close_label")}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-clay border border-line shrink-0"
+            className="w-10 h-10 -mr-1 rounded-full flex items-center justify-center text-ink hover:bg-ink/[0.05] shrink-0"
           >
-            ×
+            <X size={18} strokeWidth={1.3} />
           </button>
         </div>
-        <p className="font-sans text-[12px] text-clay leading-relaxed mb-5">
+        <p className="font-sans text-[13px] text-clay leading-relaxed mt-1.5 mb-6">
           {t("share_sheet_subtitle")}
         </p>
 
-        <div className="divide-y divide-line border-y border-line">
+        {/* Three quick ways out, as quiet tiles. */}
+        <div className="grid grid-cols-3 gap-2.5">
+          {([
+            [Link2, linkCopied ? t("link_copied_confirmation") : t("share_sheet_link_action"), handleCopyLink, false],
+            [QrCode, t("sharing_qr_title"), () => setShowQr((v) => !v), showQr],
+            [FileText, pdfState === "preparing" ? t("pdf_preparing_label") : pdfState === "ready" ? t("pdf_ready_label") : pdfState === "error" ? t("pdf_error_label") : t("share_sheet_pdf_action"), handleGeneratePdf, false],
+          ] as const).map(([Icon, label, act, on], i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={act}
+              aria-expanded={i === 1 ? on : undefined}
+              disabled={i === 2 && pdfState === "preparing"}
+              className={`flex flex-col items-center justify-start gap-2.5 rounded-card border px-2 pt-4 pb-3.5 min-h-[104px] transition-colors ${on ? "border-ink bg-ink/[0.03]" : "border-line hover:bg-ink/[0.03]"} disabled:opacity-60`}
+            >
+              <span className="w-11 h-11 rounded-full bg-ink/[0.05] flex items-center justify-center text-ink">
+                <Icon size={18} strokeWidth={1.3} />
+              </span>
+              <span className="font-sans text-[11px] leading-tight uppercase tracking-[0.12em] text-ink text-center">{label}</span>
+            </button>
+          ))}
+        </div>
+        {showQr && (
+          <div className="mt-3 fade-up flex flex-col items-center rounded-card border border-line py-5">
+            <div className="bg-white p-3 rounded-[12px]"><QRCodeSVG value={shareUrl} size={148} fgColor="#2B2622" title={t("share_sheet_qr_desc")} /></div>
+            <p className="font-sans text-[12px] text-clay mt-3 text-center px-4">{t("share_sheet_qr_desc")}</p>
+          </div>
+        )}
+
+        <p className="mt-8 mb-3 font-sans text-[11px] uppercase tracking-[0.24em] text-clay">{t("share_pass_on")}</p>
+        <div className="space-y-2.5">
           <HandoverRow />
           <StoryCardRow />
           <WalletRow />
-          <div className="py-3.5">
-            <p className="font-sans text-[13px] text-ink font-medium">{t("sharing_pdf_title")}</p>
-            <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("share_sheet_pdf_desc")}</p>
-            <button
-              onClick={handleGeneratePdf}
-              disabled={pdfState === "preparing"}
-              className="font-sans text-[11px] font-medium mt-1.5 disabled:opacity-60"
-              style={{ color: "#8E3D52" }}
-            >
-              {pdfState === "preparing"
-                ? t("pdf_preparing_label")
-                : pdfState === "ready"
-                ? t("pdf_ready_label")
-                : pdfState === "error"
-                ? t("pdf_error_label")
-                : `→ ${t("share_sheet_pdf_action")}`}
-            </button>
-          </div>
-
-          <div className="py-3.5">
-            <p className="font-sans text-[13px] text-ink font-medium">{t("sharing_qr_title")}</p>
-            <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("share_sheet_qr_desc")}</p>
-            {!showQr ? (
-              <button
-                onClick={() => setShowQr(true)}
-                className="font-sans text-[11px] font-medium mt-1.5"
-                style={{ color: "#8E3D52" }}
-              >
-                → {t("share_sheet_qr_action")}
-              </button>
-            ) : (
-              <div className="mt-3 fade-up flex flex-col items-center">
-                <div className="bg-white p-3 rounded-xl border border-line">
-                  <QRCodeSVG value={shareUrl} size={140} fgColor="#2B2622" />
-                </div>
-                <p className="font-sans text-[10px] text-clay mt-2 text-center">{t("scan_qr_hint")}</p>
-              </div>
-            )}
-          </div>
-
-          <div className="py-3.5">
-            <p className="font-sans text-[13px] text-ink font-medium">{t("sharing_link_title")}</p>
-            <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("share_sheet_link_desc")}</p>
-            <button
-              onClick={handleCopyLink}
-              className="font-sans text-[11px] font-medium mt-1.5"
-              style={{ color: "#8E3D52" }}
-            >
-              → {linkCopied ? t("link_copied_confirmation") : t("share_sheet_link_action")}
-            </button>
-          </div>
         </div>
 
-        <p className="font-sans text-[10px] text-clay leading-relaxed mt-4 text-center">
+        <p className="font-sans text-[11px] text-clay leading-relaxed mt-6 text-center">
           {t("share_sheet_footer_note")}
         </p>
-
-        <button
-          onClick={onClose}
-          className="w-full mt-4 border border-line rounded-full py-2.5 font-sans text-[12px] text-ink"
-        >
-          {t("cancel_label")}
-        </button>
       </div>
     </div>,
     document.body

@@ -71,9 +71,9 @@ export function AboutPassportScreen({ onBack }: { onBack: () => void }) {
         </div>
         <button
           onClick={() => setShareSheetOpen(true)}
-          className="w-full mt-4 bg-ink text-cream font-sans text-[12px] tracking-wide py-2.5 rounded-full"
+          className="btn-primary w-full mt-4"
         >
-          {t("share_sheet_title")}
+          {t("share_passport")}
         </button>
       </div>
 
