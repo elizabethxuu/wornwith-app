@@ -1194,6 +1194,7 @@ export const dict = {
 
   footer_accessibility: { en: "Accessibility", fr: "Accessibilité", pt: "Acessibilidade" },
   footer_release_notes: { en: "Release Notes", fr: "Notes de Version", pt: "Notas de Versão" },
+  footer_social_impact: { en: "Social Impact", fr: "Impact social", pt: "Impacto social" },
   footer_dpp_pilot: { en: "EU DPP Pilot", fr: "Pilote PNP de l'UE", pt: "Piloto PDP da UE" },
   footer_about_passport: { en: "About this Passport", fr: "À propos de ce Passeport", pt: "Sobre este Passaporte" },
 

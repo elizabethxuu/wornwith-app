@@ -66,7 +66,7 @@ export function StoryBehindIt() {
   }, []);
 
   return (
-    <div className="h-full px-5 py-6 fade-up">
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <JourneyMap />
       <div style={storyReveal("translateY(16px)", 1330, 500)}>
         <Card>

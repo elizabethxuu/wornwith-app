@@ -11,11 +11,11 @@ const CarbonCharts = loadable(() => import("../components/CarbonCharts").then((m
 export function SustainabilityMetrics() {
   const { t } = useLanguage();
   return (
-    <div className="h-full px-5 py-6 fade-up">
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("sustainability")}</Eyebrow>
-      <h2 className="font-display italic text-2xl text-ink mt-1">{t("impact_metrics")}</h2>
-      <p className="text-[11px] text-clay font-sans mt-1">{t("impact_supporting_line")}</p>
-      <p className="text-[10px] text-clay font-sans mt-2 mb-4 leading-relaxed">{t("impact_illustrative_note")}</p>
+      <h2 className="font-display italic text-[1.9rem] md:text-[2.6rem] text-ink mt-1">{t("impact_metrics")}</h2>
+      <p className="text-[13px] md:text-[16px] text-clay font-sans mt-1.5 md:mt-2 max-w-[34rem]">{t("impact_supporting_line")}</p>
+      <p className="text-[12px] md:text-[13px] text-clay font-sans mt-2 mb-6 md:mb-8 leading-relaxed max-w-[34rem]">{t("impact_illustrative_note")}</p>
       <CarbonCharts />
 
       <div className="flex justify-around mb-5">

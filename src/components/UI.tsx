@@ -46,7 +46,7 @@ import { unlockAudio } from "../lib/autoplay";
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   const ink = chapterInk(useChapterColor());
   return (
-    <p className={`${ink.className} text-[10px] tracking-[0.26em] uppercase font-sans font-medium transition-colors duration-500`} style={ink.style}>
+    <p className={`${ink.className} text-[10px] md:text-[12px] tracking-[0.26em] uppercase font-sans font-medium transition-colors duration-500`} style={ink.style}>
       {children}
     </p>
   );

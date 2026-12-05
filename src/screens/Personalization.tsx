@@ -314,9 +314,9 @@ export function Personalization() {
   }
 
   return (
-    <div className="h-full px-5 py-6 fade-up flex flex-col">
+    <div className="h-full px-5 py-6 md:py-12 fade-up flex flex-col">
       <Eyebrow>{t("make_it_yours")}</Eyebrow>
-      <h2 className="font-display italic text-2xl text-ink mt-1 mb-4 leading-snug">
+      <h2 className="font-display italic text-[1.9rem] md:text-[2.6rem] text-ink mt-1 mb-4 leading-snug">
         {t("when_wear")}
       </h2>
       <textarea
