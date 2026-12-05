@@ -85,13 +85,13 @@ export function WhatsNext() {
         <div className="flex gap-3 mt-3">
           <button
             onClick={submitManualLocation}
-            className="bg-ink text-cream font-sans text-[12px] font-semibold px-5 py-2.5 rounded-full"
+            className="btn-primary"
           >
             {t("search_button")}
           </button>
           <button
             onClick={() => { setLocationQuery(null); setManualLocation(""); }}
-            className="font-sans text-[12px] text-clay px-2 py-2.5"
+            className="btn-secondary"
           >
             {t("back_button")}
           </button>

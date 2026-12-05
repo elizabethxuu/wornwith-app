@@ -122,7 +122,7 @@ export default function CareCheck() {
   );
 
   return (
-    <section className="glass-card mt-6 mb-2 rounded-[22px] overflow-hidden fade-up" style={{ transform: "none" }} aria-live="polite">
+    <section className="bg-paper border border-line rounded-card mt-6 mb-2 overflow-hidden fade-up" style={{ transform: "none" }} aria-live="polite">
       {picker}
       <div className="px-5 pt-5">
         <p className="flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.22em] text-clay">

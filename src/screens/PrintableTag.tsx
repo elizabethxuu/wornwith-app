@@ -76,7 +76,7 @@ export default function PrintableTag() {
 
       <button
         onClick={downloadPng}
-        className="bg-ink text-cream font-sans text-xs tracking-wide px-6 py-3 rounded-full"
+        className="btn-primary"
       >
         Download tag as PNG
       </button>

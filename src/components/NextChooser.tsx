@@ -73,7 +73,7 @@ export default function NextChooser({ options: given, onLocation, note }: { opti
               role="radio"
               aria-checked={i === sel}
               onClick={() => setSel(i)}
-              className={`rounded-[6px] px-3.5 py-2 md:px-4 md:py-2.5 font-sans text-[13px] md:text-[15px] transition-colors ${i === sel ? "bg-white text-[#2B2622]" : "bg-white/[0.16] text-white hover:bg-white/[0.26]"}`}
+              className={`rounded-full px-4 py-2 md:px-4 md:py-2.5 font-sans text-[13px] md:text-[15px] transition-colors ${i === sel ? "bg-white text-[#2B2622]" : "bg-white/[0.16] text-white hover:bg-white/[0.26]"}`}
             >
               {c.picks[i]}
             </button>
@@ -85,7 +85,7 @@ export default function NextChooser({ options: given, onLocation, note }: { opti
         <button
           type="button"
           onClick={go}
-          className="mt-6 w-full rounded-[6px] bg-white text-[#2B2622] font-sans text-[14px] md:text-[16px] py-3.5 md:py-4 transition-opacity hover:opacity-90"
+          className="mt-6 w-full min-h-[44px] rounded-full bg-white text-[#2B2622] font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.12em] py-3.5 md:py-4 transition-opacity hover:opacity-90"
         >
           {c.go[sel]}{o.href && !o.href.startsWith("mailto:") ? " ↗" : ""}
         </button>

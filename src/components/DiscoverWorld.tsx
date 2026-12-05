@@ -209,7 +209,7 @@ export default function DiscoverWorld() {
       {/* The wool, wide, with its label in a white box like a shop window card. */}
       <div className="relative mt-9 md:mt-12 mx-auto max-w-[1280px] md:px-6">
         <div className="relative overflow-hidden aspect-[4/5] md:aspect-[16/8]">
-          <img src="/images/world/wool-sm.webp" srcSet="/images/world/wool-sm.webp 1100w, /images/world/wool.webp 2000w" sizes="(min-width: 768px) 1280px, 100vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
+          <img src="/images/world/wool-sm.webp" srcSet="/images/world/wool-sm.webp 1100w, /images/world/wool.webp 2000w" sizes="(min-width: 768px) 1280px, 90vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
           <WoolFilm labels={c.film} />
           <button
             type="button"
@@ -246,7 +246,7 @@ export default function DiscoverWorld() {
           {row.cards.map((card, i) => (
             <li key={card.label} className="snap-center shrink-0 w-[78%] md:w-auto">
               <div className="relative overflow-hidden aspect-[3/4] bg-[#2B2622]">
-                <img src={card.src} alt={card.alt} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+                <img src={card.src} srcSet={`${card.src.replace(".webp", "-sm.webp")} 600w, ${card.src} 900w`} sizes="(min-width: 768px) 400px, 78vw" alt={card.alt} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
                 {plus(i + 1, card.label)}
                 {detail(i + 1, card.line, card.cta, card.to)}
               </div>

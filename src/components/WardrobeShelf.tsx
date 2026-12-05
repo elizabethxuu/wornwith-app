@@ -341,7 +341,7 @@ export default function WardrobeShelf({
         const kind = it.resold ? "next" : n <= 3 ? "rediscover" : "favourite";
         return (
           <>
-            <div key={i} className="fade-up mt-4 rounded-[20px] bg-cream border border-line p-3 pr-4 flex items-center gap-4" aria-live="polite">
+            <div key={i} className="fade-up mt-4 rounded-card bg-paper border border-line p-3 pr-4 flex items-center gap-4" aria-live="polite">
               <PieceImage it={it} i={i} className="w-[72px] h-[96px] md:w-[84px] md:h-[112px] rounded-[14px] shrink-0" />
               <div className="min-w-0">
                 <p className="font-sans text-[9.5px] md:text-[11px] uppercase tracking-[0.2em] text-ink">{kind === "next" ? c.nextLifeTitle : kind === "rediscover" ? c.rediscover : c.favourite}</p>

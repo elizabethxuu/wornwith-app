@@ -210,7 +210,7 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
       {/* What wear does: the footprint per wear falling as the wears add up. */}
       <section aria-labelledby="wear-title" className="mt-14">
         <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-5">{c.wearTitle}</h3>
-        <div className="relative overflow-hidden rounded-[22px] bg-paper shadow-[0_0_0_1px_rgb(var(--c-line))] px-6 pt-8 md:px-12 md:py-12 md:min-h-[520px]">
+        <div className="relative overflow-hidden rounded-card bg-paper border border-line px-6 pt-8 md:px-12 md:py-12 md:min-h-[520px]">
           <dl className="relative z-10 space-y-6 md:space-y-8 md:max-w-[40%]">
             {MARKS.map((m, i) => (
               <div key={m.n}>
