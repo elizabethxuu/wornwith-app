@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Sprout, Factory, Ship, Store } from "lucide-react";
-import { STOP_ACCENTS } from "../lib/mapFocus";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { SUPPLY_CHAIN, ATTESTATION, shortHex } from "../lib/passportRecord";
 import { checkChain, STAGE_UIDS, type ChainCheck } from "../lib/custodyChain";
@@ -12,6 +11,7 @@ import { checkChain, STAGE_UIDS, type ChainCheck } from "../lib/custodyChain";
 
 const ICONS = { wool_farm: Sprout, milling: Factory, ship: Ship, retail: Store } as const;
 const SAGE = "#5F7A5C";
+const SAGE_INK = "#4E6A4B";
 
 const COPY = {
   en: {
@@ -19,6 +19,7 @@ const COPY = {
     count: (n: number) => `${n} of 4 stops verified`,
     none: "Chain of custody · not yet on Base",
     offline: "Couldn't reach Base just now",
+    sub: "Each stop is recorded on Base, linked to the one before",
     hint: "Tap a stop to see its record",
     recorded: "Recorded",
     linksTo: "Links to",
@@ -37,6 +38,7 @@ const COPY = {
     count: (n: number) => `${n} étapes sur 4 vérifiées`,
     none: "Chaîne de traçabilité · pas encore sur Base",
     offline: "Base injoignable pour le moment",
+    sub: "Chaque étape est enregistrée sur Base, reliée à la précédente",
     hint: "Touchez une étape pour voir son dossier",
     recorded: "Enregistré",
     linksTo: "Relié à",
@@ -55,6 +57,7 @@ const COPY = {
     count: (n: number) => `${n} de 4 etapas verificadas`,
     none: "Cadeia de custódia · ainda não está na Base",
     offline: "Não foi possível acessar a Base agora",
+    sub: "Cada etapa é registrada na Base, ligada à anterior",
     hint: "Toque numa etapa para ver o registro",
     recorded: "Registrado",
     linksTo: "Ligado a",
@@ -93,22 +96,32 @@ export default function CustodyChain() {
   const date = (sec: number) => new Date(sec * 1000).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <div className="mt-2 mb-4">
-      <p className="flex items-center gap-1.5 mb-4 font-sans text-[12px] text-clay">
+    <section
+      aria-label={headline}
+      className="mt-5 mb-2 rounded-[22px] px-4 py-5 md:px-8 md:py-7"
+      style={{ background: "rgba(95,122,92,0.065)", boxShadow: "inset 0 0 0 1px rgba(95,122,92,0.16)" }}
+    >
+      {/* One quiet seal: the whole journey, checked on Base. */}
+      <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
         <span
           aria-hidden="true"
-          className={`w-1.5 h-1.5 rounded-full ${!check ? "animate-pulse bg-clay/50" : ""}`}
-          style={check ? { background: linked > 0 ? SAGE : "transparent", border: linked > 0 ? "none" : "1px solid currentColor" } : undefined}
-        />
-        <span role="status">{headline}</span>
-      </p>
+          className={`shrink-0 w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white text-[15px] md:text-[18px] ${!check ? "animate-pulse" : ""}`}
+          style={{ background: linked > 0 ? SAGE : "rgba(95,122,92,0.25)", boxShadow: linked > 0 ? "0 0 0 5px rgba(95,122,92,0.12)" : "none" }}
+        >
+          {linked > 0 ? "✓" : ""}
+        </span>
+        <div className="min-w-0">
+          <p role="status" className="font-display italic text-[20px] md:text-[26px] leading-tight text-ink">{headline}</p>
+          {linked > 0 && <p className="font-sans text-[12px] md:text-[14px] text-clay mt-0.5">{c.sub}</p>}
+        </div>
+      </div>
 
       <div className="relative grid grid-cols-4">
         {/* The track, and the part of it the chain has proven so far. */}
-        <div aria-hidden="true" className="absolute top-[22px] left-[12.5%] right-[12.5%] h-px bg-line" />
+        <div aria-hidden="true" className="absolute top-[24px] md:top-[28px] left-[12.5%] right-[12.5%] h-px" style={{ background: "rgba(95,122,92,0.22)" }} />
         <div
           aria-hidden="true"
-          className="absolute top-[21.5px] left-[12.5%] h-[2px] transition-[width] duration-1000 ease-out"
+          className="absolute top-[23.5px] md:top-[27.5px] left-[12.5%] h-[2px] transition-[width] duration-1000 ease-out"
           style={{ width: `${linked > 1 ? ((linked - 1) / 3) * 75 : 0}%`, background: SAGE }}
         />
         {SUPPLY_CHAIN.map((st, i) => {
@@ -124,22 +137,22 @@ export default function CustodyChain() {
               className="pop-in relative text-center"
             >
               <span
-                className={`chain-glow relative w-11 h-11 mx-auto rounded-full flex items-center justify-center transition-transform ${sel === i ? "scale-110" : ""}`}
-                style={{ ["--glow" as string]: STOP_ACCENTS[i % STOP_ACCENTS.length] }}
+                className={`relative w-12 h-12 md:w-14 md:h-14 mx-auto rounded-full flex items-center justify-center bg-paper transition-transform duration-300 ${sel === i ? "scale-110" : "hover:scale-105"}`}
+                style={{ color: SAGE_INK, boxShadow: `inset 0 0 0 1px ${sel === i ? SAGE : "rgba(95,122,92,0.38)"}, 0 6px 16px -10px rgba(95,122,92,0.6)` }}
               >
-                <Icon size={18} strokeWidth={1.25} />
+                <Icon size={19} strokeWidth={1.3} />
                 {ok && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[9px] leading-4 ring-2 ring-paper"
+                    className="absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full text-white text-[10px] leading-[18px] ring-2 ring-paper"
                     style={{ background: SAGE }}
                   >
                     {"✓"}
                   </span>
                 )}
               </span>
-              <span className="block text-[12px] font-sans font-medium text-ink mt-2">{t(st.stage as TranslationKey)}</span>
-              <span className="block text-[11px] font-sans text-clay mt-0.5">{st.place}</span>
+              <span className="block text-[12px] md:text-[15px] font-sans font-medium text-ink mt-2.5">{t(st.stage as TranslationKey)}</span>
+              <span className="block text-[11px] md:text-[13px] font-sans text-clay mt-0.5">{st.place}</span>
             </button>
           );
         })}
@@ -147,9 +160,9 @@ export default function CustodyChain() {
 
       {/* The record shows only when a stop is tapped. */}
       {s === null || sel === null ? (
-        <p className="mt-3 text-center font-sans text-[11px] text-clay">{c.hint}</p>
+        <p className="mt-5 text-center font-sans text-[11px] md:text-[13px] text-clay">{c.hint}</p>
       ) : (
-      <div key={sel} className="fade-up mt-3 rounded-2xl border border-line bg-paper px-4 py-3.5 font-sans text-[12px]">
+      <div key={sel} className="fade-up mt-5 rounded-2xl bg-paper px-4 py-3.5 md:px-6 md:py-5 font-sans text-[12px] md:text-[14px]" style={{ boxShadow: "inset 0 0 0 1px rgba(95,122,92,0.18)" }}>
         <p className="text-[12px] font-semibold text-ink">
           {t(s.stage as TranslationKey)} <span className="font-normal text-clay">· {s.place} · {s.code}</span>
         </p>
@@ -184,6 +197,6 @@ export default function CustodyChain() {
         <p className="mt-3 text-[11px] text-clay leading-relaxed">{c.note}</p>
       </div>
       )}
-    </div>
+    </section>
   );
 }

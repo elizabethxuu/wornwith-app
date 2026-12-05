@@ -12,7 +12,7 @@ export default function ParisBoutique() {
   const { lang } = useLanguage();
   const c = COPY[lang as keyof typeof COPY] ?? COPY.en;
   return (
-    <figure className="-mx-5 md:mx-0 mb-7 md:mb-9">
+    <figure className="-mx-5 md:mx-0 mb-8 md:mb-12">
       <div className="relative overflow-hidden md:rounded-[18px] aspect-[16/9] bg-ink/[0.05]">
         <img
           src="/images/paris-boutique-sm.webp"

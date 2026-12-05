@@ -28,20 +28,21 @@ const RESULT_KEY: Record<string, TranslationKey> = {
 export function SupplyChain() {
   const { t } = useLanguage();
   return (
-    <div className="h-full px-5 py-6 fade-up">
-      <ParisBoutique />
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("supply_chain")}</Eyebrow>
-      <h2 className="font-display italic text-2xl text-ink mt-1">{t("who_made_it")}</h2>
-      <p className="text-[12px] text-clay font-sans mt-1 mb-3">{t("supply_chain_supporting_line")}</p>
+      <h2 className="font-display italic text-[1.9rem] md:text-[2.6rem] leading-tight text-ink mt-1.5">{t("who_made_it")}</h2>
+      <p className="text-[13px] md:text-[16px] text-clay font-sans mt-1.5 md:mt-2 max-w-[34rem]">{t("supply_chain_supporting_line")}</p>
       <CustodyChain />
-      <dl className="grid grid-cols-3 gap-4 mt-6 mb-8">
-        {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l]) => (
-          <div key={l} className="flex flex-col-reverse items-center text-center">
-            <dt className="mt-1.5 font-sans text-[11px] text-clay">{l}</dt>
-            <dd className="font-display italic text-[26px] leading-none text-ink">{v}</dd>
+      <dl className="grid grid-cols-3 mt-8 md:mt-10 mb-10 md:mb-12">
+        {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l], i) => (
+          <div key={l} className={`flex flex-col-reverse items-center text-center px-2 ${i > 0 ? "border-l border-line" : ""}`}>
+            <dt className="mt-2 font-sans text-[11px] md:text-[13px] text-clay">{l}</dt>
+            <dd className="font-display italic text-[28px] md:text-[38px] leading-none text-ink">{v}</dd>
           </div>
         ))}
       </dl>
+      {/* The journey ends in Paris, so the boutique closes it. */}
+      <ParisBoutique />
 
       <ExpandableCard title={t("ethical_audit")} meta={<StatusChip status="pending" />} footerText={`${t("audit_source_note")} ${t("audit_disclosure")}`}>
         <div className="grid grid-cols-[1fr,auto] gap-y-2.5 gap-x-4 font-sans text-[13px] items-center">
