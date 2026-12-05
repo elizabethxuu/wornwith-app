@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Droplets, Wind, Brush, Shirt, Package, Scissors, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 // The Care chapter's atelier: six rituals as a row of quiet tiles, one
@@ -9,6 +9,7 @@ import { useLanguage } from "../lib/i18n";
 
 type Lang = "en" | "fr" | "pt";
 const PHOTOS = ["wash", "steam", "brush", "hang", "store", "mend"].map((n) => `/images/care/${n}.webp`);
+const ICONS = [Droplets, Wind, Brush, Shirt, Package, Scissors];
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
@@ -140,25 +141,24 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
 
   return (
     <div className="mt-2">
-      {/* The index: six rituals, numbered like an issue's contents. */}
-      <nav aria-label={c.tools.join(", ")} className="mt-3 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ol className="flex gap-6 md:gap-0 md:justify-between min-w-max md:min-w-0">
-          {c.tools.map((label, i) => {
-            const on = i === at;
-            return (
-              <li key={label}>
-                <button type="button" onClick={() => pick(i)} aria-pressed={on} className="group flex items-baseline gap-2 py-2">
-                  <span className={`font-display italic text-[15px] md:text-[17px] ${on ? "text-ink" : "text-clay"}`}>{num(i)}</span>
-                  <span className={`font-sans text-[12px] md:text-[13px] uppercase tracking-[0.22em] border-b pb-1 transition-colors ${on ? "text-ink border-ink" : "text-clay border-transparent group-hover:text-ink"}`}>{label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      {/* Six rituals, one quiet tile each. */}
+      <div className="mt-3 grid grid-cols-6 gap-1 md:gap-3">
+        {c.tools.map((label, i) => {
+          const Icon = ICONS[i];
+          const on = i === at;
+          return (
+            <button key={label} type="button" onClick={() => pick(i)} aria-pressed={on} className="group flex flex-col items-center gap-2">
+              <span className={`w-12 h-12 md:w-14 md:h-14 rounded-[14px] flex items-center justify-center transition-all duration-300 ${on ? "bg-ink text-paper" : "bg-paper text-ink shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_6px_-3px_rgba(43,38,34,0.18)] group-hover:-translate-y-0.5"}`}>
+                <Icon size={19} strokeWidth={1.4} />
+              </span>
+              <span className={`font-sans text-[12px] md:text-[14px] ${on ? "text-ink" : "text-clay"}`}>{label}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* The feature: an editorial spread that turns with the index. */}
-      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-6">
+      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-8">
         <div key={at} className="grid md:grid-cols-[1fr_1fr] gap-6 md:gap-12 items-center">
           <div className="relative overflow-hidden rounded-[4px] aspect-[4/5] bg-ink/[0.06]">
             <img src={PHOTOS[at]} alt="" className="absolute inset-0 w-full h-full object-cover care-zoom" />
