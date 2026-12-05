@@ -70,7 +70,7 @@ export default function MenuSoundtrack({ onEnterRoom, onGo }: { onEnterRoom: () 
 
   return (
     <>
-    <MenuWidgets weather={menuWeather} asked={weatherAsked} onAsk={askWeather} onGo={onGo} />
+    <MenuWidgets weather={menuWeather} asked={weatherAsked} onAsk={askWeather} lang={lang} onGo={onGo} />
     {/* Today's soundtrack: the Listening Room's pick for right now
         (season, time of day and rain), on the Ask card's film
         backdrop. Weather sits on top; the card asks Room or
