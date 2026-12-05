@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Droplets, Wind, Brush, Shirt, Package, Scissors, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 // The Care chapter's atelier: six rituals as a row of quiet tiles, one
@@ -8,9 +8,8 @@ import { useLanguage } from "../lib/i18n";
 // the chapter, so its copy lives here.
 
 type Lang = "en" | "fr" | "pt";
-const ICONS = [Droplets, Wind, Brush, Shirt, Package, Scissors];
-const ORBS = ["/images/journey/fleece.webp", "/images/journey/yarn.webp", "/images/journey/cloth.webp", "/images/journey/coat.webp"];
-const MAIN_ORB = [0, 1, 3, 3, 0, 2]; // which texture leads each ritual
+const PHOTOS = ["wash", "steam", "brush", "hang", "store", "mend"].map((n) => `/images/care/${n}.webp`);
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
   en: {
@@ -112,7 +111,7 @@ const COPY = {
 } as const;
 
 const TILES = [
-  { img: "/images/journey/coat.webp", ritual: 2 },
+  { img: "/images/care/brush.webp", ritual: 2 },
   { img: "/images/next/repair.webp", ritual: 5 },
   { img: "/images/wardrobe/mood-sm.webp", ritual: 1 },
   { img: "/images/next/resell.webp", ritual: 4 },
@@ -138,53 +137,50 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
     if (scroll) card.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   const r = c.rituals[at];
-  const lead = MAIN_ORB[at];
-  const others = ORBS.filter((_, i) => i !== lead);
 
   return (
     <div className="mt-2">
-      {/* Six rituals, one quiet tile each. */}
-      <div className="grid grid-cols-6 gap-1 md:gap-3">
-        {c.tools.map((label, i) => {
-          const Icon = ICONS[i];
-          const on = i === at;
-          return (
-            <button key={label} type="button" onClick={() => pick(i)} aria-pressed={on} className="group flex flex-col items-center gap-2">
-              <span className={`w-12 h-12 md:w-14 md:h-14 rounded-[14px] flex items-center justify-center transition-all duration-300 ${on ? "bg-ink text-paper" : "bg-paper text-ink shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_6px_-3px_rgba(43,38,34,0.18)] group-hover:-translate-y-0.5"}`}>
-                <Icon size={19} strokeWidth={1.4} />
-              </span>
-              <span className={`font-sans text-[12px] md:text-[14px] ${on ? "text-ink" : "text-clay"}`}>{label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* The index: six rituals, numbered like an issue's contents. */}
+      <nav aria-label={c.tools.join(", ")} className="mt-3 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ol className="flex gap-6 md:gap-0 md:justify-between min-w-max md:min-w-0">
+          {c.tools.map((label, i) => {
+            const on = i === at;
+            return (
+              <li key={label}>
+                <button type="button" onClick={() => pick(i)} aria-pressed={on} className="group flex items-baseline gap-2 py-2">
+                  <span className={`font-display italic text-[15px] md:text-[17px] ${on ? "text-ink" : "text-clay"}`}>{num(i)}</span>
+                  <span className={`font-sans text-[12px] md:text-[13px] uppercase tracking-[0.22em] border-b pb-1 transition-colors ${on ? "text-ink border-ink" : "text-clay border-transparent group-hover:text-ink"}`}>{label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
-      {/* The feature card, sliding between rituals. */}
-      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-6 relative overflow-hidden rounded-[22px] bg-paper shadow-[0_0_0_1px_rgb(var(--c-line))]">
-        <div key={at} className="fade-up grid md:grid-cols-[1.15fr_1fr] min-h-[320px]">
-          <div className="relative order-1 md:order-2 h-[220px] md:h-auto overflow-hidden md:overflow-visible">
-            <img src={ORBS[lead]} alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150px] h-[150px] md:w-[190px] md:h-[190px] rounded-full object-cover shadow-[0_18px_40px_-18px_rgba(43,38,34,0.55)]" />
-            <img src={others[0]} alt="" className="absolute right-[8%] top-[-30px] w-[90px] h-[90px] md:w-[110px] md:h-[110px] rounded-full object-cover opacity-90" />
-            <img src={others[1]} alt="" className="absolute right-[-26px] bottom-[18%] w-[70px] h-[70px] md:w-[86px] md:h-[86px] rounded-full object-cover opacity-90" />
-            <img src={others[2]} alt="" className="hidden md:block absolute left-[12%] bottom-[-34px] w-[80px] h-[80px] md:w-[100px] md:h-[100px] rounded-full object-cover opacity-80" />
-            <span className="absolute left-1/2 top-1/2 -translate-x-[115%] -translate-y-[150%] md:-translate-x-[120%] md:-translate-y-[170%] rounded-full bg-paper px-3.5 py-1.5 font-sans text-[13px] md:text-[14px] text-ink shadow-[0_4px_16px_-6px_rgba(43,38,34,0.35)]">{r.mood}</span>
+      {/* The feature: an editorial spread that turns with the index. */}
+      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-6">
+        <div key={at} className="grid md:grid-cols-[1fr_1fr] gap-6 md:gap-12 items-center">
+          <div className="relative overflow-hidden rounded-[4px] aspect-[4/5] bg-ink/[0.06]">
+            <img src={PHOTOS[at]} alt="" className="absolute inset-0 w-full h-full object-cover care-zoom" />
+            <span className="absolute left-4 top-4 font-sans text-[11px] uppercase tracking-[0.3em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]">N° {num(at)} / {num(n - 1)}</span>
           </div>
-          <div className="order-2 md:order-1 px-6 pb-7 pt-2 md:p-10 flex flex-col justify-center">
-            <h3 className="font-display text-[28px] md:text-[36px] leading-[1.1] text-ink">{r.title}</h3>
-            <p className="mt-2.5 font-sans text-[14px] md:text-[15px] leading-relaxed text-clay max-w-[26rem]">{r.line}</p>
-            {more && <p className="fade-up mt-2 font-sans text-[14px] md:text-[15px] leading-relaxed text-ink/80 max-w-[26rem]">{c.moreLine[at]}</p>}
-            <div className="mt-6 flex items-center gap-6">
-              <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-[10px] bg-ink text-paper font-sans text-[14px] px-4 py-2.5 transition-opacity hover:opacity-90">
+          <div className="fade-up">
+            <p className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay">{c.tools[at]} · {r.mood}</p>
+            <h3 className="mt-4 font-display text-[40px] md:text-[58px] leading-[0.98] tracking-[-0.01em] text-ink">{r.title}</h3>
+            <p className="mt-5 font-sans text-[15px] md:text-[16px] leading-relaxed text-ink/75 max-w-[26rem]">{r.line}</p>
+            {more && <p className="fade-up mt-3 font-display italic text-[18px] md:text-[20px] leading-snug text-ink max-w-[26rem]">{c.moreLine[at]}</p>}
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="whitespace-nowrap bg-ink text-paper font-sans text-[12px] uppercase tracking-[0.2em] px-6 py-3.5 transition-opacity hover:opacity-85">
                 {c.check}
               </button>
-              <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="font-sans text-[14px] text-ink hover:opacity-70">
+              <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="whitespace-nowrap font-sans text-[12px] uppercase tracking-[0.2em] text-ink border-b border-ink pb-0.5 hover:opacity-70">
                 {more ? c.less : c.more}
               </button>
             </div>
           </div>
         </div>
       </section>
-      <div className="mt-4 flex justify-center">
+      <div className="mt-6 flex justify-center md:justify-start">
         <div className="inline-flex items-center gap-1 rounded-full bg-paper px-1.5 py-1 shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_8px_-4px_rgba(43,38,34,0.2)]">
           <button type="button" onClick={() => pick(at - 1)} aria-label={c.prev} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronLeft size={16} strokeWidth={1.8} /></button>
           {c.rituals.map((_, i) => (
@@ -198,13 +194,13 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
 
       {/* What wear does: three folding panels. */}
       <section aria-labelledby="wear-title" className="mt-12">
-        <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.18em] text-clay mb-4">{c.wearTitle}</h3>
+        <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-4">{c.wearTitle}</h3>
         <div className="flex gap-2 h-[220px] md:h-[240px]">
           {WEAR.map((w, i) => {
             const on = i === wear;
             const bg = `radial-gradient(120% 80% at 15% 20%, ${w.glow} 0%, transparent 55%), linear-gradient(160deg, ${w.base}, #141110)`;
             return (
-              <div key={w.n} className={`relative overflow-hidden rounded-[18px] text-white transition-[flex-grow,flex-basis] duration-500 ease-out ${on ? "grow basis-0" : "grow-0 basis-[64px] md:basis-[96px] shrink-0"}`} style={{ background: bg }}>
+              <div key={w.n} className={`relative overflow-hidden rounded-[4px] text-white transition-[flex-grow,flex-basis] duration-500 ease-out ${on ? "grow basis-0" : "grow-0 basis-[64px] md:basis-[96px] shrink-0"}`} style={{ background: bg }}>
                 {on ? (
                   <div className="fade-up absolute inset-0 p-5 md:p-6 flex flex-col">
                     <p className="font-sans text-[12px] uppercase tracking-[0.18em] text-white/85">{c.impact[i]}</p>
@@ -227,13 +223,13 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
 
       {/* Picked for you: four pictured stories. */}
       <section aria-labelledby="picked-title" className="mt-12">
-        <h3 id="picked-title" className="font-sans text-[12px] uppercase tracking-[0.18em] text-ink mb-4">{c.picked} <span aria-hidden="true" className="text-clay">›</span></h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
+        <h3 id="picked-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-ink mb-4">{c.picked} <span aria-hidden="true" className="text-clay">›</span></h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-2.5 md:gap-3">
           {TILES.map((tile, i) => (
-            <button key={tile.img} type="button" onClick={() => pick(tile.ritual, true)} className="group relative aspect-square overflow-hidden rounded-[14px] bg-ink/[0.06] text-left">
+            <button key={tile.img} type="button" onClick={() => pick(tile.ritual, true)} className={`group relative overflow-hidden rounded-[4px] bg-ink/[0.06] text-left ${i === 0 ? "col-span-2 row-span-2 aspect-[4/5] md:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1]" : "aspect-square"}`}>
               <img src={tile.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
               <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.6),rgba(20,16,14,0)_55%)]" />
-              <span className="absolute left-3 right-3 bottom-3 font-sans text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.06em] leading-tight text-white">{c.tiles[i]}</span>
+              <span className="absolute left-4 right-4 bottom-4 font-sans text-[12px] md:text-[13px] font-medium uppercase tracking-[0.2em] leading-tight text-white">{c.tiles[i]}</span>
             </button>
           ))}
         </div>
