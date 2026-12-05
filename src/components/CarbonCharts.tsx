@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 import { loadOwnershipRecord } from "../lib/persistence";
@@ -42,6 +43,12 @@ const COPY = {
     perWear: "kg per wear so far",
     perWearNote: (n: number) => `Across ${n} wears. The more it's worn, the lighter each wear.`,
     note: "Estimates from category averages, not a measured footprint.",
+    step: "View one by one", prev: "Previous stage", next: "Next stage", close: "Show all",
+    share: (p: number) => `${p}% of its footprint`,
+    catName: { 1: "Purchased goods", 4: "Upstream transport", 11: "Use of the product", 12: "End-of-life treatment" } as Record<number, string>,
+    about: { fibre: "Growing and preparing the recycled wool fibre.", spin: "Spinning the yarn and weaving the cloth in Italy, the largest share.", sew: "Cutting and sewing in Porto.", pack: "Tags, hanger and garment bag.", move: "Shipping between Italy, Portugal and Paris.", use: "Washing, steaming and brushing over its life.", end: "What happens when it is finally retired." } as Record<SliceKey, string>,
+    typicalTip: "The category average for a wool coat.",
+    thisTip: (d: string) => `${d} kg less than a typical wool coat.`,
   },
   fr: {
     ringEyebrow: "Scope 3 · Estimation",
@@ -60,6 +67,12 @@ const COPY = {
     perWear: "kg par port à ce jour",
     perWearNote: (n: number) => `Sur ${n} ports. Plus il est porté, plus chaque port est léger.`,
     note: "Estimations à partir de moyennes de catégorie, pas une empreinte mesurée.",
+    step: "Voir une par une", prev: "Étape précédente", next: "Étape suivante", close: "Tout afficher",
+    share: (p: number) => `${p} % de son empreinte`,
+    catName: { 1: "Biens achetés", 4: "Transport amont", 11: "Utilisation du produit", 12: "Fin de vie" } as Record<number, string>,
+    about: { fibre: "Produire et préparer la fibre de laine recyclée.", spin: "Filer le fil et tisser l'étoffe en Italie, la plus grande part.", sew: "Coupe et couture à Porto.", pack: "Étiquettes, cintre et housse.", move: "Transport entre l'Italie, le Portugal et Paris.", use: "Lavage, vapeur et brossage au fil de sa vie.", end: "Ce qu'il devient une fois retiré." } as Record<SliceKey, string>,
+    typicalTip: "La moyenne de la catégorie pour un manteau en laine.",
+    thisTip: (d: string) => `${d} kg de moins qu'un manteau en laine classique.`,
   },
   pt: {
     ringEyebrow: "Âmbito 3 · Estimativa",
@@ -78,6 +91,12 @@ const COPY = {
     perWear: "kg por uso até agora",
     perWearNote: (n: number) => `Em ${n} usos. Quanto mais se usa, mais leve fica cada uso.`,
     note: "Estimativas a partir de médias da categoria, não uma pegada medida.",
+    step: "Ver uma a uma", prev: "Etapa anterior", next: "Etapa seguinte", close: "Ver tudo",
+    share: (p: number) => `${p}% da sua pegada`,
+    catName: { 1: "Bens adquiridos", 4: "Transporte a montante", 11: "Utilização do produto", 12: "Fim de vida" } as Record<number, string>,
+    about: { fibre: "Produzir e preparar a fibra de lã reciclada.", spin: "Fiar o fio e tecer o tecido em Itália, a maior parte.", sew: "Corte e costura no Porto.", pack: "Etiquetas, cabide e capa.", move: "Transporte entre Itália, Portugal e Paris.", use: "Lavagem, vapor e escovagem ao longo da vida.", end: "O que acontece quando é finalmente retirado." } as Record<SliceKey, string>,
+    typicalTip: "A média da categoria para um casaco de lã.",
+    thisTip: (d: string) => `Menos ${d} kg do que um casaco de lã comum.`,
   },
 } as const;
 
@@ -97,8 +116,17 @@ export default function CarbonCharts() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
   const [still] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  // The slice under the pointer (or finger) lifts out of the ring.
-  const [active, setActive] = useState<string | null>(null);
+  // The slice under the pointer lifts out of the ring; a tap pins it, and
+  // the stepper walks through the stages one by one.
+  const [hover, setHover] = useState<SliceKey | null>(null);
+  const [sel, setSel] = useState<number | null>(null);
+  const active: SliceKey | null = hover ?? (sel === null ? null : SLICES[sel].key);
+  const pick = (i: number) => setSel((cur) => (cur === i ? null : i));
+  const step = (d: number) => setSel((cur) => (cur === null ? (d > 0 ? 0 : SLICES.length - 1) : (cur + d + SLICES.length) % SLICES.length));
+  // Bars: the one under the pointer, or tapped, comes forward.
+  const [barHover, setBarHover] = useState<0 | 1 | null>(null);
+  const [barSel, setBarSel] = useState<0 | 1 | null>(null);
+  const barActive = barHover ?? barSel;
   // The total counts up with the ring.
   const [count, setCount] = useState(0);
   useEffect(() => {
@@ -149,7 +177,7 @@ export default function CarbonCharts() {
         <p className="font-sans text-[12px] text-clay leading-relaxed mt-1">{c.ringSub}</p>
 
         <div className="mt-5 flex flex-col md:flex-row md:items-center gap-6">
-          <div className="relative mx-auto md:mx-0 w-[210px] h-[210px] shrink-0">
+          <div className="relative mx-auto md:mx-0 w-[236px] h-[236px] md:w-[272px] md:h-[272px] shrink-0">
             <svg
               viewBox="0 0 200 200"
               className="w-full h-full overflow-visible"
@@ -165,35 +193,70 @@ export default function CarbonCharts() {
                   strokeDasharray={shown ? a.dash : `0 ${C}`}
                   strokeDashoffset={a.off}
                   opacity={active && active !== a.key ? 0.3 : 1}
-                  onPointerEnter={() => setActive(a.key)}
-                  onPointerLeave={() => setActive(null)}
+                  onPointerEnter={() => setHover(a.key)}
+                  onPointerLeave={() => setHover(null)}
+                  onClick={(e) => { e.stopPropagation(); pick(i); }}
+                  className="cursor-pointer"
                   style={{ transition: still ? "none" : `stroke-dasharray 750ms cubic-bezier(0.22,0.61,0.36,1) ${shown ? 150 + i * 150 : 0}ms, stroke-width 250ms ease, opacity 250ms ease` }}
                 />
               ))}
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-clay max-w-[7.5rem] truncate">{active ? c.names[active as keyof typeof c.names] : c.totalLabel}</p>
-              <p className="font-display italic text-[34px] leading-none text-ink mt-1 tabular-nums">{fmt(active ? slices.find((x) => x.key === active)!.kg : Math.round(count * 10) / 10, lang)}</p>
+              <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-clay max-w-[8.5rem] truncate">{active ? c.names[active] : c.totalLabel}</p>
+              <p className="font-display italic text-[38px] md:text-[44px] leading-none text-ink mt-1 tabular-nums">{fmt(active ? slices.find((x) => x.key === active)!.kg : Math.round(count * 10) / 10, lang)}</p>
               <p className="font-sans text-[11px] text-clay mt-1">{c.total}</p>
             </div>
           </div>
 
-          <ul className="flex-1 grid grid-cols-1 gap-y-2" aria-hidden="true">
-            {slices.map((s, i) => (
+          <ul className="flex-1 grid grid-cols-1 gap-y-0.5">
+            {slices.map((sl, i) => (
               <li
-                key={s.key}
-                onPointerEnter={() => setActive(s.key)}
-                onPointerLeave={() => setActive(null)}
-                className={`flex items-center gap-3 font-sans text-[13px] transition-[opacity,transform] duration-500 ${active && active !== s.key ? "opacity-40" : ""}`}
+                key={sl.key}
+                className="transition-[opacity,transform] duration-500"
                 style={still ? undefined : { opacity: shown ? undefined : 0, transform: shown ? "none" : "translateX(10px)", transitionDelay: shown ? `${250 + i * 110}ms` : "0ms" }}
               >
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-                <span className="flex-1 text-ink">{c.names[s.key]} <span className="text-clay text-[11px]">· {c.cat} {s.cat}</span></span>
-                <span className="tabular-nums text-ink">{fmt(s.kg, lang)}</span>
+                <button
+                  type="button"
+                  aria-pressed={sel === i}
+                  onPointerEnter={() => setHover(sl.key)}
+                  onPointerLeave={() => setHover(null)}
+                  onClick={(e) => { e.stopPropagation(); pick(i); }}
+                  className={`w-full min-h-[40px] flex items-center gap-3 rounded-xl px-2.5 -mx-2.5 font-sans text-[13px] md:text-[15px] text-left transition-[background-color,opacity] duration-200 ${active === sl.key ? "bg-ink/[0.05]" : ""} ${active && active !== sl.key ? "opacity-45" : ""}`}
+                >
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: sl.color }} />
+                  <span className="flex-1 text-ink">{c.names[sl.key]} <span className="text-clay text-[11px] md:text-[12px]">· {c.cat} {sl.cat}</span></span>
+                  <span className="tabular-nums text-ink">{fmt(sl.kg, lang)}</span>
+                </button>
               </li>
             ))}
           </ul>
         </div>
+
+        {/* One by one: a stepper, and the stage it lands on, explained. */}
+        <div className="mt-5 flex items-center justify-between gap-2 rounded-full bg-ink/[0.045] p-1">
+          <button type="button" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label={c.prev} className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-paper transition-colors">
+            <ChevronLeft size={18} strokeWidth={1.5} />
+          </button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); sel === null ? step(1) : setSel(null); }} className="flex-1 min-h-[40px] font-sans text-[12px] md:text-[13px] text-ink tabular-nums" aria-live="polite">
+            {sel === null ? c.step : <span className="inline-flex items-center gap-1.5">{c.names[SLICES[sel].key]} · {sel + 1} / {SLICES.length} <X size={13} strokeWidth={1.6} aria-label={c.close} /></span>}
+          </button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label={c.next} className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-paper transition-colors">
+            <ChevronRight size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+        {sel !== null && (() => {
+          const sl = slices[sel];
+          return (
+            <div key={sel} className="fade-up mt-3 rounded-2xl bg-paper px-4 py-3.5 md:px-5 md:py-4" style={{ boxShadow: `inset 3px 0 0 ${sl.color}, inset 0 0 0 1px rgba(43,38,34,0.07)` }}>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-display italic text-[20px] md:text-[24px] leading-tight text-ink">{c.names[sl.key]}</p>
+                <p className="font-sans text-[14px] md:text-[16px] tabular-nums text-ink">{fmt(sl.kg, lang)} kg</p>
+              </div>
+              <p className="font-sans text-[12px] md:text-[13px] text-clay mt-0.5">{c.share(Math.round(sl.share * 100))} · {c.cat} {sl.cat}, {c.catName[sl.cat]}</p>
+              <p className="font-sans text-[13px] md:text-[15px] text-ink/85 leading-relaxed mt-2">{c.about[sl.key]}</p>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Widget 2: against a typical wool coat */}
@@ -203,22 +266,34 @@ export default function CarbonCharts() {
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6 md:items-end">
           <div>
-            <div className="flex items-end justify-center gap-8 h-[200px] border-b border-ink/70 px-4">
+            <div className="flex items-end justify-center gap-8 md:gap-12 h-[200px] md:h-[240px] border-b border-ink/70 px-4">
               {[
                 { label: c.typical, kg: typical, color: "#B4909A" },
                 { label: c.thisCoat, kg: total, color: "rgb(var(--c-ink))" },
-              ].map((b) => (
-                <div key={b.label} className="flex flex-col items-center w-[84px] h-full justify-end">
-                  <p className="font-sans text-[13px] tabular-nums text-ink mb-1.5">{fmt(b.kg, lang)} kg</p>
-                  <div className="w-full rounded-t-[3px]" style={{ height: shown ? `${(b.kg / typical) * 82}%` : "0%", background: b.color, transition: still ? "none" : `height 1100ms cubic-bezier(0.22,0.61,0.36,1) ${shown ? (b.kg === typical ? 200 : 500) : 0}ms` }} role="img" aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`} />
-                </div>
+              ].map((b, bi) => (
+                <button
+                  key={b.label}
+                  type="button"
+                  aria-pressed={barSel === bi}
+                  aria-label={`${b.label}: ${fmt(b.kg, lang)} kg CO₂e`}
+                  onPointerEnter={() => setBarHover(bi as 0 | 1)}
+                  onPointerLeave={() => setBarHover(null)}
+                  onClick={(e) => { e.stopPropagation(); setBarSel((cur) => (cur === bi ? null : (bi as 0 | 1))); }}
+                  className={`flex flex-col items-center w-[84px] md:w-[104px] h-full justify-end transition-opacity duration-200 ${barActive !== null && barActive !== bi ? "opacity-40" : ""}`}
+                >
+                  <span className="font-sans text-[13px] md:text-[15px] tabular-nums text-ink mb-1.5">{fmt(b.kg, lang)} kg</span>
+                  <span className={`block w-full rounded-t-[3px] transition-transform duration-200 origin-bottom ${barActive === bi ? "scale-x-105" : ""}`} style={{ height: shown ? `${(b.kg / typical) * 82}%` : "0%", background: b.color, transition: still ? "none" : `height 1100ms cubic-bezier(0.22,0.61,0.36,1) ${shown ? (b.kg === typical ? 200 : 500) : 0}ms, transform 200ms ease` }} />
+                </button>
               ))}
             </div>
             <div className="mt-2 flex justify-center gap-8 px-4" aria-hidden="true">
               {[c.typical, c.thisCoat].map((l) => (
-                <p key={l} className="w-[84px] text-center font-sans text-[11px] leading-snug text-clay">{l}</p>
+                <p key={l} className="w-[84px] md:w-[104px] text-center font-sans text-[11px] md:text-[13px] leading-snug text-clay">{l}</p>
               ))}
             </div>
+            <p className="mt-3 min-h-[1.4em] text-center font-sans text-[12px] md:text-[14px] text-ink/85">
+              {barActive === 0 ? c.typicalTip : barActive === 1 ? c.thisTip(fmt(IMPACT.co2SavedKg, lang)) : ""}
+            </p>
           </div>
 
           <div>
