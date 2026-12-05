@@ -13,12 +13,9 @@ const COPY = {
     rws: "Responsible Wool Standard", grs: "Global Recycled Standard", dpp: "EU DPP Pilot",
     opens: "opens in a new tab",
     claims: [
-      "Every record is signed and anchored on Base",
-      "No account needed to read the passport",
-      "Certificates link to the standard that issues them",
-      "Estimates are marked, never passed off as measured",
-      "Shaped around the EU's coming passport rules",
-      "Tested against WCAG 2.2 AA accessibility",
+      ["Signed and anchored", "Every record is signed on Base, and no account is needed to read the passport."],
+      ["Linked to the source", "Certificates link to the standard that issues them. Estimates are marked, never passed off as measured."],
+      ["Ready for the EU", "Shaped around the EU's coming passport rules and tested against WCAG 2.2 AA accessibility."],
     ],
   },
   fr: {
@@ -26,12 +23,9 @@ const COPY = {
     rws: "Responsible Wool Standard", grs: "Global Recycled Standard", dpp: "Pilote DPP de l'UE",
     opens: "s'ouvre dans un nouvel onglet",
     claims: [
-      "Chaque dossier est signé et ancré sur Base",
-      "Aucun compte nécessaire pour lire le passeport",
-      "Les certificats renvoient au référentiel qui les délivre",
-      "Les estimations sont signalées, jamais présentées comme mesurées",
-      "Conçu autour des futures règles européennes sur les passeports",
-      "Testé selon le niveau AA des WCAG 2.2",
+      ["Signé et ancré", "Chaque dossier est signé sur Base, et aucun compte n'est nécessaire pour lire le passeport."],
+      ["Relié à la source", "Les certificats renvoient au référentiel qui les délivre. Les estimations sont signalées, jamais présentées comme mesurées."],
+      ["Prêt pour l'UE", "Conçu autour des futures règles européennes sur les passeports et testé selon le niveau AA des WCAG 2.2."],
     ],
   },
   pt: {
@@ -39,12 +33,9 @@ const COPY = {
     rws: "Responsible Wool Standard", grs: "Global Recycled Standard", dpp: "Piloto DPP da UE",
     opens: "abre num novo separador",
     claims: [
-      "Cada registo é assinado e ancorado na Base",
-      "Não precisa de conta para ler o passaporte",
-      "Os certificados ligam à norma que os emite",
-      "As estimativas são assinaladas, nunca apresentadas como medidas",
-      "Pensado para as futuras regras europeias de passaportes",
-      "Testado segundo o nível AA das WCAG 2.2",
+      ["Assinado e ancorado", "Cada registo é assinado na Base, e não precisa de conta para ler o passaporte."],
+      ["Ligado à fonte", "Os certificados ligam à norma que os emite. As estimativas são assinaladas, nunca apresentadas como medidas."],
+      ["Pronto para a UE", "Pensado para as futuras regras europeias de passaportes e testado segundo o nível AA das WCAG 2.2."],
     ],
   },
 } as const;
@@ -105,7 +96,7 @@ export default function Standards() {
 
   return (
     <section aria-labelledby="standards-title" className="bg-paper mt-4">
-      <div className="mx-auto max-w-[760px] px-6 py-10 md:py-12 text-center">
+      <div className="mx-auto max-w-[960px] px-6 py-10 md:py-12 text-center">
         <h2 id="standards-title" className="font-display text-[18px] md:text-[20px] leading-snug">
           <span className="text-ink">{c.h1}</span>{" "}
           <span className="text-clay">{c.h2}</span>
@@ -129,9 +120,12 @@ export default function Standards() {
           ))}
         </ul>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5">
-          {c.claims.map((claim) => (
-            <li key={claim} className="font-sans text-[12px] leading-relaxed text-clay">{claim}</li>
+        <ul className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-y-6 text-left">
+          {c.claims.map(([title, body], i) => (
+            <li key={title} className={`md:px-7 ${i > 0 ? "md:border-l md:border-line" : ""} first:md:pl-0 last:md:pr-0`}>
+              <p className="font-sans text-[13px] md:text-[14px] font-medium text-ink">{title}</p>
+              <p className="mt-1 font-sans text-[12px] md:text-[13px] leading-relaxed text-clay">{body}</p>
+            </li>
           ))}
         </ul>
       </div>
