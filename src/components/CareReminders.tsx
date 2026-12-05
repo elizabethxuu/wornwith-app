@@ -71,18 +71,18 @@ export function CareReminders() {
       <p className="mt-1.5 font-display text-[26px] md:text-[32px] leading-tight text-ink">{t(`rem_${next.r.key}_title` as TranslationKey)}</p>
       <p className="mt-1 font-sans text-[14px] md:text-[15px] text-clay leading-snug max-w-[34rem]">{t(`rem_${next.r.key}_body` as TranslationKey)}</p>
 
-      {/* All four, as the same quiet tiles as the atelier. */}
-      <ul className="mt-6 grid grid-cols-4 gap-2 md:gap-3">
+      {/* All four, as a quiet schedule: information, not buttons. */}
+      <ul className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4">
         {CARE_REMINDERS.map((r) => {
           const Icon = ICON[r.key];
           const isNext = r.id === next.r.id;
           return (
-            <li key={r.id} className="flex flex-col items-center text-center gap-2">
-              <span className={`w-12 h-12 md:w-14 md:h-14 rounded-[14px] flex items-center justify-center ${isNext ? "bg-ink text-paper" : "bg-paper text-ink shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_6px_-3px_rgba(43,38,34,0.18)]"}`}>
-                <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
-              </span>
-              <span className="font-sans text-[12px] md:text-[14px] leading-tight text-ink">{t(`rem_${r.key}_title` as TranslationKey)}</span>
-              <span className="-mt-1 font-sans text-[12px] md:text-[13px] leading-tight text-clay">{t(`rem_${r.key}_when` as TranslationKey)}</span>
+            <li key={r.id} className="flex items-start gap-2.5">
+              <Icon size={15} strokeWidth={1.4} aria-hidden="true" className={`mt-[3px] shrink-0 ${isNext ? "text-ink" : "text-clay"}`} />
+              <div className="min-w-0">
+                <p className={`font-sans text-[13px] md:text-[14px] leading-snug ${isNext ? "text-ink font-medium" : "text-ink/80"}`}>{t(`rem_${r.key}_title` as TranslationKey)}</p>
+                <p className="font-sans text-[12px] md:text-[13px] text-clay leading-snug">{t(`rem_${r.key}_when` as TranslationKey)}</p>
+              </div>
             </li>
           );
         })}
