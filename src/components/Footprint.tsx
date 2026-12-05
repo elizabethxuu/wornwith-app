@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 
@@ -10,6 +11,7 @@ type Lang = "en" | "fr" | "pt";
 const COPY = {
   en: {
     eyebrow: "CO₂ footprint",
+    film: ["Play the stream", "Pause the stream"],
     title: "One coat, measured",
     intro: "The carbon of making, packing and shipping this coat, shared before you read a single detail.",
     gwp: "Global warming potential",
@@ -19,6 +21,7 @@ const COPY = {
   },
   fr: {
     eyebrow: "Empreinte CO₂",
+    film: ["Lire la vidéo du ruisseau", "Mettre en pause la vidéo du ruisseau"],
     title: "Un manteau, mesuré",
     intro: "Le carbone de la fabrication, de l'emballage et du transport de ce manteau, partagé avant le moindre détail.",
     gwp: "Potentiel de réchauffement global",
@@ -28,6 +31,7 @@ const COPY = {
   },
   pt: {
     eyebrow: "Pegada de CO₂",
+    film: ["Reproduzir o vídeo do ribeiro", "Pausar o vídeo do ribeiro"],
     title: "Um casaco, medido",
     intro: "O carbono de fazer, embalar e enviar este casaco, partilhado antes de qualquer detalhe.",
     gwp: "Potencial de aquecimento global",
@@ -50,6 +54,8 @@ export default function Footprint() {
   // connections keep just the still.
   const vid = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const toggle = () => { const v = vid.current; if (!v) return; if (v.paused) { if (!v.src) setNear(true); v.play().catch(() => undefined); } else v.pause(); };
   const conn = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection : undefined;
   const lite = !!conn && (conn.saveData === true || /2g/.test(conn.effectiveType ?? ""));
   useEffect(() => {
@@ -78,8 +84,15 @@ export default function Footprint() {
           playsInline
           preload="metadata"
           aria-hidden="true"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
           className="absolute inset-0 w-full h-full object-cover"
         />
+        {!lite && (
+          <button type="button" onClick={toggle} aria-label={playing ? c.film[1] : c.film[0]} className="absolute right-3 bottom-3 md:right-5 md:bottom-5 z-10 w-11 h-11 flex items-center justify-center text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] hover:opacity-80 transition-opacity">
+            {playing ? <Pause size={22} strokeWidth={1.4} /> : <Play size={22} strokeWidth={1.4} />}
+          </button>
+        )}
       </div>
 
       <p className="mt-8 font-sans text-[12px] md:text-[13px] uppercase tracking-[0.24em] text-ink">{c.gwp}</p>

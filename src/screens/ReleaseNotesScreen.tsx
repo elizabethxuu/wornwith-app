@@ -2,8 +2,43 @@ import { Eyebrow } from "../components/UI";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ChevronLeft } from "lucide-react";
 
+// Edition 1.3, kept with this page so it loads only when opened.
+const RN13 = {
+  en: {
+    title: "Edition 1.3", date: "December 2026", version: "Version 1.3",
+    sub: "Calmer pages, clearer numbers, and a passport that's easier to share.",
+    groups: [
+      ["Impact", ["A CO₂ footprint section on the home page, with one clear figure", "Charts you can tap, and a wear curve you can drag along", "Fewer numbers, each one marked as an estimate"]],
+      ["Care and wardrobe", ["A calmer Care page: reminders, picks for you and the atelier", "Recents, pinned pieces, search and a gallery view in the wardrobe"]],
+      ["Sharing", ["A redesigned share sheet", "New link previews in each language"]],
+      ["Languages", ["Portuguese written for Portugal", "Numbers and dates formatted for each language"]],
+    ],
+  },
+  fr: {
+    title: "Édition 1.3", date: "Décembre 2026", version: "Version 1.3",
+    sub: "Des pages plus calmes, des chiffres plus clairs et un passeport plus simple à partager.",
+    groups: [
+      ["Impact", ["Une section empreinte CO₂ sur l'accueil, avec un seul chiffre clair", "Des graphiques à toucher, et une courbe des ports à parcourir du doigt", "Moins de chiffres, chacun signalé comme une estimation"]],
+      ["Entretien et garde-robe", ["Une page Entretien plus calme : rappels, sélection et atelier", "Récents, pièces épinglées, recherche et vue galerie dans la garde-robe"]],
+      ["Partage", ["Une feuille de partage repensée", "De nouveaux aperçus de lien dans chaque langue"]],
+      ["Langues", ["Le portugais écrit pour le Portugal", "Des chiffres et des dates au format de chaque langue"]],
+    ],
+  },
+  pt: {
+    title: "Edição 1.3", date: "Dezembro de 2026", version: "Versão 1.3",
+    sub: "Páginas mais calmas, números mais claros e um passaporte mais fácil de partilhar.",
+    groups: [
+      ["Impacto", ["Uma secção de pegada de CO₂ na página inicial, com um só número claro", "Gráficos em que pode tocar, e uma curva de usos para percorrer com o dedo", "Menos números, cada um assinalado como estimativa"]],
+      ["Cuidado e guarda-roupa", ["Uma página de Cuidado mais calma: lembretes, sugestões e o atelier", "Recentes, peças fixadas, pesquisa e vista de galeria no guarda-roupa"]],
+      ["Partilha", ["Uma folha de partilha redesenhada", "Novas pré-visualizações de links em cada idioma"]],
+      ["Idiomas", ["Português escrito para Portugal", "Números e datas no formato de cada idioma"]],
+    ],
+  },
+} as const;
+
 export function ReleaseNotesScreen({ onBack }: { onBack: () => void }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const r13 = RN13[(lang as keyof typeof RN13)] ?? RN13.en;
 
   const group = (titleKey: TranslationKey, itemKeys: TranslationKey[]) => (
     <div className="mt-5">
@@ -26,9 +61,25 @@ export function ReleaseNotesScreen({ onBack }: { onBack: () => void }) {
       </button>
 
       <Eyebrow>{t("release_notes_eyebrow")}</Eyebrow>
-      <h1 className="font-display italic text-2xl text-ink leading-tight mt-1">
+      <h1 className="font-display italic text-2xl text-ink leading-tight mt-1">{r13.title}</h1>
+      <p className="font-sans text-[12px] text-clay mt-1" style={{ letterSpacing: "0.02em" }}>{r13.date}</p>
+      <p className="font-sans text-[11px] mt-0.5 text-clay">{r13.version}</p>
+      <p className="font-sans text-[12px] text-clay leading-relaxed mt-3">{r13.sub}</p>
+      {r13.groups.map(([g, items]) => (
+        <div key={g} className="mt-5">
+          <p className="font-display italic text-[14px] text-ink mb-1.5">{g}</p>
+          <ul className="space-y-1">
+            {items.map((it) => (
+              <li key={it} className="font-sans text-[11px] text-ink/80 flex items-start gap-1.5"><span className="text-clay shrink-0">·</span><span>{it}</span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <div className="border-t border-line mt-8" />
+      <h2 className="font-display italic text-2xl text-ink leading-tight mt-6">
         {t("rn12_title")}
-      </h1>
+      </h2>
       <p className="font-sans text-[12px] text-clay mt-1" style={{ letterSpacing: "0.02em" }}>
         {t("rn12_date")}
       </p>

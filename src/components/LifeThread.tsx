@@ -44,7 +44,7 @@ const locale = (lang: string) => (lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-
 const fmt2 = (n: number, lang: string) => n.toLocaleString(locale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function LifeThread() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const c = COPY[lang as Lang] ?? COPY.en;
   const total = Math.round((IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg) * 10) / 10; // 8.5 kg
   const wornNow = Number(String(loadOwnershipRecord().wearCount || GARMENT.timesWorn).replace(/[^\d]/g, "")) || 18;
@@ -74,7 +74,7 @@ export default function LifeThread() {
       <div className="mt-2.5 flex flex-wrap items-center gap-2 font-sans text-[12px] text-clay">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-5 h-5 rounded-full bg-ink text-paper flex items-center justify-center font-display italic text-[12px]">W</span>
-          {GARMENT.ownedSince}
+          {t("owned_since_date")}
         </span>
         <span className="rounded-md bg-ink/[0.05] px-2 py-0.5 text-ink">{wornNow} {c.wears}</span>
         <span className="rounded-md bg-ink/[0.05] px-2 py-0.5 text-ink">{total.toLocaleString(locale(lang))} kg CO₂e</span>

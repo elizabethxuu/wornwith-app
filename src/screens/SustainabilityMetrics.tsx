@@ -1,6 +1,5 @@
-import { Eyebrow, Donut, Pill, ExpandableCard, SignedRecordLink } from "../components/UI";
+import { Eyebrow, ExpandableCard, SignedRecordLink } from "../components/UI";
 import { useLanguage } from "../lib/i18n";
-import { IMPACT } from "../lib/passportRecord";
 import { loadable } from "../lib/loadable";
 
 // The carbon ring and the comparison chart, loaded with the chapter.
@@ -17,24 +16,6 @@ export function SustainabilityMetrics() {
       <p className="text-[13px] md:text-[16px] text-clay font-sans mt-1.5 md:mt-2 max-w-[34rem]">{t("impact_supporting_line")}</p>
       <p className="text-[12px] md:text-[13px] text-clay font-sans mt-2 mb-6 md:mb-8 leading-relaxed max-w-[34rem]">{t("impact_illustrative_note")}</p>
       <CarbonCharts />
-
-      <div className="flex justify-around mb-5">
-        <Donut percent={IMPACT.co2VsCategoryPercent} label="CO₂" sublabel={t("vs_avg")} color="rgb(var(--c-ink))" />
-        <Donut percent={IMPACT.recycledWaterPercent} label="H₂O" sublabel={t("recycled_water")} color="#8E6B72" />
-      </div>
-      <div className="space-y-3 mb-4">
-        <Pill label={t("recyclability")} percent={IMPACT.recyclabilityPercent} color="rgb(var(--c-ink))" />
-        <Pill label={t("renewable_energy")} percent={IMPACT.renewableEnergyPercent} color="#8E6B72" />
-        <Pill label={t("ethical_sourcing")} percent={IMPACT.ethicalSourcingPercent} color="rgb(var(--c-ink))" />
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        {[[`${IMPACT.co2SavedKg}kg`, t("co2_saved")], [`${IMPACT.waterSavedLitres.toLocaleString("en-US")}L`, t("water_saved")], [`Top ${IMPACT.topPercentOfBrands}%`, t("top_10")]].map(([v, l]) => (
-          <div key={l} className="border-y border-line py-3 text-center">
-            <p className="font-display italic text-[20px] leading-none text-ink">{v}</p>
-            <p className="text-[9px] font-sans text-clay uppercase tracking-[0.18em] mt-1.5">{l}</p>
-          </div>
-        ))}
-      </div>
 
       <ExpandableCard
         title={t("env_performance_title")}

@@ -41,9 +41,9 @@ export default function WalletRow() {
   const href = `/api/pass?${params.toString()}`;
 
   return (
-    <div className="py-3.5">
-      <p className="font-sans text-[13px] text-ink font-medium">{t("wallet_title")}</p>
-      <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("wallet_desc")}</p>
+    <div className="rounded-card border border-line p-4">
+      <p className="font-display italic text-[19px] leading-tight text-ink">{t("wallet_title")}</p>
+      <p className="font-sans text-[12px] text-clay mt-1 leading-relaxed">{t("wallet_desc")}</p>
       <a
         href={href}
         target="_blank"

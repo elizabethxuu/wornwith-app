@@ -49,7 +49,9 @@ export function StoryBehindIt() {
     setSavedToWardrobe(true);
   };
 
-  const { stepStyle: storyReveal } = useMountReveal();
+  const { stepStyle: reveal } = useMountReveal();
+  // Half the original pacing, so the card never sits empty while someone scrolls.
+  const storyReveal = (from: string, delay: number, dur: number) => reveal(from, Math.round(delay * 0.5), dur);
   const [sparklePlayed, setSparklePlayed] = useState(false);
   const [sparkleStart, setSparkleStart] = useState(false);
 
@@ -61,7 +63,7 @@ export function StoryBehindIt() {
     const reducedMotion =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
-    const timer = setTimeout(() => setSparkleStart(true), 1830);
+    const timer = setTimeout(() => setSparkleStart(true), 915);
     return () => clearTimeout(timer);
   }, []);
 

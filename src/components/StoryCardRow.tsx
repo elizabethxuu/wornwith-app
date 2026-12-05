@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 // This row's own words, loaded with it only when the share sheet opens.
 const SC = {
-  sc_title: { en: "For your Instagram Story", fr: "Pour votre story Instagram", pt: "Para a sua história do Instagram" },
-  sc_desc: { en: "One image of its life so far: 21,400 km, four countries and every wear.", fr: "Une image de sa vie jusqu'ici : 21 400 km, quatre pays et chaque fois porté.", pt: "Uma imagem da sua vida até agora: 21.400 km, quatro países e cada vez que foi usado." },
+  sc_title: { en: "For your Instagram Story", fr: "Pour votre story Instagram", pt: "Para as suas histórias do Instagram" },
+  sc_desc: { en: "One image of its life so far: 21,400 km, four countries and every wear.", fr: "Une image de sa vie jusqu'ici : 21 400 km, quatre pays et chaque fois porté.", pt: "Uma imagem da sua vida até agora: 21 400 km, quatro países e cada vez que foi usado." },
   sc_action: { en: "Make the card", fr: "Créer la carte", pt: "Criar o cartão" },
   sc_making: { en: "Making the card…", fr: "Création de la carte…", pt: "A criar o cartão…" },
   sc_share: { en: "Share", fr: "Partager", pt: "Partilhar" },
@@ -52,17 +53,19 @@ export default function StoryCardRow() {
   };
 
   return (
-    <div className="py-3.5">
-      <p className="font-sans text-[13px] text-ink font-medium">{t("sc_title")}</p>
-      <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("sc_desc")}</p>
+    <div className="rounded-card border border-line p-4">
+      <div className="flex items-start gap-3.5">
+      <span className="shrink-0 w-11 h-11 rounded-full bg-ink/[0.05] flex items-center justify-center text-ink" aria-hidden="true"><Sparkles size={17} strokeWidth={1.3} /></span>
+      <div className="min-w-0 flex-1">
+      <p className="font-display italic text-[19px] leading-tight text-ink">{t("sc_title")}</p>
+      <p className="font-sans text-[12px] text-clay mt-1 leading-relaxed">{t("sc_desc")}</p>
       {state !== "ready" && (
         <button
           onClick={make}
           disabled={state === "making"}
-          className="font-sans text-[11px] font-medium mt-1.5 disabled:opacity-60"
-          style={{ color: "#8E3D52" }}
+          className="btn-secondary mt-3 !min-h-[38px] !py-2 !px-4"
         >
-          {state === "making" ? t("sc_making") : state === "error" ? t("sc_error") : `→ ${t("sc_action")}`}
+          {state === "making" ? t("sc_making") : state === "error" ? t("sc_error") : t("sc_action")}
         </button>
       )}
       {state === "ready" && card && (
@@ -91,6 +94,8 @@ export default function StoryCardRow() {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

@@ -592,7 +592,10 @@ body {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Wrap rather than clip when a translation runs long. */
+  white-space: normal;
+  line-height: 1.3;
+  min-width: 0;
   text-align: center;
   transition: opacity 0.2s;
 }

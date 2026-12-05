@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PenLine } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../lib/i18n";
 import { GARMENT } from "../lib/garment";
@@ -36,14 +37,20 @@ export function HandoverRow() {
   };
 
   return (
-    <div className="py-3.5">
-      <p className="font-sans text-[13px] text-ink font-medium">{t("handover_title")}</p>
-      <p className="font-sans text-[11px] text-clay mt-0.5 leading-relaxed">{t("handover_desc")}</p>
-      {!open ? (
-        <button onClick={() => setOpen(true)} className="font-sans text-[11px] font-medium mt-1.5" style={{ color: "#8E3D52" }}>
-          → {t("handover_action")}
-        </button>
-      ) : (
+    <div className="rounded-card border border-line p-4">
+      <div className="flex items-start gap-3.5">
+        <span className="shrink-0 w-11 h-11 rounded-full bg-ink/[0.05] flex items-center justify-center text-ink" aria-hidden="true"><PenLine size={17} strokeWidth={1.3} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display italic text-[19px] leading-tight text-ink">{t("handover_title")}</p>
+          <p className="font-sans text-[12px] text-clay mt-1 leading-relaxed">{t("handover_desc")}</p>
+          {!open && (
+            <button onClick={() => setOpen(true)} className="btn-secondary mt-3 !min-h-[38px] !py-2 !px-4">
+              {t("handover_action")}
+            </button>
+          )}
+        </div>
+      </div>
+      {open && (
         <form onSubmit={make} className="mt-3 space-y-3 fade-up">
           <input
             value={from}

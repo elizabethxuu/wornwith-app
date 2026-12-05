@@ -24,7 +24,7 @@ const LABELS: Record<Genre, Record<"en" | "fr" | "pt", string>> = {
   jazz: { en: "Jazz", fr: "Jazz", pt: "Jazz" },
   classical: { en: "Piano & ambient", fr: "Piano & ambient", pt: "Piano & ambient" },
 };
-const YOUR_SOUND = { en: "Your sound", fr: "Votre son", pt: "Seu som" };
+const YOUR_SOUND = { en: "Your sound", fr: "Votre son", pt: "O seu som" };
 
 export const genreLabel = (g: Genre, lang: string) => LABELS[g][(lang as "en") in LABELS[g] ? (lang as "en") : "en"];
 export const yourSoundLabel = (lang: string) => YOUR_SOUND[(lang as "en") in YOUR_SOUND ? (lang as "en") : "en"];

@@ -251,7 +251,6 @@ export function Personalization() {
             <div className="flex justify-between"><span className="text-clay">{t("recorded_wears")}</span><span className="text-ink">18</span></div>
             <div className="flex justify-between"><span className="text-clay">{t("condition")}</span><span className="text-sage">{t("excellent")}</span></div>
             <div className="flex justify-between"><span className="text-clay">{t("est_lifespan")}</span><span className="text-ink">{getEstimatedYearsRemaining()} {t("years_word")}</span></div>
-            <div className="flex justify-between"><span className="text-clay">{t("environmental_ranking")}</span><span className="text-ink">Top 10%</span></div>
             <div className="flex justify-between"><span className="text-clay">{t("archive_entries_count")}</span><span className="text-ink">{archiveEntries.length}</span></div>
           </div>
         </div>
