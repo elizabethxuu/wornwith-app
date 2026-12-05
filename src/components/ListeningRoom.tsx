@@ -4,7 +4,7 @@ import { useLanguage } from "../lib/i18n";
 import type { Atmosphere } from "../lib/interlude";
 import { soundFor, soundSearchUrl } from "../lib/soundtrack";
 import { SoundPicker, useGenre } from "./SoundPicker";
-import { readingFor, bookTag } from "../lib/reading";
+import { readingFor } from "../lib/reading";
 import { BookShelf } from "./BookShelf";
 
 // The Listening Room: today's atmosphere, with notes, music and reading.
@@ -139,16 +139,7 @@ export function ListeningRoom({
               {t("reading_nearby_title")}
             </h3>
             {/* One novel, one non-fiction, one business book, new each day. */}
-            <BookShelf books={books} />
-            <div className="space-y-4">
-              {books.map((book) => (
-                <div key={book.title}>
-                  <p className="font-sans text-[13px] text-ink font-medium">{book.author}</p>
-                  <p className="font-display italic text-[13px] text-ink/80">{book.title}</p>
-                  <p className="font-sans text-[11px] text-clay mt-0.5">{bookTag(book, lang)}</p>
-                </div>
-              ))}
-            </div>
+            <BookShelf books={books} lang={lang} />
           </div>
 
           <div className="fade-up mt-10" style={{ animationDelay: "600ms" }}>
