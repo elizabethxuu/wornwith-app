@@ -142,7 +142,7 @@ const kindOf = (it: WardrobeItem) =>
   : "coat";
 
 export function PieceImage({ it, i, className = "", stamp }: { it: WardrobeItem; i: number; className?: string; stamp?: string }) {
-  const own = it.photo ?? (it.nameKey === "seed_name_marais" || it.tag === "DPP" ? "/images/wardrobe/coat.webp" : null);
+  const own = it.photo ?? (it.nameKey === "seed_name_marais" || it.tag === "DPP" ? "/images/wardrobe/coat.webp" : it.nameKey === "seed_name_silk" ? "/images/wardrobe/dress.webp" : it.nameKey === "seed_name_linen" ? "/images/wardrobe/trousers.webp" : null);
   const tone = it.nameKey === "seed_name_silk" ? "#5F7A5C" : it.nameKey === "seed_name_linen" ? "#8E3D52" : TONES[i % TONES.length];
   return (
     <span aria-hidden="true" className={`relative block overflow-hidden bg-[#E9E0D5] ${className}`}>
