@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
-import { Sprout, Factory, Ship, Store } from "lucide-react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { SUPPLY_CHAIN, ATTESTATION, shortHex } from "../lib/passportRecord";
 import { checkChain, STAGE_UIDS, type ChainCheck } from "../lib/custodyChain";
 
 // The Materials chain: four stops, each its own attestation on Base, each
 // pointing to the one before. The line fills in as far as the chain checks
-// out live. Tapping a stop shows its record. Loaded on demand, so its copy
+// out live. Each stop is a photograph tile with its name across the bottom;
+// tapping one shows its record. Loaded on demand, so its copy
 // lives here rather than in the main dictionary.
 
-const ICONS = { wool_farm: Sprout, milling: Factory, ship: Ship, retail: Store } as const;
+const IMAGES = ["/images/chain/nz.webp", "/images/chain/italy.webp", "/images/chain/portugal.webp", "/images/chain/paris.webp"];
 const SAGE = "#5F7A5C";
-const SAGE_INK = "#4E6A4B";
 
 const COPY = {
   en: {
+    places: ["New Zealand", "Italy", "Portugal", "Paris"],
+    verified: "Verified",
     checking: "Checking Base…",
     count: (n: number) => `${n} of 4 stops verified`,
     none: "Chain of custody · not yet on Base",
@@ -33,6 +34,8 @@ const COPY = {
     note: "Each stop is recorded on Base and points to the one before it, so the journey can't be reordered or edited. Today Worn With Care signs every stop. In a pilot, each supplier signs its own.",
   },
   fr: {
+    places: ["Nouvelle-Zélande", "Italie", "Portugal", "Paris"],
+    verified: "Vérifiée",
     checking: "Vérification sur Base…",
     count: (n: number) => `${n} étapes sur 4 vérifiées`,
     none: "Chaîne de traçabilité · pas encore sur Base",
@@ -51,6 +54,8 @@ const COPY = {
     note: "Chaque étape est enregistrée sur Base et pointe vers la précédente : le parcours ne peut être ni réordonné ni modifié. Aujourd'hui, Worn With Care signe chaque étape. Lors d'un pilote, chaque fournisseur signe la sienne.",
   },
   pt: {
+    places: ["Nova Zelândia", "Itália", "Portugal", "Paris"],
+    verified: "Verificada",
     checking: "Verificando na Base…",
     count: (n: number) => `${n} de 4 etapas verificadas`,
     none: "Cadeia de custódia · ainda não está na Base",
@@ -93,62 +98,40 @@ export default function CustodyChain() {
   const date = (sec: number) => new Date(sec * 1000).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <section
-      aria-label={headline}
-      className="mt-5 mb-2 rounded-[22px] px-4 py-5 md:px-8 md:py-7"
-      style={{ background: "rgba(95,122,92,0.065)", boxShadow: "inset 0 0 0 1px rgba(95,122,92,0.16)" }}
-    >
+    <section aria-label={headline} className="mt-6 mb-2">
       {/* One quiet seal: the whole journey, checked on Base. */}
-      <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
+      <div className="flex items-center justify-center gap-2.5 mb-5 md:mb-7">
         <span
           aria-hidden="true"
-          className={`shrink-0 w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white text-[15px] md:text-[18px] ${!check ? "animate-pulse" : ""}`}
-          style={{ background: linked > 0 ? SAGE : "rgba(95,122,92,0.25)", boxShadow: linked > 0 ? "0 0 0 5px rgba(95,122,92,0.12)" : "none" }}
+          className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] ${!check ? "animate-pulse" : ""}`}
+          style={{ background: linked > 0 ? SAGE : "rgba(95,122,92,0.25)" }}
         >
           {linked > 0 ? "✓" : ""}
         </span>
-        <div className="min-w-0">
-          <p role="status" className="font-display italic text-[20px] md:text-[26px] leading-tight text-ink">{headline}</p>
-        </div>
+        <p role="status" className="font-sans uppercase tracking-[0.2em] text-[12px] md:text-[13px] text-ink">{headline}</p>
       </div>
 
-      <div className="relative grid grid-cols-4">
-        {/* The track, and the part of it the chain has proven so far. */}
-        <div aria-hidden="true" className="absolute top-[24px] md:top-[28px] left-[12.5%] right-[12.5%] h-px" style={{ background: "rgba(95,122,92,0.22)" }} />
-        <div
-          aria-hidden="true"
-          className="absolute top-[23.5px] md:top-[27.5px] left-[12.5%] h-[2px] transition-[width] duration-1000 ease-out"
-          style={{ width: `${linked > 1 ? ((linked - 1) / 3) * 75 : 0}%`, background: SAGE }}
-        />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
         {SUPPLY_CHAIN.map((st, i) => {
-          const Icon = ICONS[st.stage];
           const ok = check?.stops[i]?.state === "verified";
+          const on = sel === i;
           return (
             <button
               key={st.stage}
               type="button"
-              onClick={() => setSel(sel === i ? null : i)}
-              aria-pressed={sel === i}
-              style={{ animationDelay: `${i * 150}ms` }}
-              className="pop-in relative text-center"
+              onClick={() => setSel(on ? null : i)}
+              aria-pressed={on}
+              style={{ animationDelay: `${i * 120}ms` }}
+              className="pop-in group relative block aspect-[4/5] overflow-hidden bg-ink/[0.06] text-white"
             >
-              <span
-                className={`relative w-12 h-12 md:w-14 md:h-14 mx-auto rounded-full flex items-center justify-center bg-paper transition-transform duration-300 ${sel === i ? "scale-110" : "hover:scale-105"}`}
-                style={{ color: SAGE_INK, boxShadow: `inset 0 0 0 1px ${sel === i ? SAGE : "rgba(95,122,92,0.38)"}, 0 6px 16px -10px rgba(95,122,92,0.6)` }}
-              >
-                <Icon size={19} strokeWidth={1.3} />
-                {ok && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full text-white text-[10px] leading-[18px] ring-2 ring-paper"
-                    style={{ background: SAGE }}
-                  >
-                    {"✓"}
-                  </span>
-                )}
+              <img src={IMAGES[i]} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]" />
+              <span aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(20,16,14,0.62) 0%, rgba(20,16,14,0.12) 45%, rgba(20,16,14,0) 70%)" }} />
+              <span className="absolute inset-x-0 bottom-0 px-2 pb-4 md:pb-6 text-center">
+                <span className="block font-sans uppercase tracking-[0.18em] text-[12px] md:text-[13px] leading-snug">{t(st.stage as TranslationKey)}</span>
+                <span className="block font-sans uppercase tracking-[0.18em] text-[12px] md:text-[13px] leading-snug">{c.places[i]}</span>
+                {ok && <span className="mt-1.5 block font-sans text-[12px] opacity-85">✓ {c.verified}</span>}
               </span>
-              <span className="block text-[12px] md:text-[15px] font-sans font-medium text-ink mt-2.5">{t(st.stage as TranslationKey)}</span>
-              <span className="block text-[11px] md:text-[13px] font-sans text-clay mt-0.5">{st.place}</span>
+              <span aria-hidden="true" className={`absolute left-1/2 -translate-x-1/2 bottom-2 h-px bg-white transition-all duration-300 ${on ? "w-10" : "w-0"}`} />
             </button>
           );
         })}
@@ -156,7 +139,7 @@ export default function CustodyChain() {
 
       {/* The record shows only when a stop is tapped. */}
       {s === null || sel === null ? (
-        <p className="mt-5 text-center font-sans text-[11px] md:text-[13px] text-clay">{c.hint}</p>
+        <p className="mt-4 text-center font-sans text-[12px] md:text-[13px] text-clay">{c.hint}</p>
       ) : (
       <div key={sel} className="fade-up mt-5 rounded-2xl bg-paper px-4 py-3.5 md:px-6 md:py-5 font-sans text-[12px] md:text-[14px]" style={{ boxShadow: "inset 0 0 0 1px rgba(95,122,92,0.18)" }}>
         <p className="text-[12px] font-semibold text-ink">
