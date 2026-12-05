@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List, Pin } from "lucide-react";
+import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List, Pin, ChevronLeft, ChevronRight } from "lucide-react";
 import { IMPACT } from "../lib/passportRecord";
 import { useLanguage } from "../lib/i18n";
 import { type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
@@ -13,6 +13,10 @@ type Tag = { garment: boolean; name: string; category: string; color: string; fa
 
 const COPY = {
   en: {
+    nextLifeLine: (name: string) => `${name} has gone on to a new home, with its story intact.`,
+    prevPiece: "Previous piece",
+    nextPiece: "Next piece",
+    goPiece: (n: number) => `Show piece ${n}`,
     recents: "Recents",
     pinned: "Pinned",
     searchRecents: "Search recents…",
@@ -57,6 +61,10 @@ const COPY = {
     privacy: "Saved on this device only. Photos are read once by AI to fill in the details and aren't stored.",
   },
   fr: {
+    nextLifeLine: (name: string) => `${name} a trouvé un nouveau foyer, avec toute son histoire.`,
+    prevPiece: "Pièce précédente",
+    nextPiece: "Pièce suivante",
+    goPiece: (n: number) => `Afficher la pièce ${n}`,
     recents: "Récents",
     pinned: "Épinglés",
     searchRecents: "Rechercher dans les récents…",
@@ -101,6 +109,10 @@ const COPY = {
     privacy: "Enregistré sur cet appareil uniquement. Les photos sont lues une fois par l'IA et ne sont pas conservées.",
   },
   pt: {
+    nextLifeLine: (name: string) => `${name} seguiu para uma nova casa, com a sua história intacta.`,
+    prevPiece: "Peça anterior",
+    nextPiece: "Peça seguinte",
+    goPiece: (n: number) => `Mostrar a peça ${n}`,
     recents: "Recentes",
     pinned: "Fixados",
     searchRecents: "Pesquisar recentes…",
@@ -240,9 +252,9 @@ export default function WardrobeShelf({
   const totalWears = items.reduce((n, it) => n + wearCount(it.worn), 0);
   const nextLife = items.filter((it) => it.resold).length;
   const maxWear = Math.max(1, ...items.map((it) => wearCount(it.worn)));
-  const insight = useMemo(() => shelfInsight(items, nameOf), [items, lang]); // eslint-disable-line react-hooks/exhaustive-deps
-  const insightIndex = insight ? items.findIndex((it) => !it.resold && nameOf(it) === insight.name) : -1;
-  const insightItem = insightIndex >= 0 ? items[insightIndex] : null;
+  // One note per piece: pieces in use first (most worn first), then those given a next life.
+  const notes = useMemo(() => items.map((it, i) => ({ it, i })).sort((a, b) => Number(!!a.it.resold) - Number(!!b.it.resold) || wearCount(b.it.worn) - wearCount(a.it.worn)), [items]);
+  const [noteAt, setNoteAt] = useState(0);
   const coatTotal = IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg;
   const perWearOf = (it: WardrobeItem) => (it.tag === "DPP" && wearCount(it.worn) > 0 ? (coatTotal / wearCount(it.worn)).toLocaleString(lang === "en" ? "en-US" : lang === "fr" ? "fr-FR" : "pt-PT", { maximumFractionDigits: 2 }) : null);
 
@@ -322,21 +334,41 @@ export default function WardrobeShelf({
         ))}
       </dl>
 
-      {/* One smart line from the owner's own wear, with the piece itself. */}
-      {insight && (
-        <div className="mt-4 rounded-[20px] bg-cream border border-line p-3 pr-4 flex items-center gap-4">
-          {insightItem && <PieceImage it={insightItem} i={insightIndex} className="w-[72px] h-[96px] md:w-[84px] md:h-[112px] rounded-[14px] shrink-0" />}
-          <div className="min-w-0">
-            <p className="font-sans text-[9.5px] md:text-[11px] uppercase tracking-[0.2em] text-ink">{insight.kind === "rediscover" ? c.rediscover : c.favourite}</p>
-            <p className="font-sans text-[12.5px] md:text-[14px] text-ink/85 leading-relaxed mt-1">
-              {insight.kind === "rediscover" ? c.rediscoverLine(insight.name, insight.n) : c.favouriteLine(insight.name, insight.n)}
-            </p>
-            {insightItem && perWearOf(insightItem) && (
-              <p className="mt-2 inline-flex items-center rounded-full bg-paper px-2.5 py-1 font-sans text-[11px] md:text-[12px] text-ink shadow-[inset_0_0_0_1px_rgba(43,38,34,0.08)]">{c.perWear(perWearOf(insightItem)!)}</p>
+      {/* A line for each piece, drawn from its own wear: step through them. */}
+      {notes.length > 0 && (() => {
+        const { it, i } = notes[noteAt % notes.length];
+        const n = wearCount(it.worn);
+        const kind = it.resold ? "next" : n <= 3 ? "rediscover" : "favourite";
+        return (
+          <>
+            <div key={i} className="fade-up mt-4 rounded-[20px] bg-cream border border-line p-3 pr-4 flex items-center gap-4" aria-live="polite">
+              <PieceImage it={it} i={i} className="w-[72px] h-[96px] md:w-[84px] md:h-[112px] rounded-[14px] shrink-0" />
+              <div className="min-w-0">
+                <p className="font-sans text-[9.5px] md:text-[11px] uppercase tracking-[0.2em] text-ink">{kind === "next" ? c.nextLifeTitle : kind === "rediscover" ? c.rediscover : c.favourite}</p>
+                <p className="font-sans text-[12.5px] md:text-[14px] text-ink/85 leading-relaxed mt-1">
+                  {kind === "next" ? c.nextLifeLine(nameOf(it)) : kind === "rediscover" ? c.rediscoverLine(nameOf(it), n) : c.favouriteLine(nameOf(it), n)}
+                </p>
+                {!it.resold && perWearOf(it) && (
+                  <p className="mt-2 inline-flex items-center rounded-full bg-paper px-2.5 py-1 font-sans text-[11px] md:text-[12px] text-ink shadow-[inset_0_0_0_1px_rgba(43,38,34,0.08)]">{c.perWear(perWearOf(it)!)}</p>
+                )}
+              </div>
+            </div>
+            {notes.length > 1 && (
+              <div className="mt-3 flex justify-center">
+                <div className="inline-flex items-center gap-1 rounded-full bg-paper px-1.5 py-1 shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_8px_-4px_rgba(43,38,34,0.2)]">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setNoteAt((noteAt - 1 + notes.length) % notes.length); }} aria-label={c.prevPiece} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronLeft size={16} strokeWidth={1.8} /></button>
+                  {notes.map((_, k) => (
+                    <button key={k} type="button" onClick={(e) => { e.stopPropagation(); setNoteAt(k); }} aria-label={c.goPiece(k + 1)} aria-current={k === noteAt % notes.length} className="w-6 h-8 flex items-center justify-center">
+                      <span className={`block rounded-full transition-all ${k === noteAt % notes.length ? "w-2 h-2 bg-ink" : "w-1.5 h-1.5 bg-ink/25"}`} />
+                    </button>
+                  ))}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setNoteAt((noteAt + 1) % notes.length); }} aria-label={c.nextPiece} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronRight size={16} strokeWidth={1.8} /></button>
+                </div>
+              </div>
             )}
-          </div>
-        </div>
-      )}
+          </>
+        );
+      })()}
 
       {/* Add: snap a piece with AI, or write a memory. */}
       {mode === "none" ? (
