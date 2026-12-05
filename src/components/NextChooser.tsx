@@ -62,6 +62,27 @@ export default function NextChooser({ options: given, onLocation, note }: { opti
       <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.55),rgba(20,16,14,0.05)_60%)] md:bg-[linear-gradient(to_right,rgba(20,16,14,0.45),rgba(20,16,14,0)_65%)]" />
 
       <div className="relative w-full md:w-[460px] rounded-[16px] px-5 py-7 md:px-10 md:py-12 text-center text-white backdrop-blur-md" style={{ background: "rgba(74,64,56,0.62)" }}>
+        {/* A white satin bow tied on the corner, like a gift. */}
+        <svg aria-hidden="true" viewBox="0 0 120 100" className="absolute -left-2 -top-7 md:-left-7 md:-top-9 w-[76px] md:w-[108px] -rotate-[14deg] drop-shadow-[0_6px_10px_rgba(20,16,14,0.35)]">
+          <defs>
+            <linearGradient id="bow-satin" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stopColor="#FFFFFF" />
+              <stop offset="0.55" stopColor="#F4F1EC" />
+              <stop offset="1" stopColor="#DDD7CF" />
+            </linearGradient>
+          </defs>
+          {/* tails */}
+          <path d="M56 52 C50 66 42 80 30 94 L42 92 L46 99 C54 84 58 68 60 54 Z" fill="url(#bow-satin)" />
+          <path d="M64 52 C70 66 78 80 92 92 L80 92 L77 99 C68 84 63 68 61 54 Z" fill="url(#bow-satin)" />
+          {/* loops */}
+          <path d="M58 46 C44 26 18 18 10 30 C3 42 22 58 58 52 Z" fill="url(#bow-satin)" />
+          <path d="M62 46 C76 26 102 18 110 30 C117 42 98 58 62 52 Z" fill="url(#bow-satin)" />
+          {/* folds */}
+          <path d="M56 48 C42 36 26 32 18 36" fill="none" stroke="#CFC8BE" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M64 48 C78 36 94 32 102 36" fill="none" stroke="#CFC8BE" strokeWidth="1.2" strokeLinecap="round" />
+          {/* knot */}
+          <rect x="52" y="42" width="16" height="14" rx="5" fill="#FFFFFF" stroke="#DDD7CF" strokeWidth="1" />
+        </svg>
         <p className="font-sans text-[13px] tracking-[0.08em] opacity-90">{sel + 1}/{options.length}</p>
         <h3 id="next-ask" className="mt-2 font-display text-[28px] md:text-[40px] leading-[1.15]">{c.ask}</h3>
 
