@@ -39,12 +39,20 @@ export default function MenuWidgets({ weather, asked, onAsk, onGo }: { weather: 
   const L = (["en", "fr", "pt"].includes(lang) ? lang : "en") as Lang;
   const c = COPY[L];
   const now = new Date();
-  const weekday = new Intl.DateTimeFormat(LOCALE[L], { weekday: "long" }).format(now);
-  const month = new Intl.DateTimeFormat(LOCALE[L], { month: "long" }).format(now);
+    const month = new Intl.DateTimeFormat(LOCALE[L], { month: "long" }).format(now);
+  const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+  const mondayFirst = L !== "en";
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const lead = mondayFirst ? (new Date(y, m, 1).getDay() + 6) % 7 : new Date(y, m, 1).getDay();
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  const fmtDay = new Intl.DateTimeFormat(LOCALE[L], { weekday: "narrow" });
+  const heads = Array.from({ length: 7 }, (_, i) => fmtDay.format(new Date(2024, 0, (mondayFirst ? 1 : 7) + i)));
+  const weekend = (idx: number) => (mondayFirst ? idx % 7 >= 5 : idx % 7 === 0 || idx % 7 === 6);
 
   const next = CARE_REMINDERS.map((r) => ({ r, at: firstOccurrence(r.rule, now) })).sort((a, b) => +a.at - +b.at)[0];
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOf(next.at) - startOf(now)) / 86400000);
+  const nextDay = next.at.getMonth() === m && next.at.getFullYear() === y ? next.at.getDate() : null;
   const when = days === 0 ? c.today : days === 1 ? c.tomorrow : c.inDays(days);
 
   const temp = weather ? (L === "en" ? weather.tempF : Math.round(((weather.tempF - 32) * 5) / 9)) : null;
@@ -63,16 +71,20 @@ export default function MenuWidgets({ weather, asked, onAsk, onGo }: { weather: 
         className={`${card} bg-paper text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)),0_14px_30px_-20px_rgba(43,38,34,0.45)]`}
       >
         <span className="flex items-center justify-between">
-          <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-clay">{c.diary}</span>
+          <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-clay">{month}</span>
           <ArrowUpRight size={14} strokeWidth={1.5} className="text-clay" aria-hidden="true" />
         </span>
-        <span className="mt-3 flex items-end gap-2.5">
-          <span className="font-display italic text-[48px] md:text-[56px] leading-[0.85] tabular-nums">{now.getDate()}</span>
-          <span className="pb-1 font-sans text-[12px] leading-tight text-ink/70 capitalize">{weekday}<br />{month}</span>
+        <span aria-hidden="true" className="mt-2 grid grid-cols-7 text-center font-sans">
+          {heads.map((h, i) => <span key={`h${i}`} className="text-[10px] text-clay leading-[1.8]">{h}</span>)}
         </span>
-        <span className="mt-auto pt-3">
-          <span className="block font-sans text-[11px] uppercase tracking-[0.18em] text-clay">{c.next} · {when}</span>
-          <span className="mt-1 block font-display italic text-[17px] md:text-[19px] leading-tight">{t(`rem_${next.r.key}_title` as TranslationKey)}</span>
+        <span aria-hidden="true" className="flex-1 grid grid-cols-7 text-center font-sans tabular-nums [grid-auto-rows:minmax(0,1fr)]">
+          {cells.map((d, i) => (
+            <span key={i} className={`text-[11px] md:text-[12px] leading-none flex items-center justify-center ${weekend(i) ? "text-clay" : "text-ink"}`}>
+              {d && (d === today
+                ? <span className="w-[1.4rem] h-[1.4rem] rounded-full bg-ink text-paper flex items-center justify-center">{d}</span>
+                : d === nextDay ? <span className="w-[1.4rem] h-[1.4rem] rounded-full flex items-center justify-center shadow-[inset_0_0_0_1px_rgb(var(--c-ink)/0.4)]">{d}</span> : d)}
+            </span>
+          ))}
         </span>
       </button>
 
@@ -89,11 +101,11 @@ export default function MenuWidgets({ weather, asked, onAsk, onGo }: { weather: 
             <ArrowUpRight size={14} strokeWidth={1.5} className="text-white/70" aria-hidden="true" />
           </span>
           <span className="mt-3 flex items-start gap-2">
-            <span className="font-display italic text-[48px] md:text-[56px] leading-[0.85] tabular-nums">{temp}°</span>
+            <span className="font-sans font-light text-[46px] md:text-[54px] leading-none tracking-[-0.02em] tabular-nums">{temp}°</span>
             <WeatherIcon size={18} strokeWidth={1.4} className="mt-1 text-white/75" aria-hidden="true" />
           </span>
           <span className="mt-auto pt-3">
-            <span className="block font-display italic text-[17px] md:text-[19px] leading-tight">{advice}</span>
+            <span className="block font-sans text-[13px] md:text-[14px] leading-snug text-white/90">{advice}</span>
           </span>
         </button>
       ) : (
