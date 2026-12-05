@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List } from "lucide-react";
+import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List, Pin } from "lucide-react";
 import { IMPACT } from "../lib/passportRecord";
 import { useLanguage } from "../lib/i18n";
 import { type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
@@ -13,6 +13,13 @@ type Tag = { garment: boolean; name: string; category: string; color: string; fa
 
 const COPY = {
   en: {
+    recents: "Recents",
+    pinned: "Pinned",
+    searchRecents: "Search recents…",
+    searchPinned: "Search pinned…",
+    pin: "Pin",
+    unpin: "Unpin",
+    noPins: "Nothing pinned yet. Pin a piece from its … menu.",
     pieces: (n: number) => (n === 1 ? "piece" : "pieces"),
     wears: "wears",
     nextLife: "given a next life",
@@ -45,11 +52,18 @@ const COPY = {
     nextLifeTitle: "Given a next life",
     more: (n: string) => `More for ${n}`,
     listView: "List",
-    gridView: "Lookbook",
+    gridView: "Gallery",
     keep: "Back in my wardrobe",
     privacy: "Saved on this device only. Photos are read once by AI to fill in the details and aren't stored.",
   },
   fr: {
+    recents: "Récents",
+    pinned: "Épinglés",
+    searchRecents: "Rechercher dans les récents…",
+    searchPinned: "Rechercher dans les épinglés…",
+    pin: "Épingler",
+    unpin: "Désépingler",
+    noPins: "Rien d'épinglé pour l'instant. Épinglez une pièce depuis son menu ….",
     pieces: (n: number) => (n === 1 ? "pièce" : "pièces"),
     wears: "portés",
     nextLife: "offertes à une autre vie",
@@ -82,11 +96,18 @@ const COPY = {
     nextLifeTitle: "Offertes à une autre vie",
     more: (n: string) => `Plus pour ${n}`,
     listView: "Liste",
-    gridView: "Lookbook",
+    gridView: "Galerie",
     keep: "De retour dans ma garde-robe",
     privacy: "Enregistré sur cet appareil uniquement. Les photos sont lues une fois par l'IA et ne sont pas conservées.",
   },
   pt: {
+    recents: "Recentes",
+    pinned: "Fixados",
+    searchRecents: "Pesquisar recentes…",
+    searchPinned: "Pesquisar fixados…",
+    pin: "Fixar",
+    unpin: "Desafixar",
+    noPins: "Nada fixado ainda. Fixe uma peça no menu ….",
     pieces: (n: number) => (n === 1 ? "peça" : "peças"),
     wears: "usos",
     nextLife: "com uma nova vida",
@@ -119,7 +140,7 @@ const COPY = {
     nextLifeTitle: "Com uma nova vida",
     more: (n: string) => `Mais para ${n}`,
     listView: "Lista",
-    gridView: "Lookbook",
+    gridView: "Galeria",
     keep: "De volta ao guarda-roupa",
     privacy: "Guardado só neste dispositivo. As fotos são lidas uma vez pela IA e não são guardadas.",
   },
@@ -195,6 +216,7 @@ export default function WardrobeShelf({
 
   const [search, setSearch] = useState("");
   const [dateFilter, setDateFilter] = useState("");
+  const [tab, setTab] = useState<"recents" | "pinned">("recents");
   const [mode, setMode] = useState<"none" | "snap" | "write">("none");
   const [reading, setReading] = useState<"idle" | "busy" | "done" | "none" | "error">("idle");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -225,9 +247,12 @@ export default function WardrobeShelf({
   const perWearOf = (it: WardrobeItem) => (it.tag === "DPP" && wearCount(it.worn) > 0 ? (coatTotal / wearCount(it.worn)).toLocaleString(lang === "en" ? "en-US" : lang === "fr" ? "fr-FR" : "pt-PT", { maximumFractionDigits: 2 }) : null);
 
   const q = search.trim().toLowerCase();
+  // The passport coat starts pinned; any piece can be pinned or unpinned.
+  const isPinned = (it: WardrobeItem) => it.pinned ?? it.tag === "DPP";
   const shown = items
     .map((it, i) => ({ it, i }))
-    .filter(({ it }) => (!q || `${nameOf(it)} ${noteOf(it)} ${it.brand ?? ""}`.toLowerCase().includes(q)) && (!dateFilter || it.loggedAt === dateFilter));
+    .filter(({ it }) => (tab === "recents" || isPinned(it)) && (!q || `${nameOf(it)} ${noteOf(it)} ${it.brand ?? ""}`.toLowerCase().includes(q)) && (!dateFilter || it.loggedAt === dateFilter))
+    .sort((a, b) => (b.it.loggedAt ?? "").localeCompare(a.it.loggedAt ?? ""));
 
   const update = (updated: WardrobeItem[]) => onChange(updated);
   const resetForm = () => {
@@ -313,29 +338,85 @@ export default function WardrobeShelf({
         </div>
       )}
 
-      {/* Search, date, and the list / lookbook switch, one quiet line. */}
-      <div className="mt-5 flex items-center gap-2 border-b border-line">
-        <Search size={14} strokeWidth={1.6} className="text-clay shrink-0" aria-hidden="true" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("search_placeholder")}
-          aria-label={t("search_placeholder")}
-          className="flex-1 min-w-0 bg-transparent py-2.5 font-sans text-[13px] text-ink placeholder:text-clay/70 focus:outline-none"
-        />
-        <label className="relative w-9 h-9 flex items-center justify-center rounded-full cursor-pointer shrink-0">
-          <CalendarDays size={15} strokeWidth={1.6} className={dateFilter ? "text-[#8E3D52]" : "text-clay"} aria-hidden="true" />
-          <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} aria-label={c.filter} className="absolute inset-0 opacity-0 cursor-pointer" />
-        </label>
-        {(q || dateFilter) && (
-          <button type="button" onClick={() => { setSearch(""); setDateFilter(""); }} className="font-sans text-[10px] uppercase tracking-[0.16em] text-[#8E3D52] shrink-0">
-            {c.clear}
+      {/* Add: snap a piece with AI, or write a memory. */}
+      {mode === "none" ? (
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => fileRef.current?.click()} className="btn-primary px-2">
+            <Camera size={14} strokeWidth={1.6} /> {c.snap}
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-[1px] text-[8.5px]"><Sparkles size={8} strokeWidth={2} />AI</span>
           </button>
-        )}
-        <span className="flex items-center shrink-0 border-l border-line pl-1 ml-1">
+          <button type="button" onClick={() => setMode("write")} className="btn-secondary px-2">
+            <PenLine size={14} strokeWidth={1.6} /> {c.write}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5 rounded-[22px] border border-line bg-cream px-4 py-4 fade-up" aria-live="polite">
+          {photo && (
+            <div className="relative overflow-hidden rounded-[16px] aspect-[4/3] bg-ink/5 mb-3">
+              <img src={photo} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              {reading === "busy" && <div className="care-scan absolute inset-x-0 h-16 -top-16" />}
+            </div>
+          )}
+          {mode === "snap" && (
+            <p className="font-display italic text-[15px] text-ink/85 mb-1">
+              {reading === "busy" ? c.reading : reading === "done" ? c.found : reading === "none" ? c.notGarment : reading === "error" ? c.unavailable : ""}
+            </p>
+          )}
+          {reading !== "busy" && (
+            <>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.name} aria-label={c.name} className={field} />
+              <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={c.brand} aria-label={c.brand} className={field} />
+              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={mode === "write" ? t("memory_placeholder") : c.details} aria-label={c.details} className={field} />
+              <button type="button" onClick={save} disabled={!name.trim()} className="btn-primary w-full mt-4">
+                {c.save}
+              </button>
+              <div className="flex items-center justify-center gap-6 mt-3">
+                {mode === "snap" && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 font-sans text-[10.5px] uppercase tracking-[0.14em] text-ink">
+                    <RotateCcw size={12} strokeWidth={1.6} /> {c.retake}
+                  </button>
+                )}
+                <button type="button" onClick={resetForm} className="font-sans text-[10.5px] uppercase tracking-[0.14em] text-clay">{c.cancel}</button>
+              </div>
+            </>
+          )}
+          <p className="mt-3 font-sans text-[9.5px] text-clay leading-relaxed">{c.privacy}</p>
+        </div>
+      )}
+
+      {/* Recents / Pinned, then search and the list / gallery switch. */}
+      <div role="tablist" aria-label={c.recents + " / " + c.pinned} className="mt-7 flex items-center gap-6">
+        {(["recents", "pinned"] as const).map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`pb-1.5 font-sans text-[13px] md:text-[14px] transition-colors border-b ${tab === k ? "text-ink border-ink" : "text-clay border-transparent hover:text-ink"}`}>
+            {k === "recents" ? c.recents : c.pinned}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-paper px-4 shadow-[inset_0_0_0_1px_rgb(var(--c-line))]">
+          <Search size={15} strokeWidth={1.6} className="text-clay shrink-0" aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={tab === "recents" ? c.searchRecents : c.searchPinned}
+            aria-label={tab === "recents" ? c.searchRecents : c.searchPinned}
+            className="flex-1 min-w-0 bg-transparent py-2.5 font-sans text-[13px] md:text-[14px] text-ink placeholder:text-clay focus:outline-none"
+          />
+          {(q || dateFilter) && (
+            <button type="button" onClick={() => { setSearch(""); setDateFilter(""); }} className="font-sans text-[11px] text-[#8E3D52] shrink-0">
+              {c.clear}
+            </button>
+          )}
+          <label className="relative w-8 h-8 -mr-2 flex items-center justify-center rounded-full cursor-pointer shrink-0">
+            <CalendarDays size={15} strokeWidth={1.6} className={dateFilter ? "text-[#8E3D52]" : "text-clay"} aria-hidden="true" />
+            <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} aria-label={c.filter} className="absolute inset-0 opacity-0 cursor-pointer" />
+          </label>
+        </div>
+        <span className="flex items-center shrink-0 rounded-full bg-ink/[0.06] p-[3px]">
           {([["list", List, c.listView], ["grid", LayoutGrid, c.gridView]] as const).map(([v, Icon, label]) => (
             <button key={v} type="button" onClick={(e) => { e.stopPropagation(); setView(v); }} aria-pressed={view === v} aria-label={label} title={label}
-              className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors ${view === v ? "text-ink" : "text-clay/70 hover:text-ink"}`}>
+              className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${view === v ? "bg-paper text-ink shadow-[0_1px_4px_rgba(43,38,34,0.14)]" : "text-clay hover:text-ink"}`}>
               <Icon size={15} strokeWidth={1.6} />
             </button>
           ))}
@@ -343,7 +424,7 @@ export default function WardrobeShelf({
       </div>
 
       {/* The pieces: a list, or a lookbook of photo cards. */}
-      {shown.length === 0 && <p className="py-6 text-center font-sans text-[12px] text-clay">{c.none}</p>}
+      {shown.length === 0 && <p className="py-8 text-center font-display italic text-[15px] text-clay">{tab === "pinned" && !q && !dateFilter ? c.noPins : c.none}</p>}
       <ul className={view === "grid" ? "mt-5 grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-7" : "mt-1"}>
         {shown.map(({ it, i }) => {
           const n = nameOf(it);
@@ -362,6 +443,9 @@ export default function WardrobeShelf({
               </button>
               {menu === i && (
                 <div onClick={(e) => e.stopPropagation()} className="absolute right-0 top-10 z-20 min-w-[200px] rounded-2xl bg-paper py-1.5 shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_16px_36px_-16px_rgba(43,38,34,0.45)] fade-up">
+                  <button type="button" onClick={() => { update(items.map((x, j) => (j === i ? { ...x, pinned: !isPinned(x) } : x))); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">
+                    {isPinned(it) ? c.unpin : c.pin}
+                  </button>
                   {it.tag !== "DPP" && (
                     <button type="button" onClick={() => { update(items.map((x, j) => (j === i ? { ...x, resold: !x.resold } : x))); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">
                       {it.resold ? c.keep : c.markResold}
@@ -376,6 +460,7 @@ export default function WardrobeShelf({
           );
           const chips = (
             <>
+              {isPinned(it) && <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-paper/90 text-ink"><Pin size={10} strokeWidth={1.8} aria-label={c.pinned} /></span>}
               {it.tag === "DPP" && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#5F7A5C] border border-[#5F7A5C]/40 rounded-full px-1.5 py-[1px] bg-paper/90">{c.passport}</span>}
               {it.resold && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#8E3D52] border border-[#8E3D52]/35 rounded-full px-1.5 py-[1px] bg-paper/90">{c.resold}</span>}
             </>
@@ -434,51 +519,6 @@ export default function WardrobeShelf({
         </section>
       )}
 
-      {/* Add: snap a piece with AI, or write a memory. */}
-      {mode === "none" ? (
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} className="btn-primary px-2">
-            <Camera size={14} strokeWidth={1.6} /> {c.snap}
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-[1px] text-[8.5px]"><Sparkles size={8} strokeWidth={2} />AI</span>
-          </button>
-          <button type="button" onClick={() => setMode("write")} className="btn-secondary px-2">
-            <PenLine size={14} strokeWidth={1.6} /> {c.write}
-          </button>
-        </div>
-      ) : (
-        <div className="mt-5 rounded-[22px] border border-line bg-cream px-4 py-4 fade-up" aria-live="polite">
-          {photo && (
-            <div className="relative overflow-hidden rounded-[16px] aspect-[4/3] bg-ink/5 mb-3">
-              <img src={photo} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              {reading === "busy" && <div className="care-scan absolute inset-x-0 h-16 -top-16" />}
-            </div>
-          )}
-          {mode === "snap" && (
-            <p className="font-display italic text-[15px] text-ink/85 mb-1">
-              {reading === "busy" ? c.reading : reading === "done" ? c.found : reading === "none" ? c.notGarment : reading === "error" ? c.unavailable : ""}
-            </p>
-          )}
-          {reading !== "busy" && (
-            <>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.name} aria-label={c.name} className={field} />
-              <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={c.brand} aria-label={c.brand} className={field} />
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={mode === "write" ? t("memory_placeholder") : c.details} aria-label={c.details} className={field} />
-              <button type="button" onClick={save} disabled={!name.trim()} className="btn-primary w-full mt-4">
-                {c.save}
-              </button>
-              <div className="flex items-center justify-center gap-6 mt-3">
-                {mode === "snap" && (
-                  <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 font-sans text-[10.5px] uppercase tracking-[0.14em] text-ink">
-                    <RotateCcw size={12} strokeWidth={1.6} /> {c.retake}
-                  </button>
-                )}
-                <button type="button" onClick={resetForm} className="font-sans text-[10.5px] uppercase tracking-[0.14em] text-clay">{c.cancel}</button>
-              </div>
-            </>
-          )}
-          <p className="mt-3 font-sans text-[9.5px] text-clay leading-relaxed">{c.privacy}</p>
-        </div>
-      )}
     </div>
   );
 }
