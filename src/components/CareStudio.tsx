@@ -162,7 +162,7 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         <div key={at} className="grid md:grid-cols-[1fr_1fr] gap-6 md:gap-12 items-center">
           <div className="relative overflow-hidden rounded-[4px] aspect-[4/5] bg-ink/[0.06]">
             <img src={PHOTOS[at]} alt="" className="absolute inset-0 w-full h-full object-cover care-zoom" />
-            <span className="absolute left-4 top-4 font-sans text-[11px] uppercase tracking-[0.3em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]">N° {num(at)} / {num(n - 1)}</span>
+            <span className="absolute left-4 top-4 rounded-full bg-black/30 backdrop-blur-sm px-3 py-1 font-sans text-[11px] uppercase tracking-[0.3em] text-white">N° {num(at)} / {num(n - 1)}</span>
           </div>
           <div className="fade-up">
             <p className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay">{c.tools[at]} · {r.mood}</p>
