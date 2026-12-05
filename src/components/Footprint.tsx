@@ -2,7 +2,7 @@ import { useLanguage } from "../lib/i18n";
 import { IMPACT } from "../lib/passportRecord";
 
 // A quiet interlude before the product details: the coat's footprint, one
-// number under a soft drifting cloud. The cloud is drawn in CSS, no picture.
+// number under a slow alpine stream.
 // Figures are the passport's illustrative estimates, and labelled as such.
 
 type Lang = "en" | "fr" | "pt";
@@ -43,6 +43,7 @@ export default function Footprint() {
   const l = (lang as Lang) in COPY ? (lang as Lang) : "en";
   const c = COPY[l];
   const kg = (IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg).toLocaleString(LOCALE[l], { maximumFractionDigits: 1 });
+  const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const water = IMPACT.waterSavedLitres.toLocaleString(LOCALE[l]);
 
   return (
@@ -51,10 +52,19 @@ export default function Footprint() {
       <h2 id="footprint-title" className="mt-4 font-display text-[36px] md:text-[52px] leading-[1.05] text-ink">{c.title}</h2>
       <p className="mt-4 mx-auto max-w-[30rem] font-display italic text-[17px] md:text-[20px] leading-snug text-ink/75">{c.intro}</p>
 
-      {/* The cloud: soft layered light, drifting slowly. */}
-      <div aria-hidden="true" className="footprint-cloud relative mx-auto mt-10 md:mt-12 w-[240px] h-[120px] md:w-[320px] md:h-[150px]">
-        <span className="absolute inset-0" style={{ background: "radial-gradient(40% 55% at 30% 60%, rgba(150,146,142,0.55), transparent 70%), radial-gradient(38% 60% at 55% 42%, rgba(170,166,162,0.6), transparent 70%), radial-gradient(34% 50% at 75% 62%, rgba(140,136,132,0.5), transparent 70%), radial-gradient(60% 40% at 50% 78%, rgba(120,116,112,0.35), transparent 75%)", filter: "blur(10px)" }} />
-        <span className="absolute inset-0" style={{ background: "radial-gradient(22% 30% at 40% 48%, rgba(255,255,255,0.7), transparent 70%), radial-gradient(18% 26% at 62% 38%, rgba(255,255,255,0.6), transparent 70%)", filter: "blur(6px)" }} />
+      {/* An alpine stream, looping quietly; still for reduced motion. */}
+      <div className="relative mx-auto mt-10 md:mt-12 max-w-[880px] aspect-[16/9] overflow-hidden rounded-[4px] bg-ink/[0.06]">
+        <video
+          src="/videos/footprint-stream.mp4"
+          poster="/videos/footprint-stream-poster.webp"
+          autoPlay={!still}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
       </div>
 
       <p className="mt-8 font-sans text-[12px] md:text-[13px] uppercase tracking-[0.24em] text-ink">{c.gwp}</p>
