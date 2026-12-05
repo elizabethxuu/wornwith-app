@@ -68,7 +68,8 @@ export function CareReminders() {
       <p className="mt-4 font-sans text-[12px] uppercase tracking-[0.2em] text-ink">
         {c.next} · {when} · {next.at.toLocaleDateString(loc, { day: "numeric", month: "long" })}
       </p>
-      <p className="mt-1.5 font-display text-[26px] md:text-[32px] leading-tight text-ink">{t(`rem_${next.r.key}_title` as TranslationKey)}</p>
+      <span aria-hidden="true" className="block mt-3 mb-3 w-12 h-px bg-ink/40" />
+      <p className="font-display text-[26px] md:text-[32px] leading-tight text-ink">{t(`rem_${next.r.key}_title` as TranslationKey)}</p>
       <p className="mt-1 font-sans text-[14px] md:text-[15px] text-clay leading-snug max-w-[34rem]">{t(`rem_${next.r.key}_body` as TranslationKey)}</p>
 
       {/* All four, as a quiet schedule: information, not buttons. */}
