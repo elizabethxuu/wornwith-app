@@ -6,6 +6,7 @@ import { loadable } from "../lib/loadable";
 // pictured stories), then the AI photo check. Each loaded with the chapter.
 const CareReminders = loadable(() => import("../components/CareReminders").then((m) => m.CareReminders), { loading: <div className="h-[300px] mb-6" /> });
 const CareStudio = loadable(() => import("../components/CareStudio").then((m) => m.default), { loading: <div className="h-[900px]" /> });
+const CarePicked = loadable(() => import("../components/CareStudio").then((m) => m.CarePicked), { loading: <div className="h-[520px]" /> });
 const CareCheck = loadable(() => import("../components/CareCheck").then((m) => m.default));
 
 /* 7: CARE TO EXTEND LIFE */
@@ -20,6 +21,8 @@ export function CareGuide() {
       <p className="text-[12px] text-clay font-sans mt-1 mb-5">{t("care_supporting_line")}</p>
 
       <CareReminders />
+
+      <CarePicked />
 
       <div className="mt-10">
         <Eyebrow>{t("atelier_title")}</Eyebrow>

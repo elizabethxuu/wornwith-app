@@ -8,7 +8,7 @@ import { IMPACT } from "../lib/passportRecord";
 type Lang = "en" | "fr" | "pt";
 const COPY = {
   en: {
-    eyebrow: "Its footprint",
+    eyebrow: "CO₂ footprint",
     title: "One coat, measured",
     intro: "The carbon of making, packing and shipping this coat, shared before you read a single detail.",
     gwp: "Global warming potential",
@@ -17,7 +17,7 @@ const COPY = {
     note: "Illustrative estimates for this prototype.",
   },
   fr: {
-    eyebrow: "Son empreinte",
+    eyebrow: "Empreinte CO₂",
     title: "Un manteau, mesuré",
     intro: "Le carbone de la fabrication, de l'emballage et du transport de ce manteau, partagé avant le moindre détail.",
     gwp: "Potentiel de réchauffement global",
@@ -26,7 +26,7 @@ const COPY = {
     note: "Estimations indicatives pour ce prototype.",
   },
   pt: {
-    eyebrow: "A sua pegada",
+    eyebrow: "Pegada de CO₂",
     title: "Um casaco, medido",
     intro: "O carbono de fazer, embalar e enviar este casaco, partilhado antes de qualquer detalhe.",
     gwp: "Potencial de aquecimento global",

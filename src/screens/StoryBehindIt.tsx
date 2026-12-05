@@ -102,23 +102,23 @@ export function StoryBehindIt() {
         </Card>
       </div>
 
-      <div className="flex gap-2.5 mt-4">
-        <button
-          onClick={() => setShareSheetOpen(true)}
-          className="flex-1 flex items-center justify-center gap-2 border border-line rounded-full py-2.5 font-sans text-[12px] text-ink transition-colors duration-300 hover:bg-black/[0.02]"
-          style={storyReveal("translateY(8px)", 3190, 200)}
-        >
-          <Share size={14} strokeWidth={1.5} />
-          {t("share_passport")}
-        </button>
+      <div className="grid grid-cols-2 gap-2.5 mt-4">
         <button
           onClick={handleSaveToWardrobe}
           disabled={savedToWardrobe}
-          className="flex-1 flex items-center justify-center gap-2 bg-ink text-cream rounded-full py-2.5 font-sans text-[12px] transition-opacity duration-300 disabled:opacity-60"
-          style={storyReveal("translateY(8px)", 3290, 200)}
+          className="btn-primary px-2"
+          style={storyReveal("translateY(8px)", 3190, 200)}
         >
           <Bookmark size={14} strokeWidth={1.5} />
           {savedToWardrobe ? t("saved") : t("save_to_wardrobe")}
+        </button>
+        <button
+          onClick={() => setShareSheetOpen(true)}
+          className="btn-secondary px-2"
+          style={storyReveal("translateY(8px)", 3290, 200)}
+        >
+          <Share size={14} strokeWidth={1.5} />
+          {t("share_passport")}
         </button>
       </div>
       <ShareSheet open={shareSheetOpen} onClose={() => setShareSheetOpen(false)} />
