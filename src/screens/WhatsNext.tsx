@@ -6,7 +6,7 @@ import { MapPinOff } from "lucide-react";
 
 
 // One coat, many lives: the thread and the per-wear slider, loaded with the chapter.
-const NextChooser = loadable(() => import("../components/NextChooser").then((m) => m.default), { loading: <div className="min-h-[560px] md:min-h-[520px] rounded-[22px] bg-ink/[0.05]" /> });
+const NextChooser = loadable(() => import("../components/NextChooser").then((m) => m.default), { loading: <div className="min-h-[600px] md:min-h-[640px] rounded-[22px] bg-ink/[0.05]" /> });
 const LifeThread = loadable(() => import("../components/LifeThread").then((m) => m.default), { loading: <div className="h-[420px] mb-5" /> });
 
 /* 9: WHAT'S NEXT */
@@ -107,9 +107,8 @@ export function WhatsNext() {
         {t("ready_pass_on")}
       </h2>
       <p className="font-sans text-[11px] text-clay mt-1 mb-5">{t("choose_next")}</p>
+      <div className="mb-6"><NextChooser options={options} onLocation={handleLocationAction} note={t("location_note")} /></div>
       <LifeThread />
-      <NextChooser options={options} onLocation={handleLocationAction} note={t("location_note")} />
-
       <Card className="mt-4">
         <Eyebrow>{t("why_brands_participate")}</Eyebrow>
         <p className="font-sans text-[11px] text-clay leading-relaxed mt-2">
