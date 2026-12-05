@@ -9,7 +9,7 @@ const CarbonCharts = loadable(() => import("../components/CarbonCharts").then((m
 
 /* 8: SUSTAINABILITY METRICS */
 export function SustainabilityMetrics() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   return (
     <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("sustainability")}</Eyebrow>
@@ -28,7 +28,7 @@ export function SustainabilityMetrics() {
         <Pill label={t("ethical_sourcing")} percent={IMPACT.ethicalSourcingPercent} color="rgb(var(--c-ink))" />
       </div>
       <div className="grid grid-cols-3 gap-2">
-        {[[`${IMPACT.co2SavedKg}kg`, t("co2_saved")], [`${IMPACT.waterSavedLitres.toLocaleString("en-US")}L`, t("water_saved")], [`Top ${IMPACT.topPercentOfBrands}%`, t("top_10")]].map(([v, l]) => (
+        {[[`${IMPACT.co2SavedKg.toLocaleString(lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-GB")} kg`, t("co2_saved")], [`${IMPACT.waterSavedLitres.toLocaleString(lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-GB")} L`, t("water_saved")], [`Top ${IMPACT.topPercentOfBrands}%`, t("top_10")]].map(([v, l]) => (
           <div key={l} className="border-y border-line py-3 text-center">
             <p className="font-display italic text-[20px] leading-none text-ink">{v}</p>
             <p className="text-[9px] font-sans text-clay uppercase tracking-[0.18em] mt-1.5">{l}</p>

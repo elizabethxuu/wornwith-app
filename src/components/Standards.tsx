@@ -40,22 +40,24 @@ const COPY = {
   },
 } as const;
 
+const BADGE = { en: ["Wool", "Recycled", "EU · PILOT"], fr: ["Laine", "Recyclé", "UE · PILOTE"], pt: ["Lã", "Reciclado", "UE · PILOTO"] } as const;
+
 const line = "rgb(var(--c-ink) / 0.55)";
 const txt = { fill: "rgb(var(--c-ink) / 0.6)", fontFamily: "Inter, system-ui, sans-serif" } as const;
 
-function SealBadge() {
+function SealBadge({ w }: { w: string }) {
   return (
     <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <circle cx="60" cy="60" r="56" fill="none" stroke={line} strokeWidth="1.2" />
       <circle cx="60" cy="60" r="50" fill="none" stroke={line} strokeWidth="1.2" />
       <text x="60" y="54" textAnchor="middle" fontSize="17" {...txt}>RWS</text>
       <line x1="34" y1="62" x2="86" y2="62" stroke={line} strokeWidth="1.2" />
-      <text x="60" y="81" textAnchor="middle" fontSize="15" {...txt}>Wool</text>
+      <text x="60" y="81" textAnchor="middle" fontSize="15" {...txt}>{w}</text>
     </svg>
   );
 }
 
-function GlobeBadge() {
+function GlobeBadge({ w }: { w: string }) {
   return (
     <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <circle cx="60" cy="60" r="52" fill="none" stroke={line} strokeWidth="1.2" />
@@ -65,30 +67,31 @@ function GlobeBadge() {
       <path d="M16 36 Q60 46 104 36 M16 84 Q60 74 104 84" fill="none" stroke={line} strokeWidth="1.2" />
       <rect x="33" y="44" width="54" height="32" rx="3" fill="rgb(var(--c-paper))" />
       <text x="60" y="60" textAnchor="middle" fontSize="16" {...txt}>GRS</text>
-      <text x="60" y="73" textAnchor="middle" fontSize="9.5" letterSpacing="0.5" {...txt}>Recycled</text>
+      <text x="60" y="73" textAnchor="middle" fontSize="9.5" letterSpacing="0.5" {...txt}>{w}</text>
     </svg>
   );
 }
 
-function PassportBadge() {
+function PassportBadge({ w }: { w: string }) {
   return (
     <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <rect x="18" y="10" width="84" height="84" fill="none" stroke={line} strokeWidth="1.2" />
       <rect x="24" y="16" width="72" height="72" fill="none" stroke={line} strokeWidth="1.2" />
       <text x="60" y="58" textAnchor="middle" fontSize="22" fontStyle="italic" style={{ fill: "rgb(var(--c-ink) / 0.6)", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>DPP</text>
       <line x1="38" y1="66" x2="82" y2="66" stroke={line} strokeWidth="1.2" />
-      <text x="60" y="79" textAnchor="middle" fontSize="9" letterSpacing="1.4" {...txt}>EU · PILOT</text>
+      <text x="60" y="79" textAnchor="middle" fontSize="9" letterSpacing="1.4" {...txt}>{w}</text>
     </svg>
   );
 }
 
 export default function Standards() {
   const { lang } = useLanguage();
-  const c = COPY[lang as Lang] ?? COPY.en;
+  const l: Lang = (lang as Lang) in COPY ? (lang as Lang) : "en";
+  const c = COPY[l];
   const badges = [
-    { label: c.rws, art: <SealBadge />, href: "https://textileexchange.org/responsible-wool-standard/" },
-    { label: c.grs, art: <GlobeBadge />, href: "https://textileexchange.org/recycled-claim-global-recycled-standard/" },
-    { label: c.dpp, art: <PassportBadge />, page: "dpp-pilot" },
+    { label: c.rws, art: <SealBadge w={BADGE[l][0]} />, href: "https://textileexchange.org/responsible-wool-standard/" },
+    { label: c.grs, art: <GlobeBadge w={BADGE[l][1]} />, href: "https://textileexchange.org/recycled-claim-global-recycled-standard/" },
+    { label: c.dpp, art: <PassportBadge w={BADGE[l][2]} />, page: "dpp-pilot" },
   ];
 
   const item = "flex flex-col md:flex-row items-center gap-2 md:gap-2.5 transition-opacity hover:opacity-70";

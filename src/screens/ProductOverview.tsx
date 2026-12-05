@@ -146,7 +146,7 @@ export function ProductOverview({
         {ext("https://textileexchange.org/recycled-claim-global-recycled-standard/", t("spec_cert_grs"), "Global Recycled Standard (GRS)")}
       </span>
     )],
-    [t("spec_follows"), ext(`https://eur-lex.europa.eu/eli/reg/2024/1781/oj/${euLang}`, t("spec_espr_value"), "Regulation (EU) 2024/1781 on ecodesign, EUR-Lex")],
+    [t("spec_follows"), ext(`https://eur-lex.europa.eu/eli/reg/2024/1781/oj/${euLang}`, t("spec_espr_value"), { en: "Regulation (EU) 2024/1781 on ecodesign, EUR-Lex", fr: "Règlement (UE) 2024/1781 sur l’écoconception, EUR-Lex", pt: "Regulamento (UE) 2024/1781 sobre conceção ecológica, EUR-Lex" }[lang as "en" | "fr" | "pt"] ?? "Regulation (EU) 2024/1781 on ecodesign, EUR-Lex")],
   ];
   const own = loadOwnershipRecord();
   const mine: [string, ReactNode][] = [

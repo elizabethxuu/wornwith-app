@@ -26,7 +26,7 @@ const RESULT_KEY: Record<string, TranslationKey> = {
 
 /* 6: SUPPLY CHAIN */
 export function SupplyChain() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   return (
     <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("supply_chain")}</Eyebrow>
@@ -34,7 +34,7 @@ export function SupplyChain() {
       <p className="text-[13px] md:text-[16px] text-clay font-sans mt-1.5 md:mt-2 max-w-[34rem]">{t("supply_chain_supporting_line")}</p>
       <CustodyChain />
       <dl className="grid grid-cols-3 mt-8 md:mt-10 mb-10 md:mb-12">
-        {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString("en-US")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l], i) => (
+        {[[String(JOURNEY.countries), t("countries").toLocaleLowerCase()], [`${JOURNEY.distanceKm.toLocaleString(lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-GB")} km`, t("traveled")], [recycledShare, t("stat_recycled")]].map(([v, l], i) => (
           <div key={l} className={`flex flex-col-reverse items-center text-center px-2 ${i > 0 ? "border-l border-line" : ""}`}>
             <dt className="mt-2 font-sans text-[11px] md:text-[13px] text-clay">{l}</dt>
             <dd className="font-display italic text-[28px] md:text-[38px] leading-none text-ink">{v}</dd>

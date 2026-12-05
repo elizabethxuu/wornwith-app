@@ -347,7 +347,7 @@ export const dict = {
   // Product lifecycle
   lifecycle_eyebrow: { en: "Product Lifecycle", fr: "Cycle de Vie du Produit", pt: "Ciclo de Vida do Produto" },
   where_from: { en: "Where did it come from?", fr: "D'où vient-il ?", pt: "De onde ele veio?" },
-  km_traveled: { en: "21,400 km from farm to your hands", fr: "21 400 km de la ferme à vos mains", pt: "21.400 km da fazenda até suas mãos" },
+  km_traveled: { en: "21,400 km from farm to your hands", fr: "21 400 km de la ferme à vos mains", pt: "21 400 km da quinta até às suas mãos" },
   more_details: { en: "More details", fr: "Plus de détails", pt: "Mais detalhes" },
   by_sea: { en: "by sea", fr: "par mer", pt: "por mar" },
   wool_farming: { en: "Wool Farming", fr: "Élevage de Laine", pt: "Criação de Lã" },
@@ -497,7 +497,7 @@ export const dict = {
   ethical_sourcing: { en: "Ethical sourcing", fr: "Approvisionnement éthique", pt: "Fornecimento ético" },
   co2_saved: { en: "CO₂ saved", fr: "CO₂ économisé", pt: "CO₂ economizado" },
   water_saved: { en: "water saved", fr: "eau économisée", pt: "água economizada" },
-  top_10: { en: "of brands", fr: "des marques", pt: "das marcas" },
+  top_10: { en: "of brands, est.", fr: "des marques, est.", pt: "das marcas, est." },
   env_performance_title: { en: "Environmental Performance", fr: "Performance Environnementale", pt: "Desempenho Ambiental" },
   env_performance_body: {
     en: "Designed to outperform most comparable wool outerwear across environmental and durability measures, this garment ranks among the top 10% for environmental performance. Its material composition, manufacturing process and projected longevity reduce its lifetime environmental impact while extending years of active use.",
@@ -972,9 +972,9 @@ export const dict = {
   },
   return_to_wardrobe: { en: "Return to My Wardrobe", fr: "Retour à Ma Garde-robe", pt: "Voltar ao Meu Guarda-roupa" },
   save_disclaimer: {
-    en: "Changes are securely saved and may take a few moments to refresh throughout your Digital Product Passport.",
-    fr: "Les modifications sont enregistrées en toute sécurité et peuvent prendre quelques instants à se refléter dans votre passeport numérique.",
-    pt: "As alterações são salvas com segurança e podem levar alguns instantes para atualizar em todo o seu Passaporte Digital do Produto.",
+    en: "Saved on this device. It shows across your passport in a moment.",
+    fr: "Enregistré sur cet appareil. Cela apparaît dans votre passeport dans un instant.",
+    pt: "Guardado neste dispositivo. Aparece no seu passaporte dentro de momentos.",
   },
   saved_confirmation: { en: "Saved", fr: "Enregistré", pt: "Salvo" },
   footer_copyright: { en: "© 2026 Worn With Care", fr: "© 2026 Worn With Care", pt: "© 2026 Worn With Care" },

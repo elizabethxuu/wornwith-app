@@ -41,7 +41,7 @@ export default function JourneySwatches({ selected, onPick }: { selected: number
   return (
     <section aria-labelledby="journey-intro-title" className="text-center px-2 pt-4 pb-10 md:pt-8 md:pb-16">
       <p className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.26em] text-clay">{c.eyebrow}</p>
-      <h2 id="journey-intro-title" className="mt-4 font-display uppercase tracking-[0.08em] leading-[1.08] text-ink text-[clamp(1.55rem,5vw,3rem)]">
+      <h2 id="journey-intro-title" className="mt-4 font-display italic leading-tight text-ink text-[1.9rem] md:text-[2.6rem]">
         {c.title[0]}<br />{c.title[1]}
       </h2>
       <p className="mt-5 mx-auto max-w-[40rem] font-sans text-[14px] md:text-[16px] leading-relaxed text-clay text-balance">{c.body}</p>
