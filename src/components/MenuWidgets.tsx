@@ -1,5 +1,6 @@
 import { Cloud, CloudRain, Sun, MapPin } from "lucide-react";
 import type { WeatherData } from "../lib/todaysEdit";
+import { requestRemindersFocus } from "../lib/reminders";
 
 // Two small widgets above the menu's soundtrack card, in the manner of a
 // phone's home screen: this month with today ringed, and today's weather.
@@ -8,23 +9,26 @@ import type { WeatherData } from "../lib/todaysEdit";
 
 type Lang = "en" | "fr" | "pt";
 const COPY = {
-  en: { today: "Today", near: "Where you are", rain: "Chance of rain", inDay: (n: number) => `${n}% today`, show: "Show weather", calendar: "Calendar" },
-  fr: { today: "Aujourd'hui", near: "Près de vous", rain: "Risque de pluie", inDay: (n: number) => `${n} % aujourd'hui`, show: "Voir la météo", calendar: "Calendrier" },
-  pt: { today: "Hoje", near: "Onde está", rain: "Probabilidade de chuva", inDay: (n: number) => `${n}% hoje`, show: "Ver o tempo", calendar: "Calendário" },
+  en: { today: "Today", near: "Where you are", rain: "Chance of rain", inDay: (n: number) => `${n}% today`, show: "Show weather", calendar: "Calendar", openReminders: "Open care reminders", openEdit: "Open today's edit" },
+  fr: { today: "Aujourd'hui", near: "Près de vous", rain: "Risque de pluie", inDay: (n: number) => `${n} % aujourd'hui`, show: "Voir la météo", calendar: "Calendrier", openReminders: "Ouvrir les rappels d'entretien", openEdit: "Ouvrir la sélection du jour" },
+  pt: { today: "Hoje", near: "Onde está", rain: "Probabilidade de chuva", inDay: (n: number) => `${n}% hoje`, show: "Ver o tempo", calendar: "Calendário", openReminders: "Abrir lembretes de cuidado", openEdit: "Abrir a seleção do dia" },
 } as const;
 const LOCALE: Record<Lang, string> = { en: "en-US", fr: "fr-FR", pt: "pt-PT" };
 
-function Glass({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Glass({ children, className = "", onClick, label }: { children: React.ReactNode; className?: string; onClick?: () => void; label?: string }) {
+  const Tag = onClick ? "button" : "div";
   return (
-    <div className={`relative aspect-square rounded-[24px] overflow-hidden text-white ${className}`} style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.22), 0 14px 30px -18px rgba(43,38,34,0.55)" }}>
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick: (e: React.MouseEvent) => { e.stopPropagation(); onClick(); }, "aria-label": label } : {})}
+      className={`relative block w-full text-left aspect-square rounded-[24px] overflow-hidden text-white ${onClick ? "transition-transform duration-300 hover:-translate-y-0.5 hover:brightness-110" : ""} ${className}`} style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.22), 0 14px 30px -18px rgba(43,38,34,0.55)" }}>
       <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center scale-125" style={{ backgroundImage: "url(/images/overview-hero.webp)", filter: "blur(18px) saturate(0.8)" }} />
       <span aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(160deg, rgba(122,92,86,0.78), rgba(92,70,66,0.86))" }} />
       <div className="relative h-full p-3.5 md:p-4 flex flex-col">{children}</div>
-    </div>
+    </Tag>
   );
 }
 
-export default function MenuWidgets({ weather, asked, onAsk, lang }: { weather: WeatherData | null; asked: boolean; onAsk: () => void; lang: string }) {
+export default function MenuWidgets({ weather, asked, onAsk, lang, onGo }: { weather: WeatherData | null; asked: boolean; onAsk: () => void; lang: string; onGo: (chapter: number) => void }) {
   const L = (["en", "fr", "pt"].includes(lang) ? lang : "en") as Lang;
   const c = COPY[L];
   const now = new Date();
@@ -44,10 +48,10 @@ export default function MenuWidgets({ weather, asked, onAsk, lang }: { weather: 
 
   return (
     <div className="grid grid-cols-2 gap-3 md:gap-4 mb-4">
-      {/* This month */}
-      <Glass>
+      {/* This month: opens the care reminders. */}
+      <Glass onClick={() => { requestRemindersFocus(); onGo(4); }} label={`${c.calendar}: ${new Intl.DateTimeFormat(LOCALE[L], { dateStyle: "full" }).format(now)}. ${c.openReminders}`}>
         <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-white/90">{monthName}</p>
-        <div className="mt-1.5 flex-1 min-h-0 flex flex-col" role="img" aria-label={`${c.calendar}: ${new Intl.DateTimeFormat(LOCALE[L], { dateStyle: "full" }).format(now)}`}>
+        <div className="mt-1.5 flex-1 min-h-0 flex flex-col" aria-hidden="true">
           <div className="grid grid-cols-7 text-center font-sans" aria-hidden="true">
             {heads.map((h, i) => (
               <span key={`h${i}`} className="text-[9px] font-semibold text-white/60 leading-[1.6]">{h}</span>
@@ -65,8 +69,8 @@ export default function MenuWidgets({ weather, asked, onAsk, lang }: { weather: 
         </div>
       </Glass>
 
-      {/* Today's weather */}
-      <Glass>
+      {/* Today's weather: opens Today's edit in the wardrobe. */}
+      <Glass {...(weather ? { onClick: () => onGo(9), label: `${c.near}: ${temp}°. ${c.rain} ${c.inDay(weather.precipProbability)}. ${c.openEdit}` } : {})}>
         <p className="font-sans text-[13px] md:text-[14px] font-semibold text-white">{weather ? c.near : c.today}</p>
         {weather ? (
           <>

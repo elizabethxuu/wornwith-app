@@ -184,7 +184,7 @@ export default function PassportTopBar({
             </div>
             <div className="order-2">
             <Suspense fallback={<div className="h-[188px] mb-8 rounded-[22px] bg-[#16110F]" />}>
-              <MenuSoundtrack onEnterRoom={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }} />
+              <MenuSoundtrack onEnterRoom={() => { setMenuOpen(false); requestRoomOpen(); onGoTo(9); }} onGo={(i) => { setMenuOpen(false); onGoTo(i); }} />
             </Suspense>
             </div>
             <div className="order-4 mt-8 flex items-center gap-3 font-sans text-[10px] uppercase tracking-[0.28em] text-clay" role="group" aria-label={t("tool_language")}>

@@ -13,7 +13,7 @@ import MenuWidgets from "./MenuWidgets";
 // The menu's Today's Soundtrack card. It reads the forecast on its own only
 // when location access was already granted, so opening the menu never
 // triggers a permission prompt; the "Show today's weather" tap can.
-export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => void }) {
+export default function MenuSoundtrack({ onEnterRoom, onGo }: { onEnterRoom: () => void; onGo: (chapter: number) => void }) {
   const { t, lang } = useLanguage();
   const [menuWeather, setMenuWeather] = useState<WeatherData | null>(null);
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function MenuSoundtrack({ onEnterRoom }: { onEnterRoom: () => voi
 
   return (
     <>
-    <MenuWidgets weather={menuWeather} asked={weatherAsked} onAsk={askWeather} lang={lang} />
+    <MenuWidgets weather={menuWeather} asked={weatherAsked} onAsk={askWeather} lang={lang} onGo={onGo} />
     {/* Today's soundtrack: the Listening Room's pick for right now
         (season, time of day and rain), on the Ask card's film
         backdrop. Weather sits on top; the card asks Room or
