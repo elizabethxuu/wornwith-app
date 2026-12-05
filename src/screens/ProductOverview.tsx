@@ -5,7 +5,7 @@ import { ChapterColorProvider } from "../lib/chapterColor";
 import { loadOwnershipRecord } from "../lib/persistence";
 import { GARMENT } from "../lib/garment";
 import { useLanguage } from "../lib/i18n";
-import { Volume2, VolumeX, Pause, Play, ChevronRight } from "lucide-react";
+import { Volume2, VolumeX, Pause, Play, ChevronRight, Star, Check } from "lucide-react";
 import { ATTESTATION } from "../lib/passportRecord";
 import { loadable } from "../lib/loadable";
 
@@ -18,6 +18,8 @@ const Standards = loadable(() => import("../components/Standards").then((m) => m
 const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
 
+
+const PILL = { en: "Digital Product Passport", fr: "Passeport numérique", pt: "Passaporte digital" };
 
 /* 4: PRODUCT OVERVIEW */
 
@@ -289,8 +291,18 @@ export function ProductOverview({
       {/* The product film runs edge to edge, so the four frames read as
           one wide picture; the details below keep their narrow column. */}
       <div ref={detailsRef} className="bg-paper pt-6 scroll-mt-16">
-        <div className="px-5 max-w-[520px] mx-auto md:max-w-[960px] md:px-0">
+        <div className="px-5 max-w-[520px] mx-auto md:max-w-[960px] md:px-0 flex items-center gap-3">
           <Eyebrow>{t("section_product")}</Eyebrow>
+          {/* A small passport pill: opens the signed record. */}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setShowVerificationInfo(true); }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#2B2622]/90 backdrop-blur-sm pl-2.5 pr-1.5 py-1 text-white shadow-[0_4px_14px_-6px_rgba(43,38,34,0.5)] transition-opacity hover:opacity-90"
+          >
+            <Star size={12} strokeWidth={1.6} aria-hidden="true" />
+            <span className="font-sans text-[12px] leading-none">{PILL[lang as keyof typeof PILL] ?? PILL.en}</span>
+            <span aria-hidden="true" className="w-4 h-4 rounded-full bg-[#5F7A5C] flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>
+          </button>
         </div>
         <div className="mt-3">
           <ProductHero

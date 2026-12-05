@@ -16,6 +16,7 @@ import { loadable } from "./lib/loadable";
 
 // The soundtrack pill, downloaded the first time something plays.
 // The EU DPP Pilot page, downloaded when opened.
+const SocialImpactScreen = loadable(() => import("./screens/SocialImpactScreen").then((m) => m.default));
 const DppPilotScreen = loadable(() => import("./screens/DppPilotScreen").then((m) => m.default));
 const NowPlaying = loadable(() => import("./components/NowPlaying").then((m) => m.default));
 import {
@@ -355,6 +356,8 @@ export default function LiveApp() {
             <AboutPassportScreen onBack={() => setLegalPage("none")} />
           ) : legalPage === "dpp-pilot" ? (
             <DppPilotScreen onBack={() => setLegalPage("none")} />
+          ) : legalPage === "social-impact" ? (
+            <SocialImpactScreen onBack={() => setLegalPage("none")} />
           ) : legalPage === "contact" ? (
             <ContactScreen onBack={() => setLegalPage("none")} />
           ) : (

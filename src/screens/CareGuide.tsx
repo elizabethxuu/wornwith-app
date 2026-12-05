@@ -13,12 +13,12 @@ const CareCheck = loadable(() => import("../components/CareCheck").then((m) => m
 export function CareGuide() {
   const { t } = useLanguage();
   return (
-    <div className="h-full px-5 py-6 fade-up">
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("care")}</Eyebrow>
-      <h2 className="font-display italic text-2xl text-ink leading-tight mt-1">
+      <h2 className="font-display italic text-[1.9rem] md:text-[2.6rem] text-ink leading-tight mt-1">
         {t("designed_years")}
       </h2>
-      <p className="text-[12px] text-clay font-sans mt-1 mb-5">{t("care_supporting_line")}</p>
+      <p className="text-[13px] md:text-[16px] text-clay font-sans mt-1.5 md:mt-2 mb-5 max-w-[34rem]">{t("care_supporting_line")}</p>
 
       <CareReminders />
 

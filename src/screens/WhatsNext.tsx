@@ -101,12 +101,12 @@ export function WhatsNext() {
   }
 
   return (
-    <div className="h-full px-5 py-6 fade-up">
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <Eyebrow>{t("section_next_chapter")}</Eyebrow>
-      <h2 className="font-display italic text-2xl text-ink leading-tight mt-1">
+      <h2 className="font-display italic text-[1.9rem] md:text-[2.6rem] text-ink leading-tight mt-1">
         {t("ready_pass_on")}
       </h2>
-      <p className="font-sans text-[11px] text-clay mt-1 mb-5">{t("choose_next")}</p>
+      <p className="font-sans text-[13px] md:text-[16px] text-clay mt-1.5 md:mt-2 mb-5 md:mb-8 max-w-[34rem]">{t("choose_next")}</p>
       <div className="mb-6"><NextChooser options={options} onLocation={handleLocationAction} note={t("location_note")} /></div>
       <LifeThread />
       <Card className="mt-4">

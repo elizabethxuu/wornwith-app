@@ -157,7 +157,7 @@ export function MyWardrobe() {
             setItems(updated);
             saveWardrobe(updated);
           }}
-          className="font-display italic text-2xl text-ink leading-tight w-full bg-transparent focus:outline-none focus:border-b focus:border-blush"
+          className="font-display italic text-[1.9rem] md:text-[2.6rem] text-ink leading-tight w-full bg-transparent focus:outline-none focus:border-b focus:border-blush"
         />
 
         <div className="flex flex-wrap gap-1.5 mt-2 mb-4">
@@ -296,7 +296,7 @@ export function MyWardrobe() {
   }
 
   return (
-    <div className="h-full px-5 py-6 fade-up">
+    <div className="h-full px-5 py-6 md:py-12 fade-up">
       <AskAnythingBar wardrobe={items} />
       <TodaysEdit wardrobe={items} />
       <figure className="relative mt-2 mb-7 overflow-hidden rounded-[22px] bg-[#5f6b66]">
