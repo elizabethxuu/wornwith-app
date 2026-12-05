@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from "react";
-import { Search, CalendarDays, Camera, Sparkles, PenLine, X, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List } from "lucide-react";
+import { IMPACT } from "../lib/passportRecord";
 import { useLanguage } from "../lib/i18n";
 import { type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
 
@@ -40,6 +41,12 @@ const COPY = {
     filter: "Filter by date",
     clear: "Clear",
     none: "Nothing matches.",
+    perWear: (v: string) => `${v} kg CO₂e per wear`,
+    nextLifeTitle: "Given a next life",
+    more: (n: string) => `More for ${n}`,
+    listView: "List",
+    gridView: "Lookbook",
+    keep: "Back in my wardrobe",
     privacy: "Saved on this device only. Photos are read once by AI to fill in the details and aren't stored.",
   },
   fr: {
@@ -71,6 +78,12 @@ const COPY = {
     filter: "Filtrer par date",
     clear: "Effacer",
     none: "Aucun résultat.",
+    perWear: (v: string) => `${v} kg CO₂e par port`,
+    nextLifeTitle: "Offertes à une autre vie",
+    more: (n: string) => `Plus pour ${n}`,
+    listView: "Liste",
+    gridView: "Lookbook",
+    keep: "De retour dans ma garde-robe",
     privacy: "Enregistré sur cet appareil uniquement. Les photos sont lues une fois par l'IA et ne sont pas conservées.",
   },
   pt: {
@@ -102,12 +115,56 @@ const COPY = {
     filter: "Filtrar por data",
     clear: "Limpar",
     none: "Nada corresponde.",
+    perWear: (v: string) => `${v} kg CO₂e por uso`,
+    nextLifeTitle: "Com uma nova vida",
+    more: (n: string) => `Mais para ${n}`,
+    listView: "Lista",
+    gridView: "Lookbook",
+    keep: "De volta ao guarda-roupa",
     privacy: "Guardado só neste dispositivo. As fotos são lidas uma vez pela IA e não são guardadas.",
   },
 } as const;
 
 // Muted house tones for pieces without a photo.
 const TONES = ["#2B2622", "#5F7A5C", "#8E3D52", "#1B2951", "#8A7056"];
+
+// A piece's picture: the owner's own photo, the coat's portrait for the
+// passport piece, or a satin stand-in in the piece's tone with a fine line
+// drawing of the garment, until a real photo is added.
+const SILHOUETTE: Record<string, string> = {
+  dress: "M24 12 L22 26 M36 12 L38 26 M22 26 Q30 30 38 26 L44 70 Q30 74 16 70 Z",
+  trousers: "M20 14 H40 M20 14 L16 72 H27 L30 34 L33 72 H44 L40 14",
+  coat: "M30 10 V14 M22 16 L30 13 L38 16 L45 24 L42 70 H18 L15 24 Z M30 16 V70 M25 16 L30 26 L35 16",
+};
+const kindOf = (it: WardrobeItem) =>
+  it.nameKey === "seed_name_silk" || /dress|robe|vestido/i.test(it.name) ? "dress"
+  : it.nameKey === "seed_name_linen" || /trouser|pant|jean|pantalon|calça/i.test(it.name) ? "trousers"
+  : "coat";
+
+export function PieceImage({ it, i, className = "", stamp }: { it: WardrobeItem; i: number; className?: string; stamp?: string }) {
+  const own = it.photo ?? (it.nameKey === "seed_name_marais" || it.tag === "DPP" ? "/images/wardrobe/coat.webp" : null);
+  const tone = it.nameKey === "seed_name_silk" ? "#5F7A5C" : it.nameKey === "seed_name_linen" ? "#8E3D52" : TONES[i % TONES.length];
+  return (
+    <span aria-hidden="true" className={`relative block overflow-hidden bg-[#E9E0D5] ${className}`}>
+      {own ? (
+        <img src={own} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+      ) : (
+        <>
+          <img src="/images/wardrobe/satin.webp" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+          <span className="absolute inset-0" style={{ background: tone, mixBlendMode: "multiply", opacity: 0.55 }} />
+          <svg viewBox="0 0 60 84" className="absolute inset-[16%] w-[68%] h-[68%]" fill="none" stroke="white" strokeOpacity="0.92" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+            <path d={SILHOUETTE[kindOf(it)]} vectorEffect="non-scaling-stroke" />
+          </svg>
+        </>
+      )}
+      {stamp && (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="-rotate-12 border border-white/80 text-white/95 font-sans text-[10px] md:text-[11px] uppercase tracking-[0.24em] px-2.5 py-1 bg-[#8E3D52]/35 backdrop-blur-[1px]">{stamp}</span>
+        </span>
+      )}
+    </span>
+  );
+}
 
 export const wearCount = (worn: string) => parseInt(worn, 10) || 0;
 
@@ -145,11 +202,27 @@ export default function WardrobeShelf({
   const [brand, setBrand] = useState("");
   const [note, setNote] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  // List on phones, the lookbook grid on wider screens; the owner can switch.
+  const [view, setView] = useState<"list" | "grid">(() => (typeof window !== "undefined" && window.matchMedia?.("(min-width: 768px)").matches ? "grid" : "list"));
+  // The quiet "…" menu on each piece.
+  const [menu, setMenu] = useState<number | null>(null);
+  useEffect(() => {
+    if (menu === null) return;
+    const close = () => setMenu(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("click", close); window.removeEventListener("keydown", onKey); };
+  }, [menu]);
 
   const totalWears = items.reduce((n, it) => n + wearCount(it.worn), 0);
   const nextLife = items.filter((it) => it.resold).length;
   const maxWear = Math.max(1, ...items.map((it) => wearCount(it.worn)));
   const insight = useMemo(() => shelfInsight(items, nameOf), [items, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const insightIndex = insight ? items.findIndex((it) => !it.resold && nameOf(it) === insight.name) : -1;
+  const insightItem = insightIndex >= 0 ? items[insightIndex] : null;
+  const coatTotal = IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg;
+  const perWearOf = (it: WardrobeItem) => (it.tag === "DPP" && wearCount(it.worn) > 0 ? (coatTotal / wearCount(it.worn)).toLocaleString(lang === "en" ? "en-US" : lang === "fr" ? "fr-FR" : "pt-PT", { maximumFractionDigits: 2 }) : null);
 
   const q = search.trim().toLowerCase();
   const shown = items
@@ -224,19 +297,23 @@ export default function WardrobeShelf({
         ))}
       </dl>
 
-      {/* One smart line from the owner's own wear. */}
+      {/* One smart line from the owner's own wear, with the piece itself. */}
       {insight && (
-        <div className="mt-4 rounded-[18px] bg-cream border border-line px-4 py-3.5">
-          <p className="font-sans text-[12.5px] text-ink/85 leading-relaxed">
-            <span className="block font-sans text-[9.5px] uppercase tracking-[0.2em] text-ink mb-0.5">
-              {insight.kind === "rediscover" ? c.rediscover : c.favourite}
-            </span>
-            {insight.kind === "rediscover" ? c.rediscoverLine(insight.name, insight.n) : c.favouriteLine(insight.name, insight.n)}
-          </p>
+        <div className="mt-4 rounded-[20px] bg-cream border border-line p-3 pr-4 flex items-center gap-4">
+          {insightItem && <PieceImage it={insightItem} i={insightIndex} className="w-[72px] h-[96px] md:w-[84px] md:h-[112px] rounded-[14px] shrink-0" />}
+          <div className="min-w-0">
+            <p className="font-sans text-[9.5px] md:text-[11px] uppercase tracking-[0.2em] text-ink">{insight.kind === "rediscover" ? c.rediscover : c.favourite}</p>
+            <p className="font-sans text-[12.5px] md:text-[14px] text-ink/85 leading-relaxed mt-1">
+              {insight.kind === "rediscover" ? c.rediscoverLine(insight.name, insight.n) : c.favouriteLine(insight.name, insight.n)}
+            </p>
+            {insightItem && perWearOf(insightItem) && (
+              <p className="mt-2 inline-flex items-center rounded-full bg-paper px-2.5 py-1 font-sans text-[11px] md:text-[12px] text-ink shadow-[inset_0_0_0_1px_rgba(43,38,34,0.08)]">{c.perWear(perWearOf(insightItem)!)}</p>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Search and date, one quiet line. */}
+      {/* Search, date, and the list / lookbook switch, one quiet line. */}
       <div className="mt-5 flex items-center gap-2 border-b border-line">
         <Search size={14} strokeWidth={1.6} className="text-clay shrink-0" aria-hidden="true" />
         <input
@@ -255,63 +332,107 @@ export default function WardrobeShelf({
             {c.clear}
           </button>
         )}
+        <span className="flex items-center shrink-0 border-l border-line pl-1 ml-1">
+          {([["list", List, c.listView], ["grid", LayoutGrid, c.gridView]] as const).map(([v, Icon, label]) => (
+            <button key={v} type="button" onClick={(e) => { e.stopPropagation(); setView(v); }} aria-pressed={view === v} aria-label={label} title={label}
+              className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors ${view === v ? "text-ink" : "text-clay/70 hover:text-ink"}`}>
+              <Icon size={15} strokeWidth={1.6} />
+            </button>
+          ))}
+        </span>
       </div>
 
-      {/* The pieces. */}
-      <ul className="mt-1">
-        {shown.length === 0 && <li className="py-6 text-center font-sans text-[12px] text-clay">{c.none}</li>}
+      {/* The pieces: a list, or a lookbook of photo cards. */}
+      {shown.length === 0 && <p className="py-6 text-center font-sans text-[12px] text-clay">{c.none}</p>}
+      <ul className={view === "grid" ? "mt-5 grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-7" : "mt-1"}>
         {shown.map(({ it, i }) => {
           const n = nameOf(it);
           const wears = wearCount(it.worn);
-          return (
+          const memory = noteOf(it);
+          const menuButton = (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenu(menu === i ? null : i); }}
+                aria-label={c.more(n)}
+                aria-expanded={menu === i}
+                className={`w-9 h-9 flex items-center justify-center rounded-full text-clay hover:text-ink ${view === "grid" ? "bg-paper/85 backdrop-blur-sm text-ink shadow-sm" : ""}`}
+              >
+                <MoreHorizontal size={16} strokeWidth={1.6} />
+              </button>
+              {menu === i && (
+                <div onClick={(e) => e.stopPropagation()} className="absolute right-0 top-10 z-20 min-w-[200px] rounded-2xl bg-paper py-1.5 shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_16px_36px_-16px_rgba(43,38,34,0.45)] fade-up">
+                  {it.tag !== "DPP" && (
+                    <button type="button" onClick={() => { update(items.map((x, j) => (j === i ? { ...x, resold: !x.resold } : x))); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">
+                      {it.resold ? c.keep : c.markResold}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => { update(items.filter((_, j) => j !== i)); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-[#8E3D52] hover:bg-ink/[0.04]">
+                    {c.remove(n)}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+          const chips = (
+            <>
+              {it.tag === "DPP" && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#5F7A5C] border border-[#5F7A5C]/40 rounded-full px-1.5 py-[1px] bg-paper/90">{c.passport}</span>}
+              {it.resold && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#8E3D52] border border-[#8E3D52]/35 rounded-full px-1.5 py-[1px] bg-paper/90">{c.resold}</span>}
+            </>
+          );
+          return view === "grid" ? (
+            <li key={i} className="relative">
+              <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(i); }} aria-label={c.open(n)} className="group w-full text-left">
+                <PieceImage it={it} i={i} className="w-full aspect-[3/4] rounded-[18px] transition-transform duration-500 group-hover:scale-[1.015]" />
+                <span className="block mt-3 font-display italic text-[18px] md:text-[20px] leading-tight text-ink">{n}</span>
+                {it.brand && <span className="block font-sans text-[9.5px] md:text-[10.5px] uppercase tracking-[0.2em] text-clay mt-1">{it.brand}</span>}
+                {memory && <span className="block font-display italic text-[14px] md:text-[15px] text-ink/70 mt-1.5 truncate">{memory}</span>}
+                <span className="block font-sans text-[11px] md:text-[12px] text-clay mt-1.5">{c.worn(wears)}</span>
+              </button>
+              <span className="absolute left-2.5 top-2.5 flex gap-1.5 pointer-events-none">{chips}</span>
+              <div className="absolute right-2 top-2">{menuButton}</div>
+            </li>
+          ) : (
             <li key={i} className="relative border-b border-line">
-              <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(i); }} aria-label={c.open(n)} className="w-full flex items-center gap-3.5 py-3.5 pr-8 text-left">
-                {it.photo ? (
-                  <img src={it.photo} alt="" className="w-14 h-14 rounded-[14px] object-cover shrink-0" />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="w-14 h-14 rounded-[14px] shrink-0 flex items-center justify-center font-display italic text-[24px] text-white/90"
-                    style={{ background: `linear-gradient(145deg, ${TONES[i % TONES.length]}, ${TONES[i % TONES.length]}cc)` }}
-                  >
-                    {n.charAt(0)}
-                  </span>
-                )}
+              <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(i); }} aria-label={c.open(n)} className="w-full flex items-center gap-4 py-3.5 pr-10 text-left">
+                <PieceImage it={it} i={i} className="w-16 h-[84px] rounded-[14px] shrink-0" />
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display italic text-[18px] leading-tight text-ink">{n}</span>
-                    {it.tag === "DPP" && <span className="font-sans text-[8.5px] uppercase tracking-[0.16em] text-[#5F7A5C] border border-[#5F7A5C]/40 rounded-full px-1.5 py-[1px]">{c.passport}</span>}
-                    {it.resold && <span className="font-sans text-[8.5px] uppercase tracking-[0.16em] text-[#8E3D52] border border-[#8E3D52]/35 rounded-full px-1.5 py-[1px]">{c.resold}</span>}
+                    <span className="font-display italic text-[18px] md:text-[20px] leading-tight text-ink">{n}</span>
+                    {chips}
                   </span>
-                  {it.brand && <span className="block font-sans text-[9.5px] uppercase tracking-[0.2em] text-clay mt-0.5">{it.brand}</span>}
-                  <span className="block font-sans text-[11.5px] text-clay mt-1 truncate">{noteOf(it)}</span>
-                  {/* Wear line: how much this piece is lived in, next to the most-worn. */}
+                  {it.brand && <span className="block font-sans text-[9.5px] md:text-[10.5px] uppercase tracking-[0.2em] text-clay mt-0.5">{it.brand}</span>}
+                  {memory && <span className="block font-display italic text-[14px] md:text-[15px] text-ink/70 mt-1 truncate">{memory}</span>}
                   <span className="mt-2 flex items-center gap-2">
                     <span className="h-[2px] flex-1 max-w-[140px] bg-line rounded-full overflow-hidden">
                       <span className="block h-full rounded-full bg-ink/70" style={{ width: `${Math.max(6, (wears / maxWear) * 100)}%` }} />
                     </span>
-                    <span className="font-sans text-[10px] text-clay">{c.worn(wears)}</span>
+                    <span className="font-sans text-[10px] md:text-[11px] text-clay">{c.worn(wears)}</span>
                   </span>
                 </span>
               </button>
-              <div className="absolute right-0 top-3.5 flex flex-col items-end gap-2">
-                <button type="button" onClick={(e) => { e.stopPropagation(); update(items.filter((_, j) => j !== i)); }} aria-label={c.remove(n)} className="w-7 h-7 -mr-1.5 flex items-center justify-center text-clay hover:text-[#8E3D52]">
-                  <X size={13} strokeWidth={1.75} />
-                </button>
-              </div>
-              {!it.resold && it.tag !== "DPP" && (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); update(items.map((x, j) => (j === i ? { ...x, resold: true } : x))); }}
-                  className="absolute right-0 bottom-3.5 font-sans text-[9.5px] uppercase tracking-[0.14em] text-clay hover:text-[#8E3D52]"
-                >
-                  {c.markResold}
-                </button>
-              )}
+              <div className="absolute right-0 top-3">{menuButton}</div>
             </li>
           );
         })}
       </ul>
+
+      {/* Given a next life: the pieces that went on, with a soft stamp. */}
+      {items.some((it) => it.resold) && (
+        <section aria-labelledby="next-life-title" className="mt-8">
+          <p id="next-life-title" className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-clay">{c.nextLifeTitle}</p>
+          <ul className="mt-3 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {items.map((it, i) => it.resold && (
+              <li key={i} className="shrink-0 w-[112px] md:w-[132px]">
+                <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(i); }} aria-label={c.open(nameOf(it))} className="w-full text-left">
+                  <PieceImage it={it} i={i} stamp={c.resold} className="w-full aspect-[3/4] rounded-[14px] grayscale-[35%]" />
+                  <span className="block mt-2 font-display italic text-[14px] md:text-[15px] leading-tight text-ink/80 truncate">{nameOf(it)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Add: snap a piece with AI, or write a memory. */}
       {mode === "none" ? (

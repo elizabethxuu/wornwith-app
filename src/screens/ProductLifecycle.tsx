@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
-import { Eyebrow, ExpandableCard } from "../components/UI";
+import { useEffect, useRef, useState } from "react";
+import { Eyebrow } from "../components/UI";
+import { loadable } from "../lib/loadable";
 import { useLanguage } from "../lib/i18n";
-import { STOP_ACCENTS } from "../lib/mapFocus";
 import { collectStamp } from "../lib/stamps";
 import { JOURNEY } from "../lib/passportRecord";
 import { Sprout, Scissors } from "lucide-react";
 import ThreadSpoolIcon from "../components/ThreadSpoolIcon";
 import TrenchCoatIcon from "../components/TrenchCoatIcon";
 
+
+// The route sketch beside the timeline, loaded with the chapter.
+const JourneyRoute = loadable(() => import("../components/JourneyRoute").then((m) => m.default), { loading: <div className="aspect-[4/3] rounded-[26px] bg-ink/[0.03]" /> });
+
+const MAUVE = "#8E6B72";
+const SINCE = { en: "since", fr: "depuis le", pt: "desde" } as const;
 
 /* 5: PRODUCT LIFECYCLE */
 export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapter?: () => void; onOpenMapStop?: (stop: number) => void } = {}) {
@@ -72,90 +78,111 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
     },
   ];
 
-  const activeDetail = stopDetails[selected];
   // Each leg's distance comes from the passport record, so the timeline
   // always adds up to the headline total.
   const numLocale = lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-US";
   const legs = JOURNEY.legsKm.map((km, i) => `≈ ${km.toLocaleString(numLocale)} km${i === 0 ? ` · ${t("by_sea")}` : ""}`);
   const blurbs = [t("stop_blurb_nz"), t("stop_blurb_italy"), t("stop_blurb_portugal"), t("stop_blurb_paris")];
 
-  // One continuous, unhurried reveal: heading, distance, places, then the
-  // timeline line draws down and each stop settles in after it.
+  // One continuous, unhurried reveal: heading, then the timeline line
+  // draws down and each stop settles in after it.
   const at = (ms: number) => ({ animationDelay: `${ms}ms` });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const since = SINCE[(lang as keyof typeof SINCE)] ?? SINCE.en;
+  const last = stops.length - 1;
 
   return (
-    <div className="h-full px-6 pt-8 pb-10">
+    <div ref={rootRef} className="h-full px-6 pt-8 pb-10 md:pt-12 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14 md:items-start">
+      <div>
       <div className="reveal-soft" style={at(0)}>
         <Eyebrow>{t("lifecycle_eyebrow")}</Eyebrow>
       </div>
-      <h2 className="reveal-soft font-display italic text-[28px] leading-tight text-ink mt-3" style={at(120)}>{t("where_from")}</h2>
-      <p className="reveal-soft font-sans text-[12px] text-clay mt-2 mb-7" style={at(240)}>{t("km_traveled")}</p>
-      <div className="flex gap-2 flex-wrap mb-9">
-        {[
-          // White chips ringed in each country's pin color from the map;
-          // tapping one opens the map on that pin.
-          { key: "place_nz" as const },
-          { key: "place_italy" as const },
-          { key: "place_portugal" as const },
-          { key: "place_france" as const },
-        ].map((bubble, i) => (
-          <button
-            key={bubble.key}
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onOpenMapStop?.(i); }}
-            aria-label={`${t(bubble.key)}, ${t("show_on_map")}`}
-            style={{ ...at(380 + i * 110), ["--pin" as string]: STOP_ACCENTS[i] }}
-            className="reveal-soft country-chip text-[10px] uppercase tracking-[0.18em] font-sans font-semibold px-3 py-1.5 rounded-full"
-          >
-            {t(bubble.key)}
-          </button>
-        ))}
-      </div>
-      <div className="relative">
-        <div className="absolute left-[18px] top-4 bottom-4 w-px bg-line line-draw" style={at(820)} />
-        <div className="space-y-1">
-          {stops.map((s, i) => (
-            <div key={s.title}>
-            <button
-              onClick={() => setSelected(i)}
-              style={at(900 + i * 220)}
-              className="reveal-soft relative flex items-center gap-4 w-full text-left"
-            >
-              <span
-                className="relative w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all duration-500"
-                style={{
-                  color: selected === i ? "#FFFFFF" : `color-mix(in srgb, ${STOP_ACCENTS[i]} 65%, rgb(var(--c-clay)))`,
-                  background: selected === i ? STOP_ACCENTS[i] : `linear-gradient(color-mix(in srgb, ${STOP_ACCENTS[i]} 6%, transparent), color-mix(in srgb, ${STOP_ACCENTS[i]} 6%, transparent)), rgb(var(--c-paper))`,
-                  boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${STOP_ACCENTS[i]} ${selected === i ? 100 : 50}%, transparent)${selected === i ? `, 0 0 0 4px color-mix(in srgb, ${STOP_ACCENTS[i]} 14%, transparent)` : ""}`,
-                }}
-              >
-                {s.icon}
-              </span>
-              <div>
-                <p className={`font-sans text-[14px] text-ink ${selected === i ? "font-semibold" : "font-medium"}`}>{s.title}</p>
-                <p className="text-[12px] text-clay font-sans mt-0.5">{s.place}</p>
-              </div>
-            </button>
-            {i < stops.length - 1 && (
-              <p className="reveal-soft pl-[52px] py-3 font-display italic text-[13px] text-clay" style={at(1000 + i * 220)}>{legs[i]}</p>
-            )}
-            </div>
-          ))}
-        </div>
+      <h2 className="reveal-soft font-display italic text-[28px] md:text-[2.6rem] leading-tight text-ink mt-3" style={at(120)}>{t("where_from")}</h2>
+      <p className="reveal-soft font-sans text-[13px] md:text-[16px] text-clay mt-2 mb-7 md:mb-10" style={at(240)}>{t("km_traveled")}</p>
+
+      {/* On phones the route sits under the heading; on desktop it is the right column. */}
+      <div className="md:hidden mb-9 reveal-soft" style={at(320)}>
+        <JourneyRoute onOpenMapStop={onOpenMapStop} watch={rootRef} />
       </div>
 
-      {/* The selected stop, told in brief: place, title, one line of story
-          and its key fact, with the rest one tap away. */}
-        <div key={selected} className="fade-up mt-10 rounded-card border border-line p-5" style={{ backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${STOP_ACCENTS[selected]} 7%, transparent), transparent 60%)` }}>
-          <p className="font-sans text-[10px] uppercase tracking-[0.2em]" style={{ color: `color-mix(in srgb, ${STOP_ACCENTS[selected]} 75%, rgb(var(--c-ink)))` }}>{stops[selected].place}</p>
-          <h3 className="font-display italic text-[22px] leading-snug text-ink mt-1.5">{activeDetail.cardTitle}</h3>
-          <p className="font-sans text-[13px] leading-relaxed text-clay mt-2">{blurbs[selected]}</p>
-          <div className="mt-4 pt-3 border-t border-line flex items-baseline justify-between gap-3">
-            <span className="font-sans text-[11px] text-clay">{activeDetail.rows[0][0]}</span>
-            <span className="font-sans text-[12px] text-ink text-right">{activeDetail.rows[0][1]}</span>
-          </div>
-          <ExpandableCard title={t("more_details")} rows={activeDetail.rows.slice(1)} learnMoreHref={activeDetail.learnMoreHref} learnMoreLabel={activeDetail.learnMoreLabel} onLearnMoreClick={activeDetail.onLearnMoreClick} />
-        </div>
+      <div className="relative">
+        <div className="absolute left-[19px] top-5 bottom-5 w-px bg-ink/15 line-draw" style={at(820)} />
+        <ol>
+          {stops.map((s, i) => {
+            const isLast = i === last;
+            const on = selected === i;
+            const d = stopDetails[i];
+            return (
+              <li key={s.title}>
+                <button
+                  onClick={() => setSelected(i)}
+                  aria-expanded={on}
+                  style={at(900 + i * 220)}
+                  className="reveal-soft relative flex items-center gap-4 w-full text-left py-1.5 group"
+                >
+                  <span
+                    className="relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-all duration-500"
+                    style={
+                      isLast
+                        ? { color: "#fff", background: MAUVE, boxShadow: on ? `0 0 0 5px ${MAUVE}26` : "none" }
+                        : on
+                          ? { color: "rgb(var(--c-paper))", background: "rgb(var(--c-ink))" }
+                          : { color: "rgb(var(--c-ink) / 0.7)", background: "rgb(var(--c-paper))", boxShadow: "inset 0 0 0 1px rgb(var(--c-ink) / 0.22)" }
+                    }
+                  >
+                    {s.icon}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`block font-sans text-[15px] md:text-[17px] text-ink ${on ? "font-semibold" : "font-medium"} group-hover:underline underline-offset-4 decoration-line`}>
+                      {s.title}{isLast && <span className="font-normal text-clay"> · {s.place}</span>}
+                    </span>
+                    <span className="block text-[13px] md:text-[14px] text-clay font-sans mt-0.5">
+                      {isLast ? `${t("chapter_status_value")} ${since} ${t("owned_since_date")}` : s.place}
+                    </span>
+                  </span>
+                </button>
+
+                {/* The chosen stop opens in place: one line of story and its facts. */}
+                {on && (
+                  <div className="fade-up ml-[56px] mt-2 mb-3 max-w-[30rem]">
+                    <p className="font-sans text-[13px] md:text-[15px] leading-relaxed text-ink/80">{blurbs[i]}</p>
+                    <dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-5 gap-y-1.5 font-sans text-[12px] md:text-[14px]">
+                      {d.rows.filter(([k]) => !isLast || k !== t("chapter_status_label")).map(([k, v]) => (
+                        <div key={k} className="contents">
+                          <dt className="text-clay">{k}</dt>
+                          <dd className="text-ink text-right">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {d.learnMoreHref && (
+                      <a href={d.learnMoreHref} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-block mt-3 font-sans text-[11px] md:text-[12px] uppercase tracking-[0.16em] text-ink underline underline-offset-4 decoration-line">{d.learnMoreLabel} ↗</a>
+                    )}
+                    {d.onLearnMoreClick && (
+                      <button type="button" onClick={(e) => { e.stopPropagation(); d.onLearnMoreClick?.(); }} className="inline-block mt-3 font-sans text-[11px] md:text-[12px] uppercase tracking-[0.16em] text-ink underline underline-offset-4 decoration-line">{d.learnMoreLabel} →</button>
+                    )}
+                  </div>
+                )}
+
+                {/* The leg to the next stop, written on the thread. */}
+                {i < last && (
+                  <p className="reveal-soft relative py-2.5" style={at(1000 + i * 220)}>
+                    <span className="relative ml-[7px] inline-block bg-paper py-0.5 pr-2 font-display italic text-[15px] md:text-[17px] text-ink/70">
+                      <span aria-hidden="true" className="inline-block w-[25px] h-px align-middle mr-2 bg-ink/25" />
+                      {legs[i].replace("≈ ", "")}
+                    </span>
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      </div>
+
+      {/* Desktop: the route, kept in view while the timeline scrolls. */}
+      <div className="hidden md:block md:sticky md:top-6">
+        <JourneyRoute onOpenMapStop={onOpenMapStop} watch={rootRef} />
+      </div>
     </div>
   );
 }
