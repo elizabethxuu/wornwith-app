@@ -99,6 +99,9 @@ export function ProductLifecycle({ onViewChapter, onOpenMapStop }: { onViewChapt
 
       {/* The chosen stop, told plainly beneath the swatches. */}
       <section key={selected} aria-live="polite" className="fade-up mx-auto max-w-[34rem] text-center">
+        <span aria-hidden="true" className="mx-auto mb-4 w-12 h-12 rounded-full bg-paper flex items-center justify-center text-ink/70 [&_svg]:scale-110 shadow-[inset_0_0_0_1px_rgb(var(--c-line)),0_6px_18px_-12px_rgba(43,38,34,0.45)]">
+          {stops[selected].icon}
+        </span>
         <p className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-clay">{stops[selected].place}</p>
         <h3 className="mt-2 font-display italic text-[26px] md:text-[32px] leading-tight text-ink">
           {stops[selected].title}
