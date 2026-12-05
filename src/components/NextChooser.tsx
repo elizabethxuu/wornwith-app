@@ -40,7 +40,7 @@ export default function NextChooser({ options, onLocation, note }: { options: Ne
   };
 
   return (
-    <section aria-labelledby="next-ask" className="relative overflow-hidden rounded-[22px] min-h-[560px] md:min-h-[520px] flex items-end md:items-center md:justify-end p-3 md:p-10 bg-[#2B2622]">
+    <section aria-labelledby="next-ask" className="relative overflow-hidden rounded-[22px] min-h-[560px] md:min-h-[520px] flex items-end md:items-center md:justify-start p-3 md:p-10 bg-[#2B2622]">
       {IMAGES.map((src, i) => (
         <img
           key={src}
@@ -48,10 +48,10 @@ export default function NextChooser({ options, onLocation, note }: { options: Ne
           alt=""
           loading="lazy"
           decoding="async"
-          className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-[1200ms] ease-out ${i === sel ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]"}`}
+          className={`absolute inset-0 w-full h-full object-cover object-[72%_50%] md:object-center transition-[opacity,transform] duration-[1200ms] ease-out ${i === sel ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]"}`}
         />
       ))}
-      <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.55),rgba(20,16,14,0.05)_60%)] md:bg-[linear-gradient(to_left,rgba(20,16,14,0.45),rgba(20,16,14,0)_65%)]" />
+      <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.55),rgba(20,16,14,0.05)_60%)] md:bg-[linear-gradient(to_right,rgba(20,16,14,0.45),rgba(20,16,14,0)_65%)]" />
 
       <div className="relative w-full md:w-[440px] rounded-[16px] px-5 py-7 md:px-9 md:py-10 text-center text-white backdrop-blur-md" style={{ background: "rgba(74,64,56,0.62)" }}>
         <p className="font-sans text-[13px] tracking-[0.08em] opacity-90">{sel + 1}/{options.length}</p>
