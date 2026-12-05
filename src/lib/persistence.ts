@@ -132,6 +132,7 @@ export type WardrobeItem = {
   brand?: string;
   loggedAt?: string; // ISO date (yyyy-mm-dd), used for the calendar filter
   resold?: boolean;
+  pinned?: boolean;
   photo?: string; // compressed base64 data URL
   occasion?: string;
   season?: string;
