@@ -669,3 +669,8 @@ body {
 /* The Paris boutique settles slowly, like the chapter portraits. */
 .paris-drift { animation: chapterDrift 14s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .paris-drift { animation: none; } }
+
+/* Care: the feature photograph settles slowly as each ritual turns. */
+@keyframes careZoom { from { transform: scale(1.06); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+.care-zoom { animation: careZoom 1.4s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .care-zoom { animation: none; } }
