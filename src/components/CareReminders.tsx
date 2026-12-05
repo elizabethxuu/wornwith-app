@@ -34,8 +34,7 @@ export function CareReminders() {
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOf(next.at) - startOf(now)) / 86400000);
   const when = days === 0 ? c.today : days === 1 ? c.tomorrow : c.inDays(days);
-  const NextIcon = ICON[next.r.key];
-
+  
   // Opened from the menu's bell: bring the card into view and give it a
   // brief glow.
   const cardRef = useRef<HTMLElement>(null);
@@ -60,52 +59,40 @@ export function CareReminders() {
       ref={cardRef}
       id="care-reminders"
       aria-labelledby="care-reminders-title"
-      className="glass-card rounded-[26px] p-5 md:p-7 mb-6 transition-shadow duration-700"
-      style={{ transform: "none", ...(glow ? { boxShadow: "0 0 0 2px rgba(142,61,82,0.35)" } : {}) }}
+      className="mt-10 mb-6 rounded-[4px] transition-shadow duration-700"
+      style={glow ? { boxShadow: "0 0 0 2px rgba(142,61,82,0.35)" } : undefined}
     >
-      <p id="care-reminders-title" className="font-sans text-[11px] md:text-[12px] uppercase tracking-[0.18em] text-clay">{t("rem_title")}</p>
+      <p id="care-reminders-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay">{t("rem_title")}</p>
 
-      {/* The next one, with its date like a calendar tile. */}
-      <div className="mt-3 flex items-center gap-4">
-        <div className="shrink-0 w-[64px] md:w-[76px] rounded-2xl overflow-hidden text-center bg-paper shadow-[0_0_0_1px_rgba(43,38,34,0.08),0_8px_20px_-14px_rgba(43,38,34,0.5)]">
-          <p className="bg-[#8E3D52] text-white font-sans text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.08em] py-1">
-            {next.at.toLocaleDateString(loc, { month: "short" }).replace(".", "")}
-          </p>
-          <p className="font-display text-[30px] md:text-[36px] leading-[1.15] text-ink tabular-nums">{next.at.getDate()}</p>
-        </div>
-        <div className="min-w-0">
-          <p className="font-sans text-[11px] md:text-[12px] uppercase tracking-[0.14em]" style={{ color: "#8E3D52" }}>{c.next} · {when}</p>
-          <p className="font-display italic text-[22px] md:text-[28px] leading-tight text-ink mt-0.5 flex items-center gap-2">
-            <NextIcon size={18} strokeWidth={1.4} className="shrink-0 text-clay" aria-hidden="true" />
-            {t(`rem_${next.r.key}_title` as TranslationKey)}
-          </p>
-          <p className="font-sans text-[12px] md:text-[14px] text-clay leading-snug mt-1">{t(`rem_${next.r.key}_body` as TranslationKey)}</p>
-        </div>
-      </div>
+      {/* The next one, in a single line. */}
+      <p className="mt-4 font-sans text-[12px] uppercase tracking-[0.2em] text-ink">
+        {c.next} · {when} · {next.at.toLocaleDateString(loc, { day: "numeric", month: "long" })}
+      </p>
+      <p className="mt-1.5 font-display text-[26px] md:text-[32px] leading-tight text-ink">{t(`rem_${next.r.key}_title` as TranslationKey)}</p>
+      <p className="mt-1 font-sans text-[14px] md:text-[15px] text-clay leading-snug max-w-[34rem]">{t(`rem_${next.r.key}_body` as TranslationKey)}</p>
 
-      {/* All four, as tiles. */}
-      <ul className="mt-5 grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      {/* All four, as the same quiet tiles as the atelier. */}
+      <ul className="mt-6 grid grid-cols-4 gap-2 md:gap-3">
         {CARE_REMINDERS.map((r) => {
           const Icon = ICON[r.key];
           const isNext = r.id === next.r.id;
           return (
-            <li
-              key={r.id}
-              className={`rounded-2xl px-3.5 py-3 md:py-3.5 ${isNext ? "bg-[#8E3D52]/[0.07]" : "bg-ink/[0.04]"}`}
-              style={isNext ? { boxShadow: "inset 0 0 0 1px rgba(142,61,82,0.22)" } : undefined}
-            >
-              <Icon size={17} strokeWidth={1.4} className={isNext ? "text-[#8E3D52]" : "text-clay"} aria-hidden="true" />
-              <p className="font-sans text-[13px] md:text-[14px] font-medium text-ink mt-2 leading-snug">{t(`rem_${r.key}_title` as TranslationKey)}</p>
-              <p className="font-sans text-[12px] md:text-[13px] text-clay mt-0.5">{t(`rem_${r.key}_when` as TranslationKey)}</p>
+            <li key={r.id} className="flex flex-col items-center text-center gap-2">
+              <span className={`w-12 h-12 md:w-14 md:h-14 rounded-[14px] flex items-center justify-center ${isNext ? "bg-ink text-paper" : "bg-paper text-ink shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_6px_-3px_rgba(43,38,34,0.18)]"}`}>
+                <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
+              </span>
+              <span className="font-sans text-[12px] md:text-[14px] leading-tight text-ink">{t(`rem_${r.key}_title` as TranslationKey)}</span>
+              <span className="-mt-1 font-sans text-[12px] md:text-[13px] leading-tight text-clay">{t(`rem_${r.key}_when` as TranslationKey)}</span>
             </li>
           );
         })}
       </ul>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
+          type="button"
           onClick={() => { downloadCareCalendar(text); setNote("rem_calendar_note"); }}
-          className="btn-primary"
+          className="inline-flex items-center gap-2 whitespace-nowrap bg-ink text-paper font-sans text-[12px] uppercase tracking-[0.2em] px-6 py-3.5 transition-opacity hover:opacity-85"
         >
           <CalendarPlus size={14} strokeWidth={1.6} />
           {t("rem_add_calendar")}
