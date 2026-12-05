@@ -19,7 +19,6 @@ const COPY = {
     count: (n: number) => `${n} of 4 stops verified`,
     none: "Chain of custody · not yet on Base",
     offline: "Couldn't reach Base just now",
-    sub: "Each stop is recorded on Base, linked to the one before",
     hint: "Tap a stop to see its record",
     recorded: "Recorded",
     linksTo: "Links to",
@@ -38,7 +37,6 @@ const COPY = {
     count: (n: number) => `${n} étapes sur 4 vérifiées`,
     none: "Chaîne de traçabilité · pas encore sur Base",
     offline: "Base injoignable pour le moment",
-    sub: "Chaque étape est enregistrée sur Base, reliée à la précédente",
     hint: "Touchez une étape pour voir son dossier",
     recorded: "Enregistré",
     linksTo: "Relié à",
@@ -57,7 +55,6 @@ const COPY = {
     count: (n: number) => `${n} de 4 etapas verificadas`,
     none: "Cadeia de custódia · ainda não está na Base",
     offline: "Não foi possível acessar a Base agora",
-    sub: "Cada etapa é registrada na Base, ligada à anterior",
     hint: "Toque numa etapa para ver o registro",
     recorded: "Registrado",
     linksTo: "Ligado a",
@@ -112,7 +109,6 @@ export default function CustodyChain() {
         </span>
         <div className="min-w-0">
           <p role="status" className="font-display italic text-[20px] md:text-[26px] leading-tight text-ink">{headline}</p>
-          {linked > 0 && <p className="font-sans text-[12px] md:text-[14px] text-clay mt-0.5">{c.sub}</p>}
         </div>
       </div>
 
