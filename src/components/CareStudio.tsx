@@ -8,7 +8,6 @@ import { useLanguage } from "../lib/i18n";
 // the chapter, so its copy lives here.
 
 type Lang = "en" | "fr" | "pt";
-const PHOTOS = ["wash", "steam", "brush", "hang", "store", "mend"].map((n) => `/images/care/${n}.webp`);
 const ICONS = [Droplets, Wind, Brush, Shirt, Package, Scissors];
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -114,13 +113,6 @@ const COPY = {
   },
 } as const;
 
-const TILES = [
-  { img: "/images/care/brush.webp", ritual: 2 },
-  { img: "/images/next/repair.webp", ritual: 5 },
-  { img: "/images/wardrobe/mood-sm.webp", ritual: 1 },
-  { img: "/images/next/resell.webp", ritual: 4 },
-];
-
 const WEAR = [
   { n: "5", base: "#5E2232", glow: "rgba(214,140,150,0.5)" },
   { n: "30", base: "#4A3A33", glow: "rgba(201,169,110,0.45)" },
@@ -135,10 +127,9 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
   const [wear, setWear] = useState(-1);
   const card = useRef<HTMLElement>(null);
   const n = c.rituals.length;
-  const pick = (i: number, scroll = false) => {
+  const pick = (i: number) => {
     setAt((i + n) % n);
     setMore(false);
-    if (scroll) card.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   const r = c.rituals[at];
 
@@ -160,30 +151,24 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         })}
       </div>
 
-      {/* The feature: an editorial spread that turns with the index. */}
-      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-8">
-        <div key={at} className="grid md:grid-cols-[1fr_1fr] gap-6 md:gap-12 items-center">
-          <div className="relative overflow-hidden rounded-[4px] aspect-[4/5] bg-ink/[0.06]">
-            <img src={PHOTOS[at]} alt="" className="absolute inset-0 w-full h-full object-cover care-zoom" />
-            <span className="absolute left-4 top-4 rounded-full bg-black/30 backdrop-blur-sm px-3 py-1 font-sans text-[11px] uppercase tracking-[0.3em] text-white">N° {num(at)} / {num(n - 1)}</span>
-          </div>
-          <div className="fade-up">
-            <p className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay">{c.tools[at]} · {r.mood}</p>
-            <h3 className="mt-4 font-display text-[40px] md:text-[58px] leading-[0.98] tracking-[-0.01em] text-ink">{r.title}</h3>
-            <p className="mt-5 font-sans text-[15px] md:text-[16px] leading-relaxed text-ink/75 max-w-[26rem]">{r.line}</p>
-            {more && <p className="fade-up mt-3 font-display italic text-[18px] md:text-[20px] leading-snug text-ink max-w-[26rem]">{c.moreLine[at]}</p>}
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="whitespace-nowrap bg-ink text-paper font-sans text-[12px] uppercase tracking-[0.2em] px-6 py-3.5 transition-opacity hover:opacity-85">
-                {c.check}
-              </button>
-              <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="whitespace-nowrap font-sans text-[12px] uppercase tracking-[0.2em] text-ink border-b border-ink pb-0.5 hover:opacity-70">
-                {more ? c.less : c.more}
-              </button>
-            </div>
+      {/* The feature: words only, turning with the tiles. */}
+      <section ref={card} aria-roledescription="carousel" aria-label={c.tools.join(", ")} className="mt-8 text-center">
+        <div key={at} className="fade-up mx-auto max-w-[36rem]">
+          <p className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay">N° {num(at)} · {r.mood}</p>
+          <h3 className="mt-3 font-display text-[36px] md:text-[48px] leading-[1.02] text-ink">{r.title}</h3>
+          <p className="mt-4 font-sans text-[15px] md:text-[16px] leading-relaxed text-ink/75">{r.line}</p>
+          {more && <p className="fade-up mt-3 font-display italic text-[18px] md:text-[20px] leading-snug text-ink">{c.moreLine[at]}</p>}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+            <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="whitespace-nowrap bg-ink text-paper font-sans text-[12px] uppercase tracking-[0.2em] px-6 py-3.5 transition-opacity hover:opacity-85">
+              {c.check}
+            </button>
+            <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="whitespace-nowrap font-sans text-[12px] uppercase tracking-[0.2em] text-ink border-b border-ink pb-0.5 hover:opacity-70">
+              {more ? c.less : c.more}
+            </button>
           </div>
         </div>
       </section>
-      <div className="mt-6 flex justify-center md:justify-start">
+      <div className="mt-6 flex justify-center">
         <div className="inline-flex items-center gap-1 rounded-full bg-paper px-1.5 py-1 shadow-[0_0_0_1px_rgb(var(--c-line)),0_2px_8px_-4px_rgba(43,38,34,0.2)]">
           <button type="button" onClick={() => pick(at - 1)} aria-label={c.prev} className="w-8 h-8 flex items-center justify-center text-clay hover:text-ink"><ChevronLeft size={16} strokeWidth={1.8} /></button>
           {c.rituals.map((_, i) => (
@@ -227,20 +212,6 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         </ul>
         <p className="mt-6 font-display italic text-[18px] md:text-[20px] text-ink">{c.wearIntro}</p>
         <p className="mt-1 font-sans text-[12px] text-clay">{c.wearNote}</p>
-      </section>
-
-      {/* Picked for you: four pictured stories. */}
-      <section aria-labelledby="picked-title" className="mt-12">
-        <h3 id="picked-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-ink mb-4">{c.picked} <span aria-hidden="true" className="text-clay">›</span></h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-2.5 md:gap-3">
-          {TILES.map((tile, i) => (
-            <button key={tile.img} type="button" onClick={() => pick(tile.ritual, true)} className={`group relative overflow-hidden rounded-[4px] bg-ink/[0.06] text-left ${i === 0 ? "col-span-2 row-span-2 aspect-[4/5] md:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1]" : "aspect-square"}`}>
-              <img src={tile.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
-              <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.6),rgba(20,16,14,0)_55%)]" />
-              <span className="absolute left-4 right-4 bottom-4 font-sans text-[12px] md:text-[13px] font-medium uppercase tracking-[0.2em] leading-tight text-white">{c.tiles[i]}</span>
-            </button>
-          ))}
-        </div>
       </section>
 
       <p className="mt-12 font-display italic text-[20px] md:text-[24px] leading-snug text-ink text-center max-w-[30rem] mx-auto">{c.philosophy}</p>
