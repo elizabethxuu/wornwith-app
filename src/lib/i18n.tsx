@@ -97,8 +97,8 @@ export const dict = {
     pt: "Partilhar este passaporte",
   },
   hero_what: {
-    en: "A Digital Product Passport for clothes: what it's made of, where it's been, and how to keep it going.",
-    fr: "Un passeport numérique pour les vêtements : de quoi ils sont faits, d'où ils viennent et comment les faire durer.",
+    en: "A Digital Product Passport for clothes: what it’s made of, where it’s been, and how to keep it going.",
+    fr: "Un passeport numérique pour les vêtements : de quoi ils sont faits, d’où ils viennent et comment les faire durer.",
     pt: "Um passaporte digital para roupas: de que são feitas, por onde passaram e como mantê-las por muito tempo.",
   },
   hero_caption: {

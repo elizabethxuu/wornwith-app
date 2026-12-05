@@ -171,7 +171,7 @@ const COPY = {
 
 
 export default function DiscoverWorld() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const c = COPY[lang];
   const [open, setOpen] = useState<number | null>(null);
   const [tab, setTab] = useState(0);
@@ -204,6 +204,7 @@ export default function DiscoverWorld() {
   return (
     <section aria-labelledby="world-title" className="bg-paper pt-14 md:pt-20 pb-6">
       <h2 id="world-title" className="px-6 text-center font-display italic text-[clamp(1.9rem,6vw,3.2rem)] leading-tight text-ink">{c.title}</h2>
+      <p className="px-6 mt-3 mx-auto max-w-[30rem] text-center font-display italic text-[17px] md:text-[20px] leading-snug text-ink/80 text-balance">{t("hero_what")}</p>
       <p className="px-6 mt-3 mx-auto max-w-[34rem] text-center font-sans text-[14px] leading-relaxed text-clay text-balance">{c.sub}</p>
 
       {/* The wool, wide, with its label in a white box like a shop window card. */}

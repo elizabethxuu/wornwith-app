@@ -250,7 +250,6 @@ export function ProductOverview({
           <p className="font-display italic text-[clamp(1.05rem,3dvh,1.5rem)] leading-tight text-ink text-balance">
             {t("product_name_l1")} {t("product_name_l2")}
           </p>
-          <p className="mt-1 mx-auto max-w-[22rem] font-sans text-[12px] md:text-[13px] leading-snug text-ink/75 text-balance">{t("hero_what")}</p>
           <button
             onClick={() => setShowVerificationInfo(true)}
             className="mt-1.5 font-sans text-[9px] font-medium uppercase tracking-[0.2em] text-clay"
