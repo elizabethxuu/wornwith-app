@@ -13,7 +13,7 @@ import { loadable } from "../lib/loadable";
 // "Discover the world" section after the opening photo, downloaded when shown.
 const DiscoverWorld = loadable(() => import("../components/DiscoverWorld").then((m) => m.default), { loading: <div className="h-[60vh] bg-paper" /> });
 // The standards behind the coat, drawn as quiet badges (loaded with the page's lower half).
-const Standards = loadable(() => import("../components/Standards").then((m) => m.default), { loading: <div className="h-[520px]" /> });
+const Standards = loadable(() => import("../components/Standards").then((m) => m.default), { loading: <div className="h-[260px]" /> });
 const PassportDataSheet = loadable(() => import("../components/PassportDataSheet").then((m) => m.default));
 
 

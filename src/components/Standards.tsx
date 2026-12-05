@@ -54,7 +54,7 @@ const txt = { fill: "rgb(var(--c-ink) / 0.6)", fontFamily: "Inter, system-ui, sa
 
 function SealBadge() {
   return (
-    <svg viewBox="0 0 120 120" className="w-[84px] h-[84px] md:w-[104px] md:h-[104px]" aria-hidden="true">
+    <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <circle cx="60" cy="60" r="56" fill="none" stroke={line} strokeWidth="1.2" />
       <circle cx="60" cy="60" r="50" fill="none" stroke={line} strokeWidth="1.2" />
       <text x="60" y="54" textAnchor="middle" fontSize="17" {...txt}>RWS</text>
@@ -66,7 +66,7 @@ function SealBadge() {
 
 function GlobeBadge() {
   return (
-    <svg viewBox="0 0 120 120" className="w-[84px] h-[84px] md:w-[104px] md:h-[104px]" aria-hidden="true">
+    <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <circle cx="60" cy="60" r="52" fill="none" stroke={line} strokeWidth="1.2" />
       <ellipse cx="60" cy="60" rx="24" ry="52" fill="none" stroke={line} strokeWidth="1.2" />
       <line x1="60" y1="8" x2="60" y2="112" stroke={line} strokeWidth="1.2" />
@@ -81,7 +81,7 @@ function GlobeBadge() {
 
 function PassportBadge() {
   return (
-    <svg viewBox="0 0 120 120" className="w-[84px] h-[84px] md:w-[104px] md:h-[104px]" aria-hidden="true">
+    <svg viewBox="0 0 120 120" className="w-[44px] h-[44px]" aria-hidden="true">
       <rect x="18" y="10" width="84" height="84" fill="none" stroke={line} strokeWidth="1.2" />
       <rect x="24" y="16" width="72" height="72" fill="none" stroke={line} strokeWidth="1.2" />
       <text x="60" y="58" textAnchor="middle" fontSize="22" fontStyle="italic" style={{ fill: "rgb(var(--c-ink) / 0.6)", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>DPP</text>
@@ -99,59 +99,41 @@ export default function Standards() {
     { label: c.grs, art: <GlobeBadge />, href: "https://textileexchange.org/recycled-claim-global-recycled-standard/" },
     { label: c.dpp, art: <PassportBadge />, page: "dpp-pilot" },
   ];
-  const half = Math.ceil(c.claims.length / 2);
-  const cols = [c.claims.slice(0, half), c.claims.slice(half)];
+
+  const item = "flex flex-col md:flex-row items-center gap-2 md:gap-2.5 transition-opacity hover:opacity-70";
+  const label = "font-sans text-[12px] leading-tight text-clay text-center md:text-left max-w-[7.5rem] md:max-w-none";
 
   return (
-    <section aria-labelledby="standards-title" className="bg-paper border-t border-line mt-4">
-      <div className="mx-auto max-w-[1100px] px-6 md:px-10 py-14 md:py-20 grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] gap-10 md:gap-12">
-        <h2 id="standards-title" className="font-display text-[clamp(1.9rem,4.6vw,2.9rem)] leading-[1.08] tracking-[-0.01em]">
+    <section aria-labelledby="standards-title" className="bg-paper mt-4">
+      <div className="mx-auto max-w-[760px] px-6 py-10 md:py-12 text-center">
+        <h2 id="standards-title" className="font-display text-[18px] md:text-[20px] leading-snug">
           <span className="text-ink">{c.h1}</span>{" "}
           <span className="text-clay">{c.h2}</span>
         </h2>
 
-        <div>
-          <ul className="grid grid-cols-3 border-l border-line">
-            {badges.map((b) => (
-              <li key={b.label} className="border-r border-line last:border-r-0 md:last:border-r">
-                {b.href ? (
-                  <a
-                    href={b.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`${b.label}, ${c.opens}`}
-                    className="group flex flex-col items-center justify-center gap-3 py-6 md:py-9 px-2 h-full transition-opacity hover:opacity-70"
-                  >
-                    {b.art}
-                    <span className="font-sans text-[10px] md:text-[11px] leading-snug text-clay text-center">{b.label}</span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("wwc:open-page", { detail: b.page })); }}
-                    className="w-full flex flex-col items-center justify-center gap-3 py-6 md:py-9 px-2 h-full transition-opacity hover:opacity-70"
-                  >
-                    {b.art}
-                    <span className="font-sans text-[10px] md:text-[11px] leading-snug text-clay text-center">{b.label}</span>
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+        <ul className="mt-5 flex justify-center gap-x-5 md:gap-x-8">
+          {badges.map((b) => (
+            <li key={b.label}>
+              {b.href ? (
+                <a href={b.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} aria-label={`${b.label}, ${c.opens}`} className={item}>
+                  {b.art}
+                  <span className={label}>{b.label}</span>
+                </a>
+              ) : (
+                <button type="button" onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("wwc:open-page", { detail: b.page })); }} className={item}>
+                  {b.art}
+                  <span className={label}>{b.label}</span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
 
-          <div className="mt-8 md:mt-10 grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
-            {cols.map((col, i) => (
-              <ul key={i}>
-                {col.map((claim, j) => (
-                  <li key={claim} className={`font-sans text-[14px] md:text-[15px] leading-relaxed text-clay py-4 ${j < col.length - 1 ? "border-b border-line" : i === 0 ? "border-b border-line md:border-b-0" : ""}`}>
-                    {claim}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5">
+          {c.claims.map((claim) => (
+            <li key={claim} className="font-sans text-[12px] leading-relaxed text-clay">{claim}</li>
+          ))}
+        </ul>
       </div>
     </section>
   );
