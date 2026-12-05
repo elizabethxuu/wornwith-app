@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Droplets, Wind, Brush, Shirt, Package, Scissors, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
@@ -9,6 +9,13 @@ import { useLanguage } from "../lib/i18n";
 
 type Lang = "en" | "fr" | "pt";
 const ICONS = [Droplets, Wind, Brush, Shirt, Package, Scissors];
+const TILES = [
+  { img: "/images/care/brush.webp", ritual: 2 },
+  { img: "/images/next/repair.webp", ritual: 5 },
+  { img: "/images/wardrobe/mood-sm.webp", ritual: 1 },
+  { img: "/images/next/resell.webp", ritual: 4 },
+];
+const RITUAL_EVENT = "wwc:care-ritual";
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
@@ -131,6 +138,15 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
     setAt((i + n) % n);
     setMore(false);
   };
+  // A story tile above opens its ritual here.
+  useEffect(() => {
+    const on = (e: Event) => {
+      pick((e as CustomEvent<number>).detail);
+      card.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener(RITUAL_EVENT, on);
+    return () => window.removeEventListener(RITUAL_EVENT, on);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   const r = c.rituals[at];
 
   return (
@@ -158,11 +174,11 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
           <h3 className="mt-3 font-display text-[36px] md:text-[48px] leading-[1.02] text-ink">{r.title}</h3>
           <p className="mt-4 font-sans text-[15px] md:text-[16px] leading-relaxed text-ink/75">{r.line}</p>
           {more && <p className="fade-up mt-3 font-display italic text-[18px] md:text-[20px] leading-snug text-ink">{c.moreLine[at]}</p>}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-            <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="whitespace-nowrap bg-ink text-paper font-sans text-[12px] uppercase tracking-[0.2em] px-6 py-3.5 transition-opacity hover:opacity-85">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" onClick={() => document.getElementById("care-check")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="btn-primary whitespace-nowrap px-6">
               {c.check}
             </button>
-            <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="whitespace-nowrap font-sans text-[12px] uppercase tracking-[0.2em] text-ink border-b border-ink pb-0.5 hover:opacity-70">
+            <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="btn-secondary whitespace-nowrap px-6">
               {more ? c.less : c.more}
             </button>
           </div>
@@ -216,5 +232,26 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
 
       <p className="mt-12 font-display italic text-[20px] md:text-[24px] leading-snug text-ink text-center max-w-[30rem] mx-auto">{c.philosophy}</p>
     </div>
+  );
+}
+
+// Picked for you: four pictured stories, shown before the atelier. Each
+// opens its ritual in the atelier below.
+export function CarePicked() {
+  const { lang } = useLanguage();
+  const c = COPY[lang as Lang] ?? COPY.en;
+  return (
+    <section aria-labelledby="picked-title" className="mt-12">
+      <h3 id="picked-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-ink mb-4">{c.picked} <span aria-hidden="true" className="text-clay">›</span></h3>
+      <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-2.5 md:gap-3">
+        {TILES.map((tile, i) => (
+          <button key={tile.img} type="button" onClick={() => window.dispatchEvent(new CustomEvent(RITUAL_EVENT, { detail: tile.ritual }))} className={`group relative overflow-hidden rounded-[4px] bg-ink/[0.06] text-left ${i === 0 ? "col-span-2 row-span-2 aspect-[4/5] md:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1]" : "aspect-square"}`}>
+            <img src={tile.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+            <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,16,14,0.6),rgba(20,16,14,0)_55%)]" />
+            <span className="absolute left-4 right-4 bottom-4 font-sans text-[12px] md:text-[13px] font-medium uppercase tracking-[0.2em] leading-tight text-white">{c.tiles[i]}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
