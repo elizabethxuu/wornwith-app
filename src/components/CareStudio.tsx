@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Droplets, Wind, Brush, Shirt, Package, Scissors, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
+import { IMPACT } from "../lib/passportRecord";
 
 // The Care chapter's atelier: six rituals as a row of quiet tiles, one
 // feature card that slides between them, what wear does to the coat's
@@ -15,11 +16,35 @@ const TILES = [
   { img: "/images/wardrobe/mood-sm.webp", ritual: 1 },
   { img: "/images/next/resell.webp", ritual: 4 },
 ];
+// The coat's footprint (an illustrative estimate) shared across every wear.
+const COAT_KG = IMPACT.co2CategoryAverageKg - IMPACT.co2SavedKg;
+const MARKS = [
+  { n: 5, from: "#8E3D52", to: "#A86478" },
+  { n: 30, from: "#A86478", to: "#8A7056" },
+  { n: 100, from: "#8A7056", to: "#5F7A5C" },
+];
+// The per-wear footprint from 1 to 120 wears, falling fast then flattening
+// (eased so the tail stays visible).
+const MAXN = 120;
+const ptY = (n: number) => 300 - 270 * Math.pow(1 / n, 0.38) - 10;
+const ptX = (n: number) => ((n - 1) / (MAXN - 1)) * 600;
+const CURVE = Array.from({ length: MAXN }, (_, i) => `${i ? "L" : "M"}${ptX(i + 1).toFixed(1)} ${ptY(i + 1).toFixed(1)}`).join(" ");
+const mix = (a: string, b: string, t: number) => {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * t)).join(",")})`;
+};
+const BARS = Array.from({ length: 90 }, (_, i) => {
+  const n = 1 + (i * (MAXN - 1)) / 89;
+  const t = i / 89;
+  const c = t < 0.45 ? mix("#8E3D52", "#8A7056", t / 0.45) : mix("#8A7056", "#5F7A5C", (t - 0.45) / 0.55);
+  return { x: +ptX(n).toFixed(1), y: +ptY(n).toFixed(1), c };
+});
 const RITUAL_EVENT = "wwc:care-ritual";
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const COPY = {
   en: {
+    perWearAt: (w: string) => `kg CO₂e per wear, at ${w}`,
     wearIntro: "The more it’s worn, the lighter each wear.",
     impact: ["Heavier per wear", "Settling", "Lightest per wear"],
     tools: ["Wash", "Steam", "Brush", "Hang", "Store", "Mend"],
@@ -53,6 +78,7 @@ const COPY = {
     philosophy: "Designed to be repaired. Designed to be worn. Designed to stay with you.",
   },
   fr: {
+    perWearAt: (w: string) => `kg CO₂e par port, à ${w}`,
     wearIntro: "Plus il est porté, plus chaque port est léger.",
     impact: ["Plus lourd par port", "Plus léger", "Le plus léger par port"],
     tools: ["Laver", "Vapeur", "Brosser", "Suspendre", "Ranger", "Réparer"],
@@ -86,6 +112,7 @@ const COPY = {
     philosophy: "Conçu pour être réparé. Conçu pour être porté. Conçu pour rester avec vous.",
   },
   pt: {
+    perWearAt: (w: string) => `kg CO₂e por uso, aos ${w}`,
     wearIntro: "Quanto mais é usado, mais leve cada uso.",
     impact: ["Mais pesado por uso", "A assentar", "O mais leve por uso"],
     tools: ["Lavar", "Vapor", "Escovar", "Pendurar", "Guardar", "Reparar"],
@@ -120,18 +147,12 @@ const COPY = {
   },
 } as const;
 
-const WEAR = [
-  { n: "5", base: "#5E2232", glow: "rgba(214,140,150,0.5)" },
-  { n: "30", base: "#4A3A33", glow: "rgba(201,169,110,0.45)" },
-  { n: "100", base: "#33463A", glow: "rgba(169,194,164,0.5)" },
-];
 
 export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
   const { lang } = useLanguage();
   const c = COPY[lang as Lang] ?? COPY.en;
   const [at, setAt] = useState(2);
   const [more, setMore] = useState(false);
-  const [wear, setWear] = useState(-1);
   const card = useRef<HTMLElement>(null);
   const n = c.rituals.length;
   const pick = (i: number) => {
@@ -147,6 +168,8 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
     window.addEventListener(RITUAL_EVENT, on);
     return () => window.removeEventListener(RITUAL_EVENT, on);
   }); // eslint-disable-line react-hooks/exhaustive-deps
+  const loc = lang === "fr" ? "fr-FR" : lang === "pt" ? "pt-PT" : "en-US";
+  const perWear = (n: number) => (COAT_KG / n).toLocaleString(loc, { maximumFractionDigits: n >= 100 ? 3 : 2 });
   const r = c.rituals[at];
 
   return (
@@ -196,36 +219,42 @@ export default function CareStudio({ wearLabels }: { wearLabels: string[] }) {
         </div>
       </div>
 
-      {/* What wear does: three gradient panels, a + to read each. */}
+      {/* What wear does: the footprint per wear falling as the wears add up. */}
       <section aria-labelledby="wear-title" className="mt-14">
         <h3 id="wear-title" className="font-sans text-[12px] uppercase tracking-[0.3em] text-clay mb-5">{c.wearTitle}</h3>
-        <ul className="-mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {WEAR.map((w, i) => {
-            const on = i === wear;
-            const bg = `radial-gradient(110% 70% at 20% 15%, ${w.glow} 0%, transparent 60%), linear-gradient(165deg, ${w.base}, #141110)`;
-            return (
-              <li key={w.n} className="snap-start shrink-0 w-[78%] md:w-auto">
-                <div className="relative aspect-[3/4] overflow-hidden text-white" style={{ background: bg }}>
-                  <span className="absolute left-5 top-5 font-sans text-[11px] uppercase tracking-[0.3em] text-white/85">{c.impact[i]}</span>
-                  <span className={`absolute left-5 bottom-6 font-display italic text-[88px] md:text-[104px] leading-none text-white/95 transition-opacity duration-300 ${on ? "opacity-0" : "opacity-100"}`}>{w.n}</span>
-                  {on && (
-                    <p className="fade-up absolute inset-x-0 bottom-0 px-5 pt-16 pb-20 pr-16 font-display italic text-[19px] md:text-[21px] leading-snug bg-[linear-gradient(to_top,rgba(14,11,10,0.9),rgba(14,11,10,0.65)_60%,transparent)]">{c.wearLines[i]}</p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setWear(on ? -1 : i)}
-                    aria-expanded={on}
-                    aria-label={wearLabels[i]}
-                    className="absolute right-4 bottom-4 w-10 h-10 rounded-full bg-white/90 text-[#2B2622] flex items-center justify-center text-[20px] leading-none transition-transform duration-300 hover:scale-105"
-                  >
-                    <span aria-hidden="true" className={`transition-transform duration-300 ${on ? "rotate-45" : ""}`}>+</span>
-                  </button>
-                </div>
-                <p className="mt-3 font-display italic text-[17px] md:text-[18px] text-ink">{wearLabels[i]}</p>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="relative overflow-hidden rounded-[22px] bg-paper shadow-[0_0_0_1px_rgb(var(--c-line))] px-6 pt-8 md:px-12 md:py-12 md:min-h-[520px]">
+          <dl className="relative z-10 space-y-6 md:space-y-8 md:max-w-[40%]">
+            {MARKS.map((m, i) => (
+              <div key={m.n}>
+                <dt className="sr-only">{wearLabels[i]}</dt>
+                <dd>
+                  <span className="block font-display italic leading-[0.95] text-[56px] md:text-[76px] bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${m.from}, ${m.to})` }}>
+                    {perWear(m.n)}
+                  </span>
+                  <span className="mt-1.5 block font-sans text-[14px] md:text-[15px] text-ink">{c.perWearAt(wearLabels[i])}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" className="relative md:absolute md:right-0 md:bottom-0 mt-8 md:mt-0 w-full md:w-[58%] h-[200px] md:h-[86%]">
+            <defs>
+              <linearGradient id="wear-line" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#8E3D52" />
+                <stop offset="0.45" stopColor="#8A7056" />
+                <stop offset="1" stopColor="#5F7A5C" />
+              </linearGradient>
+              <linearGradient id="wear-veil" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0.5" stopColor="rgb(var(--c-paper))" stopOpacity="0" />
+                <stop offset="1" stopColor="rgb(var(--c-paper))" stopOpacity="1" />
+              </linearGradient>
+            </defs>
+            {BARS.map((b) => (
+              <line key={b.x} x1={b.x} x2={b.x} y1={b.y + 6} y2={300} stroke={b.c} strokeOpacity="0.6" strokeWidth="3.2" />
+            ))}
+            <rect width="600" height="300" fill="url(#wear-veil)" />
+            <path d={CURVE} fill="none" stroke="url(#wear-line)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
         <p className="mt-6 font-display italic text-[18px] md:text-[20px] text-ink">{c.wearIntro}</p>
         <p className="mt-1 font-sans text-[12px] text-clay">{c.wearNote}</p>
       </section>
