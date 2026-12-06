@@ -17,7 +17,7 @@ your browser. You never need to share a key or password with anyone.
 1. **Authentication → Sign In / Providers → Email**: keep Email on.
 2. **Authentication → URL Configuration**:
    - Site URL: `https://wornwith.care`
-   - Redirect URLs: add `https://wornwith.care/**` and `https://*-elizabethxuus-projects.vercel.app/**` (previews).
+   - Redirect URLs: add `https://wornwith.care/**` and `https://*-elizabeth-xu-s-projects.vercel.app/**` (previews).
 3. Optional: **Authentication → Emails** to change the sign-in email's wording.
    The free plan sends a few emails an hour; for real users, connect your own
    email sender under **Authentication → Emails → SMTP**.
