@@ -1,31 +1,33 @@
-// This is the one place all garment-specific facts live. Right now it's
-// hardcoded to a single demo coat, but every screen reads from here rather
-// than hardcoding its own copy of "COS Black Wool Funnel-Neck Coat",
-// which is the seam where this would connect to a real product catalog or
-// database (one row per DPP-ID) instead of a single hardcoded object.
+// The coat, flattened for the screens. Its facts live in lib/items/coat.ts,
+// one record per garment; other items have their own records in lib/items.
 
+import { COAT } from "./items/coat";
+import { formatIsoDate } from "./items/types";
+
+// A flat view of the coat's record, kept in the shape the screens already use.
+const [sy, sm, sd] = COAT.owner.since.split("-").map(Number);
 export const GARMENT = {
-  dppId: "4f2a",
-  fullDppId: "#DPP-204839",
-  brand: "COS",
-  brandSku: "COS-8821",
-  name: "COS Black Wool Funnel-Neck Coat",
-  tagline: "Sustainable materials, timeless style",
-  image: "/images/cos-wool-jacket.webp",
+  dppId: COAT.id,
+  fullDppId: `#${COAT.passportId}`,
+  brand: COAT.brand,
+  brandSku: COAT.sku,
+  name: COAT.name.en,
+  tagline: COAT.tagline.en,
+  image: COAT.image,
   // The PDF export embeds PNG, so it keeps its own copy.
-  imagePng: "/images/cos-wool-jacket.png",
-  material: "70% Recycled Wool",
-  madeIn: "Italy & Portugal",
-  certified: "RWS · GRS",
-  lifespan: "8–10 years",
-  ownedSince: "2 April 2026",
-  ownedSinceDate: new Date(2026, 3, 2), // real date, used to compute est. lifespan automatically
-  lifespanYearsMin: 8,
-  lifespanYearsMax: 10,
-  timesWorn: "~18",
-  condition: "Excellent",
-  estLifespan: "6+ years",
-  verifiedDate: "5 April 2026",
+  imagePng: COAT.imagePng,
+  material: COAT.composition.en,
+  madeIn: COAT.madeIn.en,
+  certified: COAT.certifications.join(" · "),
+  lifespan: `${COAT.lifespanYears[0]}–${COAT.lifespanYears[1]} years`,
+  ownedSince: formatIsoDate(COAT.owner.since),
+  ownedSinceDate: new Date(sy, sm - 1, sd), // real date, used to compute est. lifespan automatically
+  lifespanYearsMin: COAT.lifespanYears[0],
+  lifespanYearsMax: COAT.lifespanYears[1],
+  timesWorn: `~${COAT.owner.timesWorn}`,
+  condition: COAT.owner.condition.en,
+  estLifespan: COAT.estLifespan,
+  verifiedDate: COAT.recordedOn,
 };
 
 // Computes "X+ years" remaining automatically from today's date instead of
