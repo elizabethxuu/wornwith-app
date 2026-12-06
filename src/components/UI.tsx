@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { loadable } from "../lib/loadable";
+// The QR code library loads when someone opens the QR code in the share sheet.
+const QRCodeSVG = loadable(() => import("qrcode.react").then((m) => m.QRCodeSVG), { loading: <div className="w-[148px] h-[148px]" /> });
 import { HandoverRow } from "./Handover";
 import { createPortal } from "react-dom";
 import { Mic, Square, AudioLines, Trash2, Plus, ArrowUp, X, Camera, Shirt, Link2, QrCode, FileText } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ROOM_SCREEN, chapterPath, isRoomPath, roomPath } from "../lib/chapterUrl";
 import type { WardrobeItem } from "../lib/persistence";

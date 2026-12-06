@@ -15,21 +15,14 @@
 // that a physical garment is this one.
 
 import { GARMENT } from "./garment";
+import { COAT, COAT_IMPACT, COAT_JOURNEY, COAT_SUPPLY_CHAIN } from "./items/coat";
 
-export const PASSPORT_ID = "DPP-204839";
+export const PASSPORT_ID = COAT.passportId;
 export const RECORD_VERSION = "1";
 
-export const SUPPLY_CHAIN = [
-  { stage: "wool_farm", place: "NZ", code: "NZ-F4821" },
-  { stage: "milling", place: "Italy", code: "IT-F9043" },
-  { stage: "ship", place: "Portugal", code: "PT-F2217" },
-  { stage: "retail", place: "Paris", code: "FR-F6631" },
-] as const;
+export const SUPPLY_CHAIN = COAT_SUPPLY_CHAIN;
 
-// Straight-line distance of each leg (Canterbury → Biella → Porto → Paris),
-// rounded to the nearest 100 km. The total is their sum, so the timeline and
-// the headline figure always agree.
-export const JOURNEY = { countries: 4, legsKm: [18800, 1400, 1200], distanceKm: 21400 } as const;
+export const JOURNEY = COAT_JOURNEY;
 
 // Claim statuses use the same vocabulary as the screens: signing a claim proves
 // it hasn't been changed, not that it has been checked.
@@ -47,18 +40,7 @@ export const CHEMICAL_COMPLIANCE = {
   economicOperator: { result: "placeholder", status: "not_available" },
 } as const;
 
-export const IMPACT = {
-  co2VsCategoryPercent: 30,
-  co2CategoryAverageKg: 12.1,
-  recycledWaterPercent: 80,
-  recyclabilityPercent: 92,
-  renewableEnergyPercent: 78,
-  ethicalSourcingPercent: 100,
-  // 30% below the 12.1 kg category average: 12.1 × 0.30 ≈ 3.6 kg saved.
-  co2SavedKg: 3.6,
-  waterSavedLitres: 2400,
-  topPercentOfBrands: 10,
-} as const;
+export const IMPACT = COAT_IMPACT;
 
 export const PASSPORT_RECORD = {
   format: "wornwith.care/passport",

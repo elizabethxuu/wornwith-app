@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eyebrow, EmptyState, TodaysEdit, AskAnythingBar } from "../components/UI";
 import { loadWardrobe, saveWardrobe, type WardrobeItem, compressImage, readingList } from "../lib/persistence";
 import { useLanguage } from "../lib/i18n";
+import { CLOUD_ON } from "../lib/cloud";
+
+// The sample account (?demo=…) shows the signed-in card with its sample person.
+const isDemo = () => { try { return !!sessionStorage.getItem("wornwith:demo"); } catch { return false; } };
 import { loadable } from "../lib/loadable";
 
 // The shelf (summary, smart nudge, pieces, snap-a-piece with AI), downloaded
@@ -9,6 +13,8 @@ import { loadable } from "../lib/loadable";
 const WardrobeShelf = loadable(() => import("../components/WardrobeShelf").then((m) => m.default), {
   loading: <div className="h-[420px]" />,
 });
+// Account sign-in, only when accounts are switched on.
+const CloudRow = loadable(() => import("../components/CloudRow").then((m) => m.default), { loading: null });
 import { ChevronLeft, Shirt, Camera, BookOpen } from "lucide-react";
 
 
@@ -16,6 +22,13 @@ import { ChevronLeft, Shirt, Camera, BookOpen } from "lucide-react";
 export function MyWardrobe() {
   const { t, locale, lang } = useLanguage();
   const [items, setItems] = useState<WardrobeItem[]>(() => loadWardrobe());
+  const demo = isDemo();
+  // A signed-in account can bring in pieces saved on another device.
+  useEffect(() => {
+    const reload = () => setItems(loadWardrobe());
+    window.addEventListener("ww:wardrobe-replaced", reload);
+    return () => window.removeEventListener("ww:wardrobe-replaced", reload);
+  }, []);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const deleteItem = (index: number) => {
@@ -314,6 +327,7 @@ export function MyWardrobe() {
         </figcaption>
       </figure>
       <Eyebrow>{t("my_wardrobe")}</Eyebrow>
+      {(CLOUD_ON || demo) && <CloudRow />}
       <WardrobeShelf
         items={items}
         onChange={(updated) => { setItems(updated); saveWardrobe(updated); }}

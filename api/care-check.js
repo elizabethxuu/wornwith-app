@@ -55,6 +55,42 @@ Answer ONLY with JSON, no markdown, in this exact shape:
 - Write name, color, fabric and note in ${LANGS[lang] || "English"}.`;
 }
 
+// "label": a photo of a garment's care label (or hang tag), read into the
+// start of a passport. Only what is printed is kept: nothing is guessed.
+export function buildLabelPrompt(lang) {
+  return `Read this photo of a clothing care label, size label or hang tag. Report ONLY what is printed on it. Never guess or add anything that is not visible.
+
+Answer ONLY with JSON, no markdown, in this exact shape:
+{"label": boolean, "brand": string, "composition": string, "madeIn": string, "care": string[], "category": string, "size": string, "gtin": string}
+
+- label: false if the photo shows no label or tag.
+- brand: the brand name only if printed; otherwise "".
+- composition: the fibre content exactly as printed, e.g. "100% cotton" or "70% wool, 30% polyamide"; "" if absent.
+- madeIn: the country after "Made in", in ${LANGS[lang] || "English"}; "" if absent.
+- care: one short plain instruction per printed care symbol or line, in ${LANGS[lang] || "English"}, e.g. "Machine wash at 30°C", "Do not tumble dry". At most 6.
+- category: your best reading of the garment type from the label wording, one of ${CATEGORIES.join(", ")}; "other" if unclear.
+- size: as printed, or "".
+- gtin: the barcode digits only if a barcode number is printed (8, 12, 13 or 14 digits); otherwise "".`;
+}
+
+export function parseLabel(text) {
+  const j = firstObject(text);
+  if (!j) return null;
+  const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  const gtin = str(j.gtin, 14).replace(/\D/g, "");
+  const out = {
+    label: j.label !== false,
+    brand: str(j.brand, 40),
+    composition: str(j.composition, 80),
+    madeIn: str(j.madeIn, 40),
+    care: Array.isArray(j.care) ? j.care.map((c) => str(c, 60)).filter(Boolean).slice(0, 6) : [],
+    category: CATEGORIES.includes(j.category) ? j.category : "other",
+    size: str(j.size, 12),
+    gtin: [8, 12, 13, 14].includes(gtin.length) ? gtin : "",
+  };
+  return out.label ? out : { ...out, label: false };
+}
+
 // Finds the answer object in a reply, whether the model sent an object,
 // an array holding one, or text around it.
 function firstObject(text) {
@@ -184,10 +220,10 @@ export default async function handler(req, res) {
   if (typeof imageBase64 !== "string" || !TYPES.has(mimeType) || imageBase64.length * 0.75 > MAX_IMAGE_BYTES) {
     return res.status(400).json({ success: false, error: "That photo couldn't be read." });
   }
-  const tagMode = req.body?.mode === "tag";
+  const mode = req.body?.mode;
   const l = lang in LANGS ? lang : "en";
-  const prompt = tagMode ? buildTagPrompt(l) : buildPrompt(l);
-  const parse = tagMode ? parseTag : parseAnswer;
+  const prompt = mode === "tag" ? buildTagPrompt(l) : mode === "label" ? buildLabelPrompt(l) : buildPrompt(l);
+  const parse = mode === "tag" ? parseTag : mode === "label" ? parseLabel : parseAnswer;
 
   let lastStatus;
   for (const [name, ask] of [["gemini", askGemini], ["anthropic", askClaude]]) {

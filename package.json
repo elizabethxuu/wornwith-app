@@ -16,7 +16,10 @@
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.21.3",
     "d3-geo": "^3.1.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.25.0",
