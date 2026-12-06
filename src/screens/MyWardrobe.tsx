@@ -3,6 +3,9 @@ import { Eyebrow, EmptyState, TodaysEdit, AskAnythingBar } from "../components/U
 import { loadWardrobe, saveWardrobe, type WardrobeItem, compressImage, readingList } from "../lib/persistence";
 import { useLanguage } from "../lib/i18n";
 import { CLOUD_ON } from "../lib/cloud";
+
+// The sample account (?demo=…) shows the signed-in card with its sample person.
+const isDemo = () => { try { return !!sessionStorage.getItem("wornwith:demo"); } catch { return false; } };
 import { loadable } from "../lib/loadable";
 
 // The shelf (summary, smart nudge, pieces, snap-a-piece with AI), downloaded
@@ -19,6 +22,7 @@ import { ChevronLeft, Shirt, Camera, BookOpen } from "lucide-react";
 export function MyWardrobe() {
   const { t, locale, lang } = useLanguage();
   const [items, setItems] = useState<WardrobeItem[]>(() => loadWardrobe());
+  const demo = isDemo();
   // A signed-in account can bring in pieces saved on another device.
   useEffect(() => {
     const reload = () => setItems(loadWardrobe());
@@ -323,7 +327,7 @@ export function MyWardrobe() {
         </figcaption>
       </figure>
       <Eyebrow>{t("my_wardrobe")}</Eyebrow>
-      {CLOUD_ON && <CloudRow />}
+      {(CLOUD_ON || demo) && <CloudRow />}
       <WardrobeShelf
         items={items}
         onChange={(updated) => { setItems(updated); saveWardrobe(updated); }}

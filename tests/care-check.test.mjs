@@ -63,3 +63,14 @@ test("tag mode: prompt never guesses brands, and the parsed tag is safe", async 
   assert.equal(parseTag('{"garment":false,"name":""}').garment, false);
   assert.equal(parseTag("nope"), null);
 });
+
+test("label mode keeps only what is printed, and drops a bad barcode", async () => {
+  const { parseLabel, buildLabelPrompt } = await import("../api/care-check.js");
+  const a = parseLabel('{"label":true,"brand":"Example","composition":"100% cotton","madeIn":"Portugal","care":["Machine wash at 30°C","Do not tumble dry"],"category":"knit","size":"M","gtin":"12345"}');
+  assert.equal(a.composition, "100% cotton");
+  assert.equal(a.category, "knit");
+  assert.equal(a.gtin, "");
+  assert.equal(parseLabel('{"label":false}').label, false);
+  assert.match(buildLabelPrompt("pt"), /European Portuguese/);
+  assert.match(buildLabelPrompt("en"), /Never guess/);
+});

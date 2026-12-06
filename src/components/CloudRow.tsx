@@ -3,6 +3,7 @@ import { Cloud } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { cloudSignedIn } from "../lib/cloud";
 import type { CloudState } from "../lib/cloudSync";
+import { demoActive, SAMPLE_PERSON } from "../lib/demo";
 
 // The quiet line above the wardrobe that offers to keep it on every device.
 // Shown only when accounts are switched on (see lib/cloud.ts).
@@ -46,13 +47,14 @@ export default function CloudRow() {
   const { lang } = useLanguage();
   const c = COPY[(lang as keyof typeof COPY)] ?? COPY.en;
   const [mod, setMod] = useState<Sync | null>(null);
-  const [st, setSt] = useState<CloudState>({ status: cloudSignedIn() ? "syncing" : "signed_out" });
+  const demo = demoActive();
+  const [st, setSt] = useState<CloudState>(demo ? { status: "signed_in", email: SAMPLE_PERSON.email } : { status: cloudSignedIn() ? "syncing" : "signed_out" });
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
 
   // Load the sync code only for a signed-in visitor or once the form opens.
   useEffect(() => {
-    if (!cloudSignedIn() && !open) return;
+    if (demo || (!cloudSignedIn() && !open)) return;
     let off = () => {};
     void import("../lib/cloudSync").then(async (m) => {
       setMod(m);
@@ -61,7 +63,7 @@ export default function CloudRow() {
       setSt(m.getCloudState());
     });
     return () => off();
-  }, [open]);
+  }, [open, demo]);
 
   const signedIn = st.status === "signed_in" || st.status === "syncing" || (st.status === "error" && !!st.email);
 
@@ -75,7 +77,7 @@ export default function CloudRow() {
             <p className="mt-1 font-sans text-[12px] text-clay">{st.status === "syncing" ? c.syncing : st.status === "error" ? c.error : c.synced}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {st.status === "error" && <button type="button" onClick={() => mod?.syncNow()} className="btn-primary !min-h-[38px] !py-2 !px-4">{c.retry}</button>}
-              <button type="button" onClick={() => mod?.signOut()} className="btn-secondary !min-h-[38px] !py-2 !px-4">{c.out}</button>
+              {!demo && <button type="button" onClick={() => mod?.signOut()} className="btn-secondary !min-h-[38px] !py-2 !px-4">{c.out}</button>}
             </div>
           </>
         ) : st.status === "sent" ? (

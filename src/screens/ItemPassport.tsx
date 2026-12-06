@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, Link2, Printer } from "lucide-react";
+import { Link2, Printer } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { CATALOG, findItem } from "../lib/items/catalog";
 import { formatIsoDate, itemUrl, type ItemLang, type ItemRecord } from "../lib/items/types";
 import { loadWardrobe, saveWardrobe } from "../lib/persistence";
 import { COAT } from "../lib/items/coat";
+import { cloudSignedIn } from "../lib/cloud";
+import StandaloneShell from "../components/StandaloneShell";
 
 // One garment's passport, drawn entirely from its record. Opened with
 // ?item=<id> (from a QR code, an NFC tag, a shared link or the wardrobe).
@@ -21,6 +23,7 @@ const COPY = {
     wornSince: (n: number, d: string) => `${n} ${n === 1 ? "time" : "times"} since ${d}`,
     journeyEyebrow: "Where it's been",
     journey: (km: string, n: number) => `${km} km, ${n} countries`,
+    steps: (n: number) => `${n} steps, from fibre to shop`,
     impactEyebrow: "CO₂ footprint · estimate",
     kg: "kg CO₂e, from fibre to your wardrobe",
     below: (p: number, peer: string) => `About ${p}% below ${peer}.`,
@@ -30,7 +33,7 @@ const COPY = {
     shareEyebrow: "Its passport link",
     shareBody: "Scan to open this passport on another phone, or print it as a tag for the label.",
     copy: "Copy link", copied: "Link copied", tag: "Printable tag",
-    save: "Save to wardrobe", saved: "In your wardrobe",
+    save: "Claim this piece", saved: "Yours · in your wardrobe", claimNote: "Claiming adds it to your wardrobe as yours. Passing it on later hands its passport to the next owner.", piece: (s: string) => `Piece ${s}`,
     coat: "Open the coat's full story",
     more: "More passports",
   },
@@ -44,6 +47,7 @@ const COPY = {
     wornSince: (n: number, d: string) => `${n} fois depuis le ${d}`,
     journeyEyebrow: "Son parcours",
     journey: (km: string, n: number) => `${km} km, ${n} pays`,
+    steps: (n: number) => `${n} étapes, de la fibre à la boutique`,
     impactEyebrow: "Empreinte CO₂ · estimation",
     kg: "kg CO₂e, de la fibre à votre garde-robe",
     below: (p: number, peer: string) => `Environ ${p} % de moins que ${peer}.`,
@@ -53,7 +57,7 @@ const COPY = {
     shareEyebrow: "Le lien de son passeport",
     shareBody: "Scannez pour ouvrir ce passeport sur un autre téléphone, ou imprimez-le en étiquette.",
     copy: "Copier le lien", copied: "Lien copié", tag: "Étiquette à imprimer",
-    save: "Ajouter à la garde-robe", saved: "Dans votre garde-robe",
+    save: "Revendiquer cette pièce", saved: "À vous · dans votre garde-robe", claimNote: "La revendiquer l'ajoute à votre garde-robe comme la vôtre. En la transmettant, son passeport passe à la personne suivante.", piece: (s: string) => `Pièce ${s}`,
     coat: "Ouvrir l'histoire complète du manteau",
     more: "Autres passeports",
   },
@@ -67,6 +71,7 @@ const COPY = {
     wornSince: (n: number, d: string) => `${n} ${n === 1 ? "vez" : "vezes"} desde ${d}`,
     journeyEyebrow: "Por onde passou",
     journey: (km: string, n: number) => `${km} km, ${n} países`,
+    steps: (n: number) => `${n} etapas, da fibra à loja`,
     impactEyebrow: "Pegada de CO₂ · estimativa",
     kg: "kg CO₂e, da fibra até ao seu guarda-roupa",
     below: (p: number, peer: string) => `Cerca de ${p}% abaixo de ${peer}.`,
@@ -76,7 +81,7 @@ const COPY = {
     shareEyebrow: "A ligação do passaporte",
     shareBody: "Digitalize para abrir este passaporte noutro telemóvel, ou imprima-o como etiqueta.",
     copy: "Copiar ligação", copied: "Ligação copiada", tag: "Etiqueta para imprimir",
-    save: "Guardar no guarda-roupa", saved: "No seu guarda-roupa",
+    save: "Reclamar esta peça", saved: "Sua · no seu guarda-roupa", claimNote: "Ao reclamá-la, fica no seu guarda-roupa como sua. Se a passar a alguém, o passaporte passa para o novo dono.", piece: (s: string) => `Peça ${s}`,
     coat: "Abrir a história completa do casaco",
     more: "Mais passaportes",
   },
@@ -87,11 +92,12 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="font-sans text-[11px] md:text-[12px] uppercase tracking-[0.24em] text-clay">{children}</p>
 );
 
-export default function ItemPassport({ id }: { id: string }) {
+export default function ItemPassport({ id, record }: { id: string; record?: ItemRecord }) {
   const { lang: l0 } = useLanguage();
   const lang: ItemLang = l0 === "fr" || l0 === "pt" ? l0 : "en";
   const c = COPY[lang];
-  const item = findItem(id) as ItemRecord;
+  const item = (record ?? findItem(id)) as ItemRecord;
+  const serial = new URLSearchParams(window.location.search).get("serial");
   const isCoat = item.id === COAT.id;
   const n = (v: number, d = 0) => v.toLocaleString(LOCALE[lang], { maximumFractionDigits: d, minimumFractionDigits: d });
   const link = itemUrl(item.id, lang, typeof window !== "undefined" ? window.location.origin : undefined);
@@ -113,30 +119,22 @@ export default function ItemPassport({ id }: { id: string }) {
   const save = () => {
     if (inWardrobe()) return setSaved(true);
     const list = loadWardrobe();
-    saveWardrobe([{ name: item.name[lang], itemId: item.id, tag: null, worn: `${item.owner.timesWorn}×`, note: "", loggedAt: new Date().toISOString().slice(0, 10) }, ...list]);
+    saveWardrobe([{ name: item.name[lang], itemId: item.id, tag: null, worn: "0×", note: "", loggedAt: new Date().toISOString().slice(0, 10) }, ...list]);
     setSaved(true);
+    // Signed in: the claim is recorded against this exact piece in the account.
+    if (cloudSignedIn()) void import("../lib/cloudSync").then((m) => m.claimPiece(item.id, serial ?? undefined));
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="sticky top-0 z-20 bg-paper/90 backdrop-blur-md border-b border-line">
-        <div className="mx-auto max-w-[1100px] h-14 px-4 flex items-center justify-between">
-          <a href={`/${lang}`} className="flex items-center gap-2 min-h-[44px] font-sans text-[13px] text-clay hover:text-ink">
-            <ArrowLeft size={16} strokeWidth={1.4} aria-hidden="true" />
-            <span className="font-display italic text-[20px] text-ink">{c.back}</span>
-          </a>
-          <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-clay">{item.passportId}</span>
-        </div>
-      </header>
+    <StandaloneShell right={item.passportId}>
 
-      <main id="main" className="mx-auto max-w-[1100px] px-5 md:px-8 pb-20">
         {/* Hero */}
         <section className="pt-8 md:pt-14 grid md:grid-cols-2 gap-8 md:gap-14 items-center">
           <div className="relative overflow-hidden rounded-card aspect-[4/5] bg-ink/[0.04]">
             <img src={item.image} alt={item.imageAlt[lang]} className="absolute inset-0 w-full h-full object-cover" />
           </div>
           <div>
-            <Eyebrow>{c.eyebrow}</Eyebrow>
+            <Eyebrow>{c.eyebrow}{serial ? ` · ${c.piece(serial)}` : ""}</Eyebrow>
             <h1 className="mt-3 font-display italic text-[2.4rem] md:text-[3.2rem] leading-[1.05]">{item.name[lang]}</h1>
             <p className="mt-3 font-sans text-[15px] md:text-[17px] text-clay leading-relaxed">{item.tagline[lang]}</p>
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
@@ -160,14 +158,15 @@ export default function ItemPassport({ id }: { id: string }) {
               )}
               <button type="button" onClick={copy} className="btn-secondary">{copied ? c.copied : c.copy}</button>
             </div>
-            <p className="mt-6 font-sans text-[12px] text-clay leading-relaxed">{isCoat ? c.demo : c.sample}</p>
+            {!isCoat && <p className="mt-4 font-sans text-[12px] text-clay leading-relaxed">{c.claimNote}</p>}
+            <p className="mt-3 font-sans text-[12px] text-clay leading-relaxed">{isCoat ? c.demo : record ? "" : c.sample}</p>
           </div>
         </section>
 
         {/* Journey */}
-        <section aria-labelledby="journey-title" className="mt-16 md:mt-24">
+        {item.stops.length > 0 && <section aria-labelledby="journey-title" className="mt-16 md:mt-24">
           <Eyebrow>{c.journeyEyebrow}</Eyebrow>
-          <h2 id="journey-title" className="mt-2 font-display italic text-[1.9rem] md:text-[2.6rem] leading-tight">{c.journey(n(item.journey.distanceKm), item.journey.countries)}</h2>
+          <h2 id="journey-title" className="mt-2 font-display italic text-[1.9rem] md:text-[2.6rem] leading-tight">{item.journey.distanceKm ? c.journey(n(item.journey.distanceKm), item.journey.countries) : c.steps(item.stops.length)}</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-4">
             {item.stops.map((s, i) => (
               <li key={s.code} className="relative pl-8 md:pl-0 md:pt-8">
@@ -179,21 +178,21 @@ export default function ItemPassport({ id }: { id: string }) {
               </li>
             ))}
           </ol>
-        </section>
+        </section>}
 
         {/* Impact */}
-        <section aria-labelledby="impact-title" className="mt-16 md:mt-24 grid md:grid-cols-2 gap-6">
+        {item.impact.co2Kg > 0 && <section aria-labelledby="impact-title" className="mt-16 md:mt-24 grid md:grid-cols-2 gap-6">
           <div className="rounded-card border border-line p-6 md:p-8">
             <Eyebrow>{c.impactEyebrow}</Eyebrow>
             <p id="impact-title" className="mt-3 font-display italic text-[64px] md:text-[80px] leading-none" style={{ color: item.tone }}>{n(item.impact.co2Kg, 1)}</p>
             <p className="mt-2 font-sans text-[14px] text-ink">{c.kg}</p>
-            <p className="mt-4 font-sans text-[14px] text-clay leading-relaxed">{c.below(item.impact.co2VsCategoryPercent, item.typical[lang])}</p>
+            <p className="mt-4 font-sans text-[14px] text-clay leading-relaxed">{item.impact.co2VsCategoryPercent > 0 ? c.below(item.impact.co2VsCategoryPercent, item.typical[lang]) : ""}</p>
           </div>
           <div className="rounded-card border border-line p-6 md:p-8 flex flex-col justify-center gap-5">
             {perWear !== null && <p className="font-display italic text-[26px] md:text-[30px] leading-tight">{c.perWear(n(perWear, 2))}</p>}
-            <p className="font-display italic text-[26px] md:text-[30px] leading-tight">{c.water(n(item.impact.waterSavedLitres))}</p>
+            {item.impact.waterSavedLitres > 0 && <p className="font-display italic text-[26px] md:text-[30px] leading-tight">{c.water(n(item.impact.waterSavedLitres))}</p>}
           </div>
-        </section>
+        </section>}
 
         {/* Care */}
         <section aria-labelledby="care-title" className="mt-16 md:mt-24">
@@ -226,7 +225,7 @@ export default function ItemPassport({ id }: { id: string }) {
         </section>
 
         {/* Other passports */}
-        <section aria-labelledby="more-title" className="mt-16 md:mt-24">
+        {!record && <section aria-labelledby="more-title" className="mt-16 md:mt-24">
           <h2 id="more-title" className="font-display italic text-[1.9rem] md:text-[2.4rem] leading-tight">{c.more}</h2>
           <ul className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
             {others.map((o) => (
@@ -241,8 +240,7 @@ export default function ItemPassport({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-        </section>
-      </main>
-    </div>
+        </section>}
+    </StandaloneShell>
   );
 }

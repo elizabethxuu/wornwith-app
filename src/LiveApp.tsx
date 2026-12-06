@@ -18,6 +18,9 @@ import { loadable } from "./lib/loadable";
 // The EU DPP Pilot page, downloaded when opened.
 const SocialImpactScreen = loadable(() => import("./screens/SocialImpactScreen").then((m) => m.default));
 const DppPilotScreen = loadable(() => import("./screens/DppPilotScreen").then((m) => m.default));
+// The sample account's band across the top (?demo=…).
+const DemoBanner = loadable(() => import("./components/DemoBanner").then((m) => m.DemoBanner));
+const inDemo = () => { try { return !!sessionStorage.getItem("wornwith:demo"); } catch { return false; } };
 const NowPlaying = loadable(() => import("./components/NowPlaying").then((m) => m.default));
 import {
   SkeletonLoader,
@@ -322,6 +325,7 @@ export default function LiveApp() {
       className="app-shell h-[100dvh] w-full bg-paper flex flex-col overflow-hidden relative"
     >
       {revealing && <OpeningReveal onDone={() => setRevealing(false)} />}
+      {inDemo() && <DemoBanner />}
       {/* The hidden last page of the passport (stamps). */}
       {/* The hidden stamp pages, and the next owner's welcome when a
           "pass it on" link is opened. Loaded only when needed. */}

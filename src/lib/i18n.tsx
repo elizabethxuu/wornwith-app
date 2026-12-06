@@ -454,6 +454,7 @@ export const dict = {
   ritual_repair_title: { en: "Repair", fr: "Réparer", pt: "Reparar" },
   ritual_repair_line1: { en: "Repair loose stitches early.", fr: "Réparer les coutures lâches tôt.", pt: "Reparar costuras soltas cedo." },
 
+  tool_scan: { en: "Scan a tag", fr: "Scanner une étiquette", pt: "Digitalizar etiqueta" },
   rem_title: { en: "Care reminders", fr: "Rappels d'entretien", pt: "Lembretes de cuidado" },
   rem_sub: { en: "A gentle nudge for the moments that keep it in use longer.", fr: "Un léger rappel pour les gestes qui le font durer plus longtemps.", pt: "Um lembrete suave para os gestos que o fazem durar mais." },
   rem_brush_title: { en: "Brush your coat", fr: "Brossez votre manteau", pt: "Escove o seu casaco" },

@@ -23,8 +23,12 @@ function sendToFormspree(payload: Record<string, string>) {
 
 const DPP_ID = "COS-8821-4f2a"; // matches the garment shown in the demo
 
+// A sample account (?demo=…) keeps its own copy, so trying it never touches
+// the visitor's real wardrobe.
 function key(name: string) {
-  return `wornwith:${DPP_ID}:${name}`;
+  let demo = "";
+  try { demo = sessionStorage.getItem("wornwith:demo") ? "demo:" : ""; } catch { /* no storage */ }
+  return `wornwith:${demo}${DPP_ID}:${name}`;
 }
 
 // The Ownership Memory Repository, one persisted record per garment,
@@ -139,6 +143,7 @@ export type WardrobeItem = {
   favoriteNotes?: string;
   reading?: string; // books read while wearing it, separated by commas or new lines
   itemId?: string; // the passport this piece belongs to (?item=…), when it has one
+  photoPath?: string; // where the photo is kept in the account, once synced
 };
 
 const defaultWardrobe: WardrobeItem[] = [

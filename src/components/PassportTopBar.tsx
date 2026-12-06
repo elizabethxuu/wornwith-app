@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell } from "lucide-react";
+import { Menu as MenuIcon, X as CloseIcon, Share, Search, AudioLines, Moon, Sun, Bell, ScanLine } from "lucide-react";
 import { requestRemindersFocus } from "../lib/reminders";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ShareSheet } from "./UI";
@@ -160,6 +160,10 @@ export default function PassportTopBar({
               >
                 <Bell size={18} strokeWidth={1.4} />
               </button>
+              {/* Scan any tag: QR codes, barcodes, NFC links. */}
+              <a href={`/${lang}?mode=scan`} aria-label={t("tool_scan")} title={t("tool_scan")} className="menu-icon-btn relative">
+                <ScanLine size={18} strokeWidth={1.4} />
+              </a>
               {showTools && (
                 <>
                   <button

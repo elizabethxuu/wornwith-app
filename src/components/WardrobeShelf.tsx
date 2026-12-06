@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List, Pin, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizontal, LayoutGrid, List, Pin, ChevronLeft, ChevronRight, ScanLine, Tag } from "lucide-react";
 import { IMPACT } from "../lib/passportRecord";
 import { useLanguage } from "../lib/i18n";
 import { type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
@@ -38,6 +38,7 @@ const COPY = {
     favouriteLine: (name: string, n: number) => `${name}: ${n} wears and counting. A gentle brush and a night to air keep it at its best.`,
     snap: "Snap a piece",
     write: "Write a memory",
+    scanTag: "Scan a tag", addLabel: "Add from a care label",
     reading: "Reading the photo…",
     found: "Here's what we see. Change anything before saving.",
     notGarment: "We couldn't spot a garment in that photo. Try another, or fill it in yourself.",
@@ -87,6 +88,7 @@ const COPY = {
     favouriteLine: (name: string, n: number) => `${name} : ${n} sorties et ce n'est pas fini. Un coup de brosse et une nuit à l'air le gardent au mieux.`,
     snap: "Photographier",
     write: "Écrire un souvenir",
+    scanTag: "Scanner une étiquette", addLabel: "Ajouter d'après l'étiquette",
     reading: "Lecture de la photo…",
     found: "Voici ce que nous voyons. Modifiez avant d'enregistrer.",
     notGarment: "Aucun vêtement repéré sur cette photo. Essayez-en une autre, ou remplissez vous-même.",
@@ -136,6 +138,7 @@ const COPY = {
     favouriteLine: (name: string, n: number) => `${name}: ${n} usos e a contar. Uma escovadela suave e uma noite a arejar mantêm-no impecável.`,
     snap: "Fotografar peça",
     write: "Escrever memória",
+    scanTag: "Digitalizar etiqueta", addLabel: "Acrescentar pela etiqueta",
     reading: "A ler a foto…",
     found: "Eis o que vemos. Altere o que quiser antes de guardar.",
     notGarment: "Não encontrámos uma peça nesta foto. Tente outra, ou preencha à mão.",
@@ -387,6 +390,11 @@ export default function WardrobeShelf({
           <button type="button" onClick={() => setMode("write")} className="btn-secondary px-2">
             <PenLine size={14} strokeWidth={1.6} /> {c.write}
           </button>
+          {/* A full passport: scan its tag, or read its care label. */}
+          <div className="col-span-2 mt-1 flex flex-wrap items-center justify-center gap-x-5">
+            <a href={`/${lang}?mode=scan`} className="inline-flex items-center gap-1.5 min-h-[44px] font-sans text-[12px] text-ink underline underline-offset-4 decoration-ink/30"><ScanLine size={14} strokeWidth={1.5} aria-hidden="true" />{c.scanTag}</a>
+            <a href={`/${lang}?mode=add`} className="inline-flex items-center gap-1.5 min-h-[44px] font-sans text-[12px] text-ink underline underline-offset-4 decoration-ink/30"><Tag size={14} strokeWidth={1.5} aria-hidden="true" />{c.addLabel}</a>
+          </div>
         </div>
       ) : (
         <div className="mt-5 rounded-[22px] border border-line bg-cream px-4 py-4 fade-up" aria-live="polite">
