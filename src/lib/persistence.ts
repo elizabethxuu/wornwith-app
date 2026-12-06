@@ -164,10 +164,16 @@ export function loadWardrobe(): WardrobeItem[] {
 export function saveWardrobe(items: WardrobeItem[]) {
   try {
     localStorage.setItem(key("wardrobe"), JSON.stringify(items));
+    // When it last changed here, so a signed-in account can tell which copy is newer.
+    localStorage.setItem(key("wardrobeAt"), String(Date.now()));
   } catch {
     // ignore
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("ww:wardrobe-saved"));
 }
+
+// Where the wardrobe is kept on this device (used by account sync).
+export const wardrobeStorageKey = () => key("wardrobe");
 
 // A running log of saved "when will you wear this" moments, most recent last
 export type SavedMoment = { text: string; savedAt: string; summary?: string };

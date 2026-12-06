@@ -1065,6 +1065,7 @@ export const dict = {
     fr: "Envoyé à d'autres services, seulement quand vous utilisez la fonction",
     pt: "Enviado a outros serviços, apenas quando usa essa função",
   },
+
   privacy_s2_a: {
     en: "AI reflections and summaries: the text you write is sent to an AI provider (Google Gemini, with Anthropic as a backup) to write a response.",
     fr: "Réflexions et résumés par IA : le texte que vous écrivez est envoyé à un fournisseur d'IA (Google Gemini, avec Anthropic en secours) pour rédiger une réponse.",
@@ -1190,10 +1191,12 @@ export const dict = {
   },
   terms_section3_title: { en: "User Content", fr: "Contenu de l'Utilisateur", pt: "Conteúdo do Utilizador" },
   terms_user_content: {
-    en: "Your photos, notes and wardrobe stay yours, and stay on your device.",
-    fr: "Vos photos, notes et votre garde-robe restent à vous, et sur votre appareil.",
-    pt: "As suas fotos, notas e guarda-roupa continuam a ser seus, e ficam no seu dispositivo.",
+    en: "Your photos, notes and wardrobe stay yours, on your device unless you sign in to sync.",
+    fr: "Vos photos, notes et garde-robe restent à vous, sur votre appareil sauf si vous synchronisez.",
+    pt: "As suas fotos, notas e guarda-roupa continuam seus, no seu dispositivo salvo se sincronizar.",
   },
+
+
   terms_section4_title: { en: "Availability", fr: "Disponibilité", pt: "Disponibilidade" },
   terms_availability: {
     en: "This is an early release. Features may change, and the site may sometimes be unavailable.",

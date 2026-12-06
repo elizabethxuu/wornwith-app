@@ -1,11 +1,19 @@
+import { CLOUD_ON } from "../lib/cloud";
 import { Eyebrow } from "../components/UI";
 import { useLanguage, type TranslationKey } from "../lib/i18n";
 import { ChevronLeft } from "lucide-react";
 
-export function PrivacyPolicyScreen({ onBack }: { onBack: () => void }) {
-  const { t } = useLanguage();
+// Shown only once accounts are switched on (lib/cloud.ts).
+const ACCOUNTS = {
+  en: "If you sign in, your email and wardrobe are stored with Supabase to sync your devices.",
+  fr: "Si vous vous connectez, votre e-mail et votre garde-robe sont stockés chez Supabase pour la synchronisation.",
+  pt: "Se iniciar sessão, o seu e-mail e guarda-roupa ficam na Supabase para sincronizar dispositivos.",
+} as const;
 
-  const section = (titleKey: TranslationKey, itemKeys: TranslationKey[]) => (
+export function PrivacyPolicyScreen({ onBack }: { onBack: () => void }) {
+  const { t, lang } = useLanguage();
+
+  const section = (titleKey: TranslationKey, itemKeys: TranslationKey[], extra?: string) => (
     <div className="mt-6">
       <p className="text-[10px] font-sans font-semibold text-clay uppercase tracking-wide mb-2">
         {t(titleKey)}
@@ -17,6 +25,12 @@ export function PrivacyPolicyScreen({ onBack }: { onBack: () => void }) {
             <span>{t(k)}</span>
           </li>
         ))}
+        {extra && (
+          <li className="font-sans text-[12px] text-ink/80 flex items-start gap-1.5">
+            <span className="text-clay shrink-0">·</span>
+            <span>{extra}</span>
+          </li>
+        )}
       </ul>
     </div>
   );
@@ -39,7 +53,7 @@ export function PrivacyPolicyScreen({ onBack }: { onBack: () => void }) {
       {section("privacy_s1_title", ["privacy_s1_a", "privacy_s1_b", "privacy_s1_c"])}
 
       <div className="border-t border-line mt-6" />
-      {section("privacy_s2_title", ["privacy_s2_a", "privacy_s2_b", "privacy_s2_c", "privacy_s2_e", "privacy_s2_f", "privacy_s2_g", "privacy_s2_h", "privacy_s2_d"])}
+      {section("privacy_s2_title", ["privacy_s2_a", "privacy_s2_b", "privacy_s2_c", "privacy_s2_e", "privacy_s2_f", "privacy_s2_g", "privacy_s2_h", "privacy_s2_d"], CLOUD_ON ? ACCOUNTS[(lang as keyof typeof ACCOUNTS)] ?? ACCOUNTS.en : undefined)}
 
       <div className="border-t border-line mt-6" />
       {section("privacy_s5_title", ["privacy_s5_a", "privacy_s5_b"])}
