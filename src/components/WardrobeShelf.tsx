@@ -3,6 +3,10 @@ import { Search, CalendarDays, Camera, Sparkles, PenLine, RotateCcw, MoreHorizon
 import { IMPACT } from "../lib/passportRecord";
 import { useLanguage } from "../lib/i18n";
 import { type WardrobeItem, logWardrobeEvent, compressImage } from "../lib/persistence";
+import { SEED_ITEM_IDS } from "../lib/items/types";
+
+// The passport a piece belongs to, if it has one.
+const passportOf = (it: WardrobeItem) => it.itemId ?? (it.tag === "DPP" ? "4f2a" : SEED_ITEM_IDS[it.nameKey ?? ""]);
 
 // My Wardrobe, the shelf: a quiet summary, one smart nudge drawn from the
 // owner's own wear, each piece as a card with a wear line, and two ways to
@@ -23,6 +27,7 @@ const COPY = {
     searchPinned: "Search pinned…",
     pin: "Pin",
     unpin: "Unpin",
+    openPassport: "Open its passport",
     noPins: "Nothing pinned yet. Pin a piece from its … menu.",
     pieces: (n: number) => (n === 1 ? "piece" : "pieces"),
     wears: "wears",
@@ -71,6 +76,7 @@ const COPY = {
     searchPinned: "Rechercher dans les épinglés…",
     pin: "Épingler",
     unpin: "Désépingler",
+    openPassport: "Ouvrir son passeport",
     noPins: "Rien d'épinglé pour l'instant. Épinglez une pièce depuis son menu ….",
     pieces: (n: number) => (n === 1 ? "pièce" : "pièces"),
     wears: "portés",
@@ -119,6 +125,7 @@ const COPY = {
     searchPinned: "Pesquisar fixados…",
     pin: "Fixar",
     unpin: "Desafixar",
+    openPassport: "Abrir o passaporte",
     noPins: "Nada fixado ainda. Fixe uma peça no menu ….",
     pieces: (n: number) => (n === 1 ? "peça" : "peças"),
     wears: "usos",
@@ -478,6 +485,13 @@ export default function WardrobeShelf({
                   <button type="button" onClick={() => { update(items.map((x, j) => (j === i ? { ...x, pinned: !isPinned(x) } : x))); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">
                     {isPinned(it) ? c.unpin : c.pin}
                   </button>
+                  {passportOf(it) && (
+                    passportOf(it) === "4f2a" ? (
+                      <button type="button" onClick={() => { setMenu(null); window.dispatchEvent(new CustomEvent("wwc:go", { detail: 0 })); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">{c.openPassport}</button>
+                    ) : (
+                      <a href={`/${lang}?item=${passportOf(it)}`} className="block px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">{c.openPassport}</a>
+                    )
+                  )}
                   {it.tag !== "DPP" && (
                     <button type="button" onClick={() => { update(items.map((x, j) => (j === i ? { ...x, resold: !x.resold } : x))); setMenu(null); }} className="w-full text-left px-4 py-2.5 font-sans text-[13px] text-ink hover:bg-ink/[0.04]">
                       {it.resold ? c.keep : c.markResold}
@@ -493,7 +507,7 @@ export default function WardrobeShelf({
           const chips = (
             <>
               {isPinned(it) && <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-paper/90 text-ink"><Pin size={10} strokeWidth={1.8} aria-label={c.pinned} /></span>}
-              {it.tag === "DPP" && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#5F7A5C] border border-[#5F7A5C]/40 rounded-full px-1.5 py-[1px] bg-paper/90">{c.passport}</span>}
+              {passportOf(it) && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#5F7A5C] border border-[#5F7A5C]/40 rounded-full px-1.5 py-[1px] bg-paper/90">{c.passport}</span>}
               {it.resold && <span className="font-sans text-[8.5px] md:text-[9.5px] uppercase tracking-[0.16em] text-[#8E3D52] border border-[#8E3D52]/35 rounded-full px-1.5 py-[1px] bg-paper/90">{c.resold}</span>}
             </>
           );

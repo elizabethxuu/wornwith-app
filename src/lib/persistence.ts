@@ -138,12 +138,13 @@ export type WardrobeItem = {
   season?: string;
   favoriteNotes?: string;
   reading?: string; // books read while wearing it, separated by commas or new lines
+  itemId?: string; // the passport this piece belongs to (?item=…), when it has one
 };
 
 const defaultWardrobe: WardrobeItem[] = [
-  { name: "Black Wool Coat", nameKey: "seed_name_marais", tag: "DPP", worn: "18×", note: "March dinner · Paris, New York", noteKey: "seed_note_marais", brand: "COS", loggedAt: "2026-03-14" },
-  { name: "Silk Slip Dress", nameKey: "seed_name_silk", tag: null, worn: "7×", note: "June birthday · London", noteKey: "seed_note_silk", brand: "Reformation", loggedAt: "2026-06-02", resold: true },
-  { name: "Linen Trousers", nameKey: "seed_name_linen", tag: null, worn: "2×", note: "Last: Lisbon trip", noteKey: "seed_note_linen", brand: "Everlane", loggedAt: "2026-07-01", resold: true },
+  { name: "Black Wool Coat", nameKey: "seed_name_marais", itemId: "4f2a", tag: "DPP", worn: "18×", note: "March dinner · Paris, New York", noteKey: "seed_note_marais", brand: "COS", loggedAt: "2026-03-14" },
+  { name: "Silk Slip Dress", nameKey: "seed_name_silk", itemId: "s1lk", tag: null, worn: "7×", note: "June birthday · London", noteKey: "seed_note_silk", loggedAt: "2026-06-02", resold: true },
+  { name: "Linen Trousers", nameKey: "seed_name_linen", itemId: "l1n3", tag: null, worn: "2×", note: "Last: Lisbon trip", noteKey: "seed_note_linen", loggedAt: "2026-07-01", resold: true },
 ];
 
 export function loadWardrobe(): WardrobeItem[] {

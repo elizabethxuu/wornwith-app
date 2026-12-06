@@ -22,6 +22,8 @@ export type ItemRecord = {
   sku: string;
   name: Localized;
   category: Localized;
+  // How the footprint comparison names its peer, e.g. "a typical wool coat".
+  typical: Localized;
   tagline: Localized;
   image: string;
   imageAlt: Localized;
@@ -55,3 +57,11 @@ export function formatIsoDate(iso: string, lang: ItemLang = "en"): string {
 export function itemUrl(id: string, lang: ItemLang = "en", origin = "https://wornwith.care"): string {
   return `${origin}/${lang}?item=${encodeURIComponent(id)}`;
 }
+
+// Which wardrobe piece belongs to which passport, for the pieces that came
+// with the app before items had ids.
+export const SEED_ITEM_IDS: Record<string, string> = {
+  seed_name_marais: "4f2a",
+  seed_name_silk: "s1lk",
+  seed_name_linen: "l1n3",
+};
