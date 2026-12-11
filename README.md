@@ -16,7 +16,7 @@ Scan a garment's tag and you get its story: where it was made, how to care for i
 <p>
   <img src="docs/screenshots/01-overview.png" width="31%" alt="Passport overview for a wool coat">
   <img src="docs/screenshots/02-journey.png" width="31%" alt="The coat's journey from farm to Paris">
-  <img src="docs/screenshots/03-materials.png" width="31%" alt="Who made it: supply chain and ethical audit">
+  <img src="docs/screenshots/03-materials.png" width="31%" alt="The supply chain: wool farm, mill, ship and retail">
 </p>
 <p>
   <img src="docs/screenshots/04-environment.png" width="31%" alt="Environmental impact metrics">
