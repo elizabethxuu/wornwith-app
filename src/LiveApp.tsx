@@ -9,6 +9,7 @@ import ChapterShell from "./components/ChapterShell";
 import OpeningReveal, { introPlayed, prefersReducedMotion } from "./components/OpeningReveal";
 import { GARMENT } from "./lib/garment";
 import { useLanguage } from "./lib/i18n";
+import { track } from "./lib/analytics";
 import { ROOM_SCREEN, chapterFromPathname, chapterPath, isRoomPath, roomPath } from "./lib/chapterUrl";
 import { ChapterColorProvider, CHAPTER_COLORS } from "./lib/chapterColor";
 import { useNowPlaying } from "./lib/nowPlaying";
@@ -148,6 +149,15 @@ export default function LiveApp() {
     window.addEventListener("wwc:go", goTo);
     return () => { window.removeEventListener("wwc:open-page", open); window.removeEventListener("wwc:go", goTo); };
   }, []);
+  // Funnel: the provenance (Journey), care and story chapters, once each per visit.
+  const sectionsSeen = useRef(new Set<string>());
+  useEffect(() => {
+    if (bootState !== "ready") return;
+    const section = ({ 2: "provenance", 4: "care", 7: "story" } as const)[index as 2 | 4 | 7];
+    if (!section || sectionsSeen.current.has(section)) return;
+    sectionsSeen.current.add(section);
+    track({ event: "section_viewed", section });
+  }, [index, bootState]);
   const legalRef = useRef(legalPage);
   legalRef.current = legalPage;
   const firstPlace = useRef(true);
@@ -202,6 +212,8 @@ export default function LiveApp() {
       // to reveal the photo. (The QR-scan screen is gone; people arrive
       // here because they already scanned the tag.)
       setBootState("ready");
+      // A scanned tag carries ?dpp=; anything else is a direct visit.
+      track({ event: "passport_opened", source: new URLSearchParams(window.location.search).has("dpp") ? "tag_scan" : "direct" });
     }, 2100);
   };
 

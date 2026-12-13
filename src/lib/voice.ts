@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 // The UI never needs to know which voice is actually speaking. It calls
 // speak(text) and gets back one of three outcomes. When a premium provider
 // is configured server-side (see api/voice.js), this starts returning
@@ -14,6 +15,7 @@ const recordings = new Map<string, string>();
 const MAX_RECORDINGS = 24;
 
 export async function requestVoice(text: string, signature?: string | null): Promise<VoiceResult> {
+  track({ event: "voice_played" });
   const saved = recordings.get(text);
   if (saved) return { mode: "premium", audioUrl: saved };
   try {

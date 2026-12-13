@@ -15,11 +15,16 @@ import './index.css'
 import App from './App.tsx'
 import { AppErrorBoundary } from './components/AppErrorBoundary'
 import { startCloud } from './lib/cloud'
+import { initAnalytics } from './lib/analytics'
 
 // Installable app: the service worker keeps opened passports readable offline.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined) })
 }
+
+// Product analytics (PostHog), loaded after the page so it never slows the first paint.
+if (document.readyState === 'complete') initAnalytics()
+else window.addEventListener('load', () => initAnalytics(), { once: true })
 
 // Optional accounts: resumes wardrobe sync for someone signed in.
 startCloud()

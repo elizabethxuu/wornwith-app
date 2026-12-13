@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
 import { isLang, langFromPathname, localizedUrl, type Lang } from "./langUrl";
@@ -1113,9 +1114,9 @@ export const dict = {
     pt: "Contado anonimamente, e nada mais",
   },
   privacy_s5_a: {
-    en: "Visits are counted with Vercel Web Analytics: page views and broad device and country, with no cookies and nothing that identifies you.",
-    fr: "Les visites sont comptées avec Vercel Web Analytics : pages vues, type d'appareil et pays, sans cookies et sans rien qui vous identifie.",
-    pt: "As visitas são contadas com o Vercel Web Analytics: páginas vistas, tipo de dispositivo e país, sem cookies e sem nada que o identifique.",
+    en: "Visits are counted with Vercel Web Analytics and PostHog: page views, broad device and country, and a few anonymous steps such as which chapters were opened. No cookies, no session recordings, nothing you type, and nothing that identifies you. Do Not Track is respected.",
+    fr: "Les visites sont comptées avec Vercel Web Analytics et PostHog : pages vues, type d'appareil et pays, et quelques étapes anonymes comme les chapitres ouverts. Ni cookies, ni enregistrement de session, rien de ce que vous écrivez, et rien qui vous identifie. Le signal Do Not Track est respecté.",
+    pt: "As visitas são contadas com o Vercel Web Analytics e o PostHog: páginas vistas, tipo de dispositivo e país, e alguns passos anónimos, como os capítulos abertos. Sem cookies, sem gravação de sessões, nada do que escreve e nada que o identifique. O sinal Do Not Track é respeitado.",
   },
   privacy_s5_b: {
     en: "Fonts and images are served from this site. Opening the passport doesn't contact Google or any other third party.",
@@ -1664,6 +1665,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setLang = (l: Lang) => {
+    if (l !== lang) track({ event: "language_changed", language: l });
     writeLangToUrl(l, "push");
     setLangState(l);
   };
