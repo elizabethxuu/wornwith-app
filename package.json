@@ -24,6 +24,7 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^1.25.0",
     "passkit-generator": "^3.7.0",
+    "posthog-js": "^1.458.9",
     "prop-types": "^15.8.1",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",
